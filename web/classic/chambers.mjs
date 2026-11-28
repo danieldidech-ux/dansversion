@@ -1,3 +1,5 @@
+import {nativeBillUrl} from './bill-url.mjs';
+import {paintBill,enrichBills,legend} from './bill-rows.mjs';
 import {apiBase} from './api-url.mjs';
 import {timestamp} from './reader-panels.mjs';
 
@@ -13,6 +15,8 @@ function official(raw,base) {
   return url.protocol==='https:' && /(^|\.)ilga\.gov$/i.test(url.hostname)?url:null;
 }
 function destination(url) {
+  const bill=nativeBillUrl(url);
+  if (bill) return bill;
   const member=url.pathname.match(/^\/(House|Senate)\/Members\/Details\/(\d+)\/?$/i);
   const committee=url.pathname.match(/^\/(House|Senate)\/Committees\/(Members(?:List)?|Bills|Hearings)\/(\d+)\/?$/i);
   const chamber=name=>name.toLowerCase()==='senate'?'Senate':'House';
@@ -32,6 +36,8 @@ function cellContents(out,source,base) {
 }
 function copyTable(source,base,{directory=false}={}) {
   const table=document.createElement('table');
+  const bills=[];
+  const sponsorColumn=[...source.rows[0]?.cells||[]].findIndex(cell=>/sponsor/i.test(cell.textContent));
   for (const row of source.rows) {
     const out=table.insertRow();
     for (const cell of row.cells) {
@@ -39,6 +45,16 @@ function copyTable(source,base,{directory=false}={}) {
       if (cell.colSpan>1) td.colSpan=cell.colSpan;
       cellContents(td,cell,base);
       out.append(td);
+    }
+    const billLink=[...row.querySelectorAll('a[href]')].map(a=>official(a.getAttribute('href'),base)).find(url=>url && /^\/Legislation\/BillStatus\/?$/i.test(url.pathname));
+    if (billLink) {
+      const p=Object.fromEntries([...new URL(billLink.href).searchParams].map(([k,v])=>[k.toLowerCase(),v]));
+      if(p.doctypeid && p.docnum && (!p.gaid || p.gaid==='18')) {
+        const item={number:p.doctypeid.toUpperCase()+String(Number(p.docnum)).padStart(4,'0')};
+        out.dataset.bill=item.number;
+        const cell=sponsorColumn>=0?out.cells[sponsorColumn]:out.insertCell();
+        cell.className='bill-sponsors';paintBill(out,item);bills.push(item);
+      }
     }
     if (directory && out.cells.length>=4) {
       const url=official(row.cells[0].querySelector('a')?.getAttribute('href'),base);
@@ -52,10 +68,16 @@ function copyTable(source,base,{directory=false}={}) {
     }
   }
   const wrap=node('div');wrap.className='table-scroll';wrap.append(table);
+  if(bills.length) {
+    if(sponsorColumn<0 && table.rows[0]?.querySelector('th')) table.rows[0].append(node('th','Sponsors'));
+    wrap.prepend(legend());
+    // Start after insertion so every bill row can be updated in place.
+    queueMicrotask(()=>void enrichBills(bills,table));
+  }
   return wrap;
 }
 function tables(doc) {return [...doc.querySelectorAll('table')].filter(t=>t.rows.length);}
-function legislation(body,doc,base) {
+export function legislationGroups(doc,base) {
   const groups=new Map();
   for (const a of doc.querySelectorAll('a[href]')) {
     const url=official(a.getAttribute('href'),base);
@@ -68,7 +90,10 @@ function legislation(body,doc,base) {
     if (last>=first) group.ranges.set(first,last);
   }
   if (!groups.size) throw Error('No legislation index');
-  for (const [type,{label,ranges}] of groups) {
+  return groups;
+}
+function legislation(body,doc,base) {
+  for (const [type,{label,ranges}] of legislationGroups(doc,base)) {
     body.append(bar(label));
     const grid=node('div');grid.className='range-grid';
     for (const [first,last] of ranges) {
@@ -124,6 +149,71 @@ function committees(body,doc,base,chamber,id,tab) {
   }
   body.append(copyTable(table,base,{directory:!id}));
 }
+function committeeAssignments(source,base) {
+  const header=[...source.rows[0].cells].map(cell=>clean(cell.textContent).toLowerCase());
+  const codeIndex=header.indexOf('code');
+  const nameIndex=header.indexOf('committee');
+  if (codeIndex<0 || nameIndex<0) return copyTable(source,base);
+
+  const groups=new Map();
+  const chairIndex=header.findIndex(label=>label.startsWith('chair'));
+  for (const row of [...source.rows].slice(1)) {
+    const nameCell=row.cells[nameIndex], codeCell=row.cells[codeIndex];
+    if (!nameCell || !codeCell) continue;
+    const name=node('span');
+    cellContents(name,nameCell,base);
+    const code=clean(codeCell.textContent);
+    const parentCode=code.split('-')[0].trim();
+    const isChild=!!parentCode && parentCode!==code;
+    const key=parentCode || clean(name.textContent);
+    if (!groups.has(key)) groups.set(key,{parents:[],children:[]});
+    const item=node('li');
+    const line=node('div');line.className='assignment-line';
+    name.className='assignment-name';
+    line.append(name);
+    const meta=node('div');meta.className='assignment-meta';
+    if (code) meta.append(node('span',code));
+    if (chairIndex>=0 && row.cells[chairIndex]) {
+      const chair=node('span');
+      cellContents(chair,row.cells[chairIndex],base);
+      if (clean(chair.textContent)) {chair.prepend('Chair: ');meta.append(chair);}
+    }
+    for (const [index,cell] of [...row.cells].entries()) {
+      if ([nameIndex,codeIndex,chairIndex].includes(index)) continue;
+      const extra=node('span');cellContents(extra,cell,base);
+      if (clean(extra.textContent)) meta.append(extra);
+    }
+    line.append(meta);item.append(line);
+    groups.get(key)[isChild?'children':'parents'].push(item);
+  }
+  if (!groups.size) return copyTable(source,base);
+  const list=node('ul');list.className='assignment-list';
+  const ordered=[...groups.entries()].sort(([codeA,a],[codeB,b])=>{
+    const title=group=>group.parents[0]?.querySelector('.assignment-name')?.textContent;
+    return (title(a)||codeA).localeCompare(title(b)||codeB);
+  });
+  for (const [code,group] of ordered) {
+    const parent=group.parents[0] || node('li','Parent committee ('+code+')');
+    list.append(parent,...group.parents.slice(1));
+    if (!group.children.length) continue;
+    const children=node('ul');
+    const parentName=clean(parent.querySelector('.assignment-name')?.textContent)||code;
+    children.setAttribute('aria-label',parentName+' subcommittees');
+    children.setAttribute('role','list');
+    children.append(...group.children);
+    parent.append(children);
+  }
+  list.setAttribute('role','list');
+  const panel=node('div');
+  panel.className='assignment-panel';
+  const toggle=document.createElement('input');
+  toggle.type='checkbox';
+  toggle.id='assignment-details-toggle';
+  const label=node('label','Show chairs and codes');
+  label.htmlFor=toggle.id;
+  panel.append(toggle,label,list);
+  return panel;
+}
 function profile(body,doc,base,chamber,id,primary) {
   const card=doc.querySelector('.member-photo')?.parentElement || doc.querySelector('h5')?.parentElement;
   if (!card) throw Error('No profile');
@@ -145,7 +235,11 @@ function profile(body,doc,base,chamber,id,primary) {
       details.open=primary;
       details.append(link(primary?'Show all sponsored bills':'Show primary sponsorships',href({view:'profile',chamber,id,...(primary?{}:{primary:1})})));
     }
-    details.append(source?copyTable(source,base):node('p','None listed.'));
+    if (selector==='#pane-Committees') {
+      details.id='committee-assignments';
+      details.open=location.hash==='#committee-assignments';
+      details.append(source?committeeAssignments(source,base):node('p','None listed.'));
+    } else details.append(source?copyTable(source,base):node('p','None listed.'));
     body.append(details);
   }
 }
@@ -174,6 +268,7 @@ export async function mountChamber(root,params) {
       if (view==='rules') rules(content,doc,data.officialUrl);
       if (view==='profile') profile(content,doc,data.officialUrl,chamber,id,params.get('primary')==='1');
       body.replaceChildren(content);
+      if (view==='profile' && location.hash==='#committee-assignments') body.querySelector('#committee-assignments')?.scrollIntoView();
       status.replaceChildren(timestamp(data),' · ',link('Official ILGA source',data.officialUrl));
       if (history.state?.chamberPlace) requestAnimationFrame(()=>{
         const place=history.state.chamberPlace;
@@ -188,3 +283,4 @@ export async function mountChamber(root,params) {
   body.addEventListener('click',e=>{const a=e.target.closest('a');if(a)history.replaceState({...history.state,chamberPlace:{top:scrollY,url:a.href}},'');});
   await load();
 }
+

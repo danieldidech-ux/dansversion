@@ -44,6 +44,23 @@ function parseRange(page, spec) {
       !/\bno (?:bills|legislation|records) (?:were )?(?:found|filed)\b/i.test(clean(page.html))) throw new Error('Could not verify the requested range');
   return [...found.entries()].sort((a,b)=>a[0]-b[0]).map(([,row])=>row);
 }
+function parsePublicActs(page) {
+  const acts = new Map();
+  for (const row of page.html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)];
+    const act = clean(cells[0]?.[1]).match(/^104-(\d{4,5})$/);
+    if (!act) continue;
+    const bill = clean(cells[1]?.[1]).match(/^(HB|SB)\s*0*(\d+)$/i);
+    const raw = cells[0][1].match(/\bhref=["']([^"']+)["']/i)?.[1];
+    if (!bill || !raw) throw Error('Public act entry incomplete');
+    const url = officialUrl(new URL(raw.replace(/&amp;/gi,'&'),page.officialUrl));
+    const sequence = Number(act[1]);
+    acts.set(sequence,{sequence,act:act[0],actUrl:url.href,
+      number:bill[1].toUpperCase()+String(Number(bill[2])).padStart(4,'0')});
+  }
+  if (!acts.size) throw Error('No public act index');
+  return [...acts.values()].sort((a,b)=>a.sequence-b.sequence);
+}
 function parseSummary(page,url) {
   const at = page.html.search(/class=["'][^"']*\btab-content\b/i);
   if (at < 0) throw new Error('Bill detail section unavailable');
@@ -51,12 +68,33 @@ function parseSummary(page,url) {
   if (!subject) throw new Error('Bill title unavailable');
   const block = page.html.match(/\bid=["']sponsorDiv["'][^>]*>([\s\S]*?)<\/div>/i)?.[1];
   const sponsor = chamber => clean(block?.match(new RegExp('<a\\b[^>]*href=["\'][^"\']*/'+chamber+'/Members/Details/[^"\']+["\'][^>]*>([\\s\\S]*?)</a>','i'))?.[1]);
+  const sponsorId = chamber => block?.match(new RegExp('/'+chamber+'/Members/Details/(\\d+)(?:[/?#]|["\\\'])','i'))?.[1] || '';
+  const senateSponsorId=sponsorId('Senate'), houseSponsorId=sponsorId('House');
   const type = parameters(url).doctypeid?.toUpperCase() || '';
   const senateSponsor = sponsor('Senate'), houseSponsor = sponsor('House');
   const primarySponsor = type.startsWith('H') ? houseSponsor : senateSponsor;
   const otherChamberSponsor = type.startsWith('H') ? senateSponsor : houseSponsor;
   const sponsorStatus = primarySponsor ? 'verified' : /^(EO|AM)$/.test(type) ? 'not-applicable' : 'unavailable';
-  return {subject,senateSponsor,houseSponsor,primarySponsor,otherChamberSponsor,sponsorStatus,complete:sponsorStatus !== 'unavailable'};
+  const actions = [...page.html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(row =>
+    [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(cell=>clean(cell[1])))
+    .filter(cells=>/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(cells[0]) && /^(House|Senate)$/.test(cells[1]));
+  const actionTexts=actions.map(cells=>cells.slice(2).join(' '));
+  const governorSigned=actionTexts.some(text=>/^Governor Approved\b/i.test(text));
+  const vetoed=actionTexts.some(text=>/^(?:Governor )?(?:Vetoed|Total Veto|Item Veto|Amendatory Veto)\b/i.test(text));
+  const passedBoth=actionTexts.some(text=>/^(?:Passed Both Houses|Sent to the Governor)\b/i.test(text));
+  const opposite=type.startsWith('H')?'Senate':'House';
+  const bothChambers=!!otherChamberSponsor || passedBoth || governorSigned || vetoed || actions.some(cells=>cells[1]===opposite);
+  let committeeAssigned=false;
+  for (const cells of [...actions].sort((a,b)=>Date.parse(a[0])-Date.parse(b[0]))) {
+    const text=cells.slice(2).join(' ');
+    // Amendment referrals do not move the underlying bill.
+    if (/Amendment|Added|Removed.*Sponsor/i.test(text)) continue;
+    if (/(?:Assigned|Re-assigned|Referred|Re-referred) to /i.test(text)) {
+      committeeAssigned=!/\b(?:Rules|Assignments)\b/i.test(text);
+    } else if (/^(?:Do Pass|Be Adopted|Placed on Calendar|Second Reading|Third Reading|Arrive in|Passed Both|Sent to the Governor|Governor|Tabled|Session Sine Die)/i.test(text)) committeeAssigned=false;
+  }
+  const billStatus=governorSigned?'signed':vetoed?'vetoed':passedBoth?'passed':committeeAssigned?'committee':bothChambers?'both':'';
+  return {senateSponsorId,houseSponsorId,billStatus,bothChambers,governorSigned,vetoed,passedBoth,subject,senateSponsor,houseSponsor,primarySponsor,otherChamberSponsor,sponsorStatus,complete:sponsorStatus !== 'unavailable'};
 }
 function parseMembers(page, chamber) {
   const members = new Map();
@@ -108,6 +146,17 @@ export function createReader(load, now = Date.now) {
     pending.set(key,task); return task;
   }
   return {
+    async publicActs(first) {
+      const index = await read('acts','https://www.ilga.gov/Legislation/PublicActs',parsePublicActs);
+      const ranges = new Map();
+      for (const act of index.data) {
+        const start = 1 + 100 * Math.floor((act.sequence - 1) / 100);
+        ranges.set(start, act.sequence);
+      }
+      return {ranges:[...ranges].map(([first,last])=>({first,last})),
+        acts:first ? index.data.filter(act=>act.sequence>=first && act.sequence<first+100) : [],
+        retrievedAt:index.retrievedAt,stale:index.stale};
+    },
     async range(url,force=false) {
       const spec=rangeSpec(url);
       const index=await read('range',spec.url,page=>parseRange(page,spec),force);

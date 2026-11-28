@@ -18,7 +18,7 @@ export function timestamp(result) {
     new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(date);
   return time;
 }
-export function disclosure(label, load, describe) {
+export function disclosure(label, load, describe, {showTimestamp=true}={}) {
   const details = element('details');
   const summary = element('summary',label);
   const result = element('div');
@@ -36,7 +36,7 @@ export function disclosure(label, load, describe) {
         const source=element('a',data.sourceLabel);
         source.href=data.sourceUrl;
         result.append(source);
-      } else result.append(timestamp(data));
+      } else if (showTimestamp) result.append(timestamp(data));
       complete = !data.stale && data.complete !== false;
     } catch {
       result.textContent = label + ' unavailable. ';
@@ -97,7 +97,7 @@ function mount(root,{key,title,index,rows,linkFor,request=requestReader,scrollPa
           li.append(link);
         }
         if (item.meta) li.append(element('span',item.meta));
-        li.append(disclosure(item.action,()=>request(item.route,{url:item.url},signal),item.describe));
+        li.append(disclosure(item.action,()=>request(item.route,{url:item.url},signal),item.describe,{showTimestamp:item.route!=='member-service'}));
         list.append(li);
       }
       status.replaceChildren(timestamp(data));

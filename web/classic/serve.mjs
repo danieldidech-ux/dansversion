@@ -1,3 +1,4 @@
+import {billRecord} from './bill-api.mjs';
 import { tenureIndex, memberService } from './tenure.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -7,6 +8,11 @@ const assets = new Map([
   ['/api-url.mjs', ['api-url.mjs', 'text/javascript']],
   ['/chambers.mjs', ['chambers.mjs', 'text/javascript']],
   ['/statutes.mjs', ['statutes.mjs', 'text/javascript']],
+  ...['House','Senate'].map(chamber=>['/service-'+chamber+'.json',['service-'+chamber+'.json','application/json']]),
+  ['/service-time.mjs',['service-time.mjs','text/javascript']],
+  ['/public-acts.mjs', ['public-acts.mjs', 'text/javascript']],
+  ...['bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
+  ['/bill-rows.mjs', ['bill-rows.mjs', 'text/javascript']],
   ['/classic.mjs', ['classic.mjs', 'text/javascript']],
   ['/reader-panels.mjs', ['../reader-panels.mjs', 'text/javascript']]
 ].map(([path, [file, type]]) => [path, {type, body:readFileSync(new URL(file, import.meta.url))}]));
@@ -66,7 +72,11 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   const p=url.searchParams, type=p.get('type'), chamber=p.get('chamber');
   let result;
   try {
-    if (['/api/statutes','/api/chamber'].includes(route)) {
+    if (route === '/api/acts') {
+      const first = numeric(p.get('first'),99999);
+      if (p.has('first') && (!first || first % 100 !== 1)) return answer(400,'Invalid public act range');
+      result = await reader.publicActs(first);
+    } else if (['/api/statutes','/api/chamber'].includes(route)) {
       const source = route === '/api/statutes' ? statuteSource(p) : chamberSource(p);
       if (!source) return answer(400,'Invalid statute reference');
       const official = await loadPage(source.href);
@@ -74,7 +84,7 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       if (!main) return answer(502,'Official statute page unavailable');
       result = {markup:main[1].replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),
         officialUrl:official.officialUrl,retrievedAt:official.retrievedAt};
-    } else if (route === '/api/range' || route === '/api/sponsors') {
+    } else if (['/api/range','/api/sponsors','/api/bill-link','/api/bill'].includes(route)) {
       const number = numeric(p.get('number'),9999999);
       if (!types.has(type) || !number) return answer(400,'Invalid bill');
       const first = numeric(p.get('first'),9999999) || Math.floor((number-1)/100)*100+1;
@@ -85,7 +95,8 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       else {
         const bill = index.bills.find(row=> Number(row.number.slice(type.length)) === number);
         if (!bill) return answer(404,'Bill unavailable');
-        result = await reader.summary(bill.url);
+        if (route === '/api/bill-link') return answer(302,'','text/plain',{location:'/classic/?'+new URLSearchParams({view:'bill',type,number})});
+        result = route === '/api/bill' ? await billRecord(bill,p,loadPage,reader) : await reader.summary(bill.url);
       }
     } else if (['/api/members','/api/service','/api/tenure'].includes(route)) {
       if (chamber !== 'House' && chamber !== 'Senate') return answer(400,'Invalid chamber');
@@ -93,7 +104,7 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       if (route === '/api/service' && !id) return answer(400,'Invalid member');
       const index = await reader.members(chamber);
       if (route === '/api/members') result = index;
-      else if (route === '/api/tenure') result = tenureIndex(chamber,index.members,reader);
+      else if (route === '/api/tenure') result = {...index,...tenureIndex(chamber,index.members,reader)};
       else {
         const member = index.members.find(m=>Number(new URL(m.url).pathname.split('/').filter(Boolean).at(-1))===id);
         if (!member) return answer(404,'Member unavailable');
@@ -105,3 +116,4 @@ export async function serveClassic(req, res, url, reader, loadPage) {
     return answer(502,'Could not verify official data');
   }
 }
+

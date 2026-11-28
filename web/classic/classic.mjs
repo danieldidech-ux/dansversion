@@ -1,3 +1,6 @@
+import {nativeBillUrl} from './bill-url.mjs';
+import {tenureValue,oathOrder} from './service-time.mjs';
+import {paintBill,enrichBills} from './bill-rows.mjs';
 import {apiBase} from './api-url.mjs';
 import { disclosure, timestamp } from './reader-panels.mjs';
 
@@ -12,7 +15,7 @@ const limit = Number(params.get('last'));
 const last = Number.isInteger(limit) && limit>=first && limit-first<100 ? limit : first+99;
 const chamber = params.get('chamber') === 'Senate' ? 'Senate' : 'House';
 const chamberViews=['legislation','committees','rules','profile'];
-const view = ['bills','members','statutes',...chamberViews].includes(params.get('view')) ? params.get('view') : 'home';
+const view = ['bill','bills','members','statutes','acts',...chamberViews].includes(params.get('view')) ? params.get('view') : 'home';
 const billView = view === 'bills';
 const filter = $(billView ? 'filterBills' : 'filterMembers');
 const rows = $(billView ? 'billRows' : 'memberRows');
@@ -21,12 +24,57 @@ const place = history.state?.classicPlace;
 const rangeLink = (kind,num) => '?' + new URLSearchParams({view:'bills',type:kind,first:String(firstOf(num))});
 const mk = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
 const digits = n=>String(n).padStart(4,'0');
+async function rangeChoices() {
+  const kind=$('type'), choices=$('first'), status=$('rangeStatus');
+  const option=(start,end)=> {
+    const out=new Option(digits(start)+'–'+digits(end),String(start));
+    out.dataset.last=String(end);
+    return out;
+  };
+  choices.replaceChildren(option(first,last));
+  kind.disabled=true;
+  try {
+    const [data,{legislationGroups}]=await Promise.all([
+      api('chamber',{view:'legislation'}),import('./chambers.mjs')
+    ]);
+    const template=document.createElement('template');
+    template.innerHTML=data.markup;
+    const groups=legislationGroups(template.content,data.officialUrl);
+    function update() {
+      const selected=choices.value;
+      const options=[];
+      for (const [start,end] of groups.get(kind.value)?.ranges || []) {
+        for (let n=start;n<=end;n+=100) options.push(option(n,Math.min(end,n+99)));
+      }
+      // Keep a previously shared URL usable even if the index has changed.
+      if (kind.value===type && !options.some(o=>o.value===String(first))) options.push(option(first,last));
+      options.sort((a,b)=>Number(a.value)-Number(b.value));
+      choices.replaceChildren(...options);
+      if (options.some(o=>o.value===selected)) choices.value=selected;
+      choices.disabled=options.length===0;
+      $('rangeform').querySelector('button').disabled=options.length===0;
+      status.textContent=options.length?'':'No ranges are currently listed.';
+    }
+    kind.onchange=update;
+    kind.disabled=false;
+    update();
+  } catch {
+    const retry=mk('button','Retry');
+    retry.onclick=()=>{status.replaceChildren();void rangeChoices();};
+    status.replaceChildren('Other ranges could not be loaded. ',retry);
+  }
+}
 async function api(route, query) {
-  const response = await fetch(apiBase+route+'?'+new URLSearchParams(query));
+  const url=apiBase+route+'?'+new URLSearchParams(query);
+  let response=await fetch(url);
+  if ([502,503,504].includes(response.status)) {
+    await new Promise(resolve=>setTimeout(resolve,600));
+    response=await fetch(url);
+  }
   if (!response.ok) throw new Error('Official data unavailable');
   return response.json();
 }
-for (const name of ['home','bills','members','statutes']) $(name).hidden = name !== view;
+for (const name of ['home','bill','bills','members','statutes','acts']) $(name).hidden = name !== view;
 $('chamberPage').hidden=!chamberViews.includes(view);
 $('numberform').onsubmit = async event => {
   event.preventDefault();
@@ -40,7 +88,7 @@ $('numberform').onsubmit = async event => {
   try {
     const index = await api('range',{type:kind,number:num});
     const bill = index.bills.find(b=>Number(b.number.slice(kind.length))===Number(num));
-    if (bill) location.assign(bill.url);
+    if (bill) location.assign(nativeBillUrl(bill.url));
     else $('hint').textContent = 'This number is not listed in the official index.';
   } catch { $('hint').textContent = 'ILGA is unavailable. Try again.'; }
 };
@@ -52,32 +100,61 @@ function duration(months) {
   const years=Math.floor(months/12), rest=months%12;
   return [years && years+' yr',rest && rest+' mo'].filter(Boolean).join(' ') || '<1 mo';
 }
+let snapshotTask, liveTenure, liveRoster=false;
+const tenureNote='Longest service first. Ties use known swearing-in order, then last name. ≈ marks service reported only by year.';
+function showTenure(data) {
+  const members=liveRoster && data.snapshot ? entries : data.members;
+  const changed=!tenureReady || JSON.stringify([entries,monthsByUrl,approximate])!==JSON.stringify([members,data.months,data.approximate]);
+  entries=members;
+  monthsByUrl=data.months;
+  approximate=data.approximate;
+  tenureReady=true;
+  message.replaceChildren(timestamp(data));
+  $('tenureStatus').textContent=tenureNote;
+  if (changed) {fill();restorePlace();}
+}
+async function bundledTenure() {
+  const response=await fetch('./service-'+chamber+'.json');
+  if (!response.ok) throw Error('Snapshot unavailable');
+  const {members,retrievedAt}=await response.json();
+  const months={},approximate={};
+  for (const {url,periods} of members) {
+    const value=tenureValue(periods);
+    months[url]=value.months;
+    approximate[url]=value.approximate;
+  }
+  return {members:members.map(({periods,...member})=>member),months,approximate,retrievedAt,snapshot:true,stale:true};
+}
 async function applySort() {
   const version=++sortVersion;
-  fill();
-  if (!byTenure()) { $('tenureStatus').textContent=''; return; }
-  if (!entries.length) return;
-  while (!tenureReady && version===sortVersion) {
-    $('tenureStatus').textContent='Checking service dates…';
-    try {
-      const data=await api('tenure',{chamber});
-      if (version!==sortVersion) return;
-      tenureReady=data.done;
-      monthsByUrl=data.months; approximate=data.approximate;
-      if (!tenureReady) {
-        $('tenureStatus').textContent='Checking service dates ('+data.checked+' of '+data.total+')…';
-        await new Promise(resolve=>setTimeout(resolve,2000));
-      }
-    } catch {
-      if (version!==sortVersion) return;
-      const retry=mk('button','Retry');retry.onclick=applySort;
-      $('tenureStatus').replaceChildren('Could not load tenure. ',retry);
-      return;
-    }
+  if (!byTenure()) {
+    $('tenureStatus').textContent='';
+    if (entries.length) fill(); else await load();
+    return;
   }
-  if (version!==sortVersion) return;
-  $('tenureStatus').textContent='Longest service first. Gaps are excluded. ≈ marks service reported only by year.';
-  fill();
+  if (tenureReady) fill(); else $('tenureStatus').textContent='Loading service dates…';
+  if (!tenureReady) {
+    snapshotTask ||= bundledTenure().catch(()=>null);
+    const snapshot=await snapshotTask;
+    if (version!==sortVersion) return;
+    if (snapshot) showTenure(snapshot);
+  }
+  try {
+    do {
+      liveTenure ||= api('tenure',{chamber}).catch(error=>{liveTenure=null;throw error;});
+      const data=await liveTenure;
+      if (version!==sortVersion) return;
+      liveRoster=true;
+      showTenure(data);
+      if (data.done) return;
+      liveTenure=null;
+      await new Promise(resolve=>setTimeout(resolve,1000));
+    } while (version===sortVersion);
+  } catch {
+    if (version!==sortVersion) return;
+    const retry=mk('button','Retry');retry.onclick=applySort;
+    $('tenureStatus').replaceChildren(tenureReady?'Showing saved service dates. ':'Could not load service dates. ',retry);
+  }
 }
 function rowLink(text,url,key) {
   const a = mk('a',text);
@@ -87,21 +164,35 @@ function rowLink(text,url,key) {
 }
 function fill() {
   const query = filter.value.toLowerCase().replace(/\s+/g,'');
-  const selected = entries.filter(row=>(billView ? row.number+row.title : row.name+' '+row.district+' '+row.party)
-    .toLowerCase().replace(/\s+/g,'').includes(query));
-  // ILGA supplies its directory in surname order, including compound names
-  // and suffixes. Stable sorting also preserves that order for tenure ties.
-  if (!billView && $('sort').value==='District') selected.sort((a,b)=>a.district-b.district);
-  if (byTenure() && tenureReady) selected.sort((a,b)=>(monthsByUrl[b.url]??-1)-(monthsByUrl[a.url]??-1));
+  const ranked=byTenure() && tenureReady;
+  const ordered=[...entries];
+  if (!billView && $('sort').value==='District') ordered.sort((a,b)=>a.district-b.district);
+  if (ranked) ordered.sort((a,b)=>(monthsByUrl[b.url]??-1)-(monthsByUrl[a.url]??-1) || oathOrder(a)-oathOrder(b));
+  if (!billView) {
+    const header=$('memberColumn').parentElement;
+    const rankHeader=header.querySelector('.rank-cell');
+    if (ranked && !rankHeader) {
+      const th=mk('th','Rank');th.className='rank-cell';th.scope='col';header.prepend(th);
+    } else if (!ranked) rankHeader?.remove();
+    rows.closest('table').classList.toggle('ranked',ranked);
+  }
   const fragment = document.createDocumentFragment();
-  for (const item of selected) {
+  for (const [index,item] of ordered.entries()) {
+    const searchable=billView ? item.number+item.title : item.name+' '+item.district+' '+item.party;
+    if (!searchable.toLowerCase().replace(/\s+/g,'').includes(query)) continue;
     const row = document.createElement('tr');
+    if (ranked) {
+      const cell=row.insertCell();
+      cell.className='rank-cell';
+      cell.textContent=monthsByUrl[item.url]!=null ? String(index+1) : '—';
+    }
     if (billView) {
-      row.insertCell().append(rowLink(item.number,item.url,item.number));
-      row.insertCell().append(rowLink(item.title||'Official bill record',item.url,item.number+'-title'));
-      row.insertCell().append(disclosure('Sponsors',()=>api('sponsors',{type,number:item.number.slice(type.length)}),({summary})=>
-        [summary.senateSponsor && 'Senate: '+summary.senateSponsor,summary.houseSponsor && 'House: '+summary.houseSponsor].filter(Boolean).join(' · ') ||
-        (summary.sponsorStatus==='not-applicable'?'Not applicable':'Chief sponsor unavailable')));
+      row.insertCell().append(rowLink(item.number,nativeBillUrl(item.url),item.number));
+      row.insertCell().append(rowLink(item.title||'Official bill record',nativeBillUrl(item.url),item.number+'-title'));
+      row.dataset.bill=item.number;
+      row.insertCell().className='bill-sponsors';
+      paintBill(row,item);
+
     } else {
       const id = new URL(item.url).pathname.split('/').filter(Boolean).at(-1);
       row.insertCell().append(rowLink(item.name,'?'+new URLSearchParams({view:'profile',chamber,id}),'member-'+id));
@@ -109,33 +200,51 @@ function fill() {
       row.insertCell().textContent = item.party;
       const service=row.insertCell();
       if (byTenure() && tenureReady) { const label=mk('span',(approximate[item.url]?'≈ ':'')+duration(monthsByUrl[item.url])); label.className='tenure-value'; service.append(label); }
-      service.append(disclosure('Service history',()=>api('service',{chamber,id}),data=>data.periods.join(' · ')));
+      service.append(disclosure('Service history',()=>api('service',{chamber,id}),data=>data.periods.join(' · '),{showTimestamp:false}));
     }
     fragment.append(row);
   }
   rows.replaceChildren(fragment);
-  $(billView?'billEmpty':'memberEmpty').hidden = selected.length>0;
+  $(billView?'billEmpty':'memberEmpty').hidden = rows.rows.length>0;
+}
+let restored=false;
+function restorePlace() {
+  if (!place || restored || !rows.rows.length) return;
+  restored=true;
+  requestAnimationFrame(()=>{
+    window.scrollTo(0,place.top);
+    rows.querySelector('[data-place="'+CSS.escape(place.key)+'"]')?.focus({preventScroll:true});
+  });
 }
 async function load() {
   message.textContent='Checking ILGA…';
   try {
-    const data = billView ? await api('range',{type,number:first,first,last}) : await api('members',{chamber});
-    entries = billView ? data.bills : data.members;
-    message.replaceChildren(timestamp(data));
-    if (byTenure()) await applySort(); else fill();
-    if (place) requestAnimationFrame(()=>{
-      window.scrollTo(0,place.top);
-      rows.querySelector('[data-place="'+CSS.escape(place.key)+'"]')?.focus({preventScroll:true});
-    });
+    if (byTenure()) {
+      await applySort();
+    } else {
+      const data = billView ? await api('range',{type,number:first,first,last}) : await api('members',{chamber});
+      if (!billView) liveRoster=true;
+      entries = billView ? data.bills : data.members;
+      if (billView) message.replaceChildren(); else message.replaceChildren(timestamp(data));
+      if (byTenure()) await applySort(); else fill();
+      if (billView) void enrichBills(entries,rows);
+    }
+    restorePlace();
   } catch {
     const retry=mk('button','Retry');
     retry.onclick=load;
     message.replaceChildren('Could not load the official list. ',retry);
   }
 }
-if (chamberViews.includes(view)) {
+if (view==='bill') {
+  const {mountBill}=await import('./bill.mjs');
+  await mountBill($('bill'),params);
+} else if (chamberViews.includes(view)) {
   const {mountChamber}=await import('./chambers.mjs');
   await mountChamber($('chamberPage'),params);
+} else if (view === 'acts') {
+  const {mountActs}=await import('./public-acts.mjs');
+  await mountActs($('acts'),params);
 } else if (view === 'statutes') {
   const {mountStatutes}=await import('./statutes.mjs');
   await mountStatutes($('statutes'),params);
@@ -144,13 +253,18 @@ if (chamberViews.includes(view)) {
     $('billHeading').textContent=({SB:'Senate Bills',HB:'House Bills'})[type] || type+' Legislation';
     for (const kind of types) $('type').add(new Option(kind,kind));
     $('type').value=type;
-    $('first').value=first;
+    void rangeChoices();
     $('rangeBar').textContent=type+' '+digits(first)+' through '+type+' '+digits(last);
     $('prev').hidden=first===1;
     $('prev').href=rangeLink(type,Math.max(1,first-100));
     $('next').hidden=first+100>9999999;
     $('next').href=rangeLink(type,first+100);
-    $('rangeform').onsubmit=e=>{e.preventDefault(); location.assign(rangeLink($('type').value,Number($('first').value)));};
+    $('rangeform').onsubmit=e=>{
+      e.preventDefault();
+      const selected=$('first').selectedOptions[0];
+      if (!selected) return;
+      location.assign('?'+new URLSearchParams({view:'bills',type:$('type').value,first:selected.value,last:selected.dataset.last}));
+    };
   } else {
     $('memberColumn').textContent=chamber==='House'?'Representative':'Senator';
     if (params.get('sort')==='tenure') $('sort').value='Tenure';
@@ -173,3 +287,4 @@ if (chamberViews.includes(view)) {
   });
   void load();
 }
+
