@@ -57,6 +57,9 @@ export async function mountBill(root,params) {
       const tag=child.tagName.toLowerCase();
       const allowed=['div','span','p','br','b','strong','em','i','u','s','strike','del','ins','sup','sub','code','pre','table','thead','tbody','tfoot','tr','td','th','ul','ol','li','h2','h3','h4','hr'];
       const el=node(allowed.includes(tag)?tag:'span');
+      if(child.matches('.d-none.d-md-flex'))el.className='bill-versions';
+      if(child.id==='menuTabs')el.className='bill-positions';
+      if(child.matches('span.h5'))el.className='bill-subhead';
       if(['td','th'].includes(tag)) for(const a of ['colspan','rowspan']) if(/^\d{1,3}$/.test(child.getAttribute(a)||'')) el.setAttribute(a,child.getAttribute(a));
       if(['number','lineNum','junk'].some(c=>child.classList.contains(c))) el.className='bill-line-number';
       if(['h2','h3','h4'].includes(tag)) el.className='bar';
