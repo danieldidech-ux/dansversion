@@ -69,7 +69,7 @@ $('form').addEventListener('submit',async event=>{
       status('Playback progress observed. Confirm sound and picture below.');
     }
   });
-  on('error',()=>{log('media_error',{code:media.error?.code});status('Media failed to load or decode. Check the source, browser support and cross-site access.');});
+  on('error',()=>{clearTimeout(timer);log('media_error',{code:media.error?.code});status('Media failed to load or decode. Check the source, browser support and cross-site access.');});
   status('Loading source. Press Play when controls are ready.');
   try{
     if(method==='hls'){
@@ -81,7 +81,7 @@ $('form').addEventListener('submit',async event=>{
       hls.on(Hls.Events.ERROR,(_,data)=>{
         if(current!==generation)return;
         log('hls_error',{type:data.type,details:data.details,fatal:data.fatal,httpStatus:data.response?.code});
-        if(data.fatal){hls.stopLoad();status('HLS playback failed. The report records the error; cross-origin policy, source availability or format may be responsible.');}
+        if(data.fatal){clearTimeout(timer);hls.stopLoad();status('HLS playback failed. The report records the error; cross-origin policy, source availability or format may be responsible.');}
       });
       hls.on(Hls.Events.MANIFEST_PARSED,(_,data)=>{
         log('manifest_parsed',{levels:data.levels?.length,audioTracks:data.audioTracks?.length});
@@ -89,7 +89,7 @@ $('form').addEventListener('submit',async event=>{
       });
       hls.loadSource(url);hls.attachMedia(media);
     }else{media.src=url;media.preload='metadata';media.load();}
-  }catch(e){if(current===generation){log('setup_error');status(e.message);}}
+  }catch(e){if(current===generation){clearTimeout(timer);log('setup_error');status(e.message);}}
 });
 $('download').addEventListener('click',()=>{
   if(!run)return;

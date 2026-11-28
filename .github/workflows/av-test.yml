@@ -21,7 +21,7 @@ jobs:
       - run: npm ci --prefix tools/av-test --ignore-scripts
       - run: npm run build --prefix tools/av-test
       - run: node --test tests/av-model.test.mjs
-      - run: npx --prefix tools/av-test playwright install --with-deps --only-shell chromium
+      - run: npx --prefix tools/av-test playwright install --with-deps chrome
       - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: node tools/av-test/test-browser.mjs
       - uses: actions/upload-artifact@v4

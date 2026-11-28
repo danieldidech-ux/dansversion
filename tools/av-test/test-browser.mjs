@@ -14,7 +14,9 @@ const mime=p=>p.endsWith('.html')?'text/html':p.endsWith('.mjs')?'text/javascrip
 const server=createServer(async(req,res)=>{try{const name=req.url==='/'?'index.html':req.url.slice(1);if(!['index.html','player.mjs','model.mjs','hls.mjs'].includes(name)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',mime(name));res.end(await readFile(new URL(name,root)));}catch{res.writeHead(500);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port;
-const browser=await chromium.launch();
+// Branded Chrome includes the H.264/AAC codecs used in ordinary live feeds.
+// Playwright's minimal Chromium shell does not provide those codecs here.
+const browser=await chromium.launch({channel:'chrome'});
 try{
  for(const [label,device] of [['desktop',{viewport:{width:1365,height:900}}],['phone',devices['Pixel 7']]]){
   const page=await browser.newPage(device);page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
