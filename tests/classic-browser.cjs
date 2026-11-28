@@ -59,14 +59,14 @@ async function main() {
         const target=rows.nth(74).locator('a').nth(bill?1:0);
         await target.scrollIntoViewIfNeeded();
         const href=await target.getAttribute('href'), label=await target.innerText();
-        assert.match(href,bill?/\/Legislation\/BillStatus/i:/view=profile&chamber=House/i);
+        assert.match(href,bill?/view=bill&type=SB&number=/i:/view=profile&chamber=House/i);
         const top=await page.evaluate(()=>scrollY);
         assert.ok(top>0);
-        // Isolate browser history from third-party navigation and redirect timing.
-        if (bill) await page.route(href,route=>route.fulfill({contentType:'text/html',body:'<title>Official record</title>'}));
+
         await target.click();
         await page.waitForURL(new URL(href,page.url()).href);
         if (!bill) await page.locator('#chamberPage time').waitFor();
+        else await page.locator('#bill .bill-content #bill-actions').waitFor({timeout:65000});
         await page.goBack();
         await page.waitForFunction(label=>document.activeElement?.textContent===label,label);
         assert.ok(Math.abs(await page.evaluate(()=>scrollY)-top)<10);
@@ -83,15 +83,16 @@ async function main() {
       await firstAct.getByRole('link',{name:'104-0001'}).waitFor({timeout:65000});
       assert.equal(await acts.locator('tbody tr').count(),100);
       const billLink=firstAct.getByRole('link',{name:'SB0126'});
-      const resolved=await page.request.get(new URL(await billLink.getAttribute('href'),page.url()).href,{maxRedirects:0});
-      assert.equal(resolved.status(),302);
-      assert.match(resolved.headers().location,/Legislation\/BillStatus/i);
+      assert.match(await billLink.getAttribute('href'),/view=bill&type=SB&number=126/);
       await firstAct.locator('.bill-sponsors a em').waitFor({timeout:90000});
       assert.match(await firstAct.locator('.bill-sponsors a').first().getAttribute('href'),/view=profile&chamber=Senate/);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await billLink.click();
+      await page.locator('#bill #bill-actions').waitFor({timeout:65000});
+      await page.goBack();
       await acts.getByRole('link',{name:'Next 100'}).click();
       await acts.getByRole('link',{name:'104-0101',exact:true}).waitFor({timeout:65000});
-      console.log(name,'Public Acts range, bill redirect, linked sponsors and next batch passed');
+      console.log(name,'Public Acts range, native bill link, linked sponsors and next batch passed');
       await page.goto(base+'?view=bills&type=HB&first=5601');
       await page.waitForFunction(()=>!document.getElementById('type').disabled);
       assert.equal(await page.getByLabel('Number range',{exact:true}).inputValue(),'5601');
@@ -114,3 +115,4 @@ async function main() {
   } finally {await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
+

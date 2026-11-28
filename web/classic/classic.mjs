@@ -1,3 +1,4 @@
+import {nativeBillUrl} from './bill-url.mjs';
 import {tenureValue,oathOrder} from './service-time.mjs';
 import {paintBill,enrichBills} from './bill-rows.mjs';
 import {apiBase} from './api-url.mjs';
@@ -14,7 +15,7 @@ const limit = Number(params.get('last'));
 const last = Number.isInteger(limit) && limit>=first && limit-first<100 ? limit : first+99;
 const chamber = params.get('chamber') === 'Senate' ? 'Senate' : 'House';
 const chamberViews=['legislation','committees','rules','profile'];
-const view = ['bills','members','statutes','acts',...chamberViews].includes(params.get('view')) ? params.get('view') : 'home';
+const view = ['bill','bills','members','statutes','acts',...chamberViews].includes(params.get('view')) ? params.get('view') : 'home';
 const billView = view === 'bills';
 const filter = $(billView ? 'filterBills' : 'filterMembers');
 const rows = $(billView ? 'billRows' : 'memberRows');
@@ -73,7 +74,7 @@ async function api(route, query) {
   if (!response.ok) throw new Error('Official data unavailable');
   return response.json();
 }
-for (const name of ['home','bills','members','statutes','acts']) $(name).hidden = name !== view;
+for (const name of ['home','bill','bills','members','statutes','acts']) $(name).hidden = name !== view;
 $('chamberPage').hidden=!chamberViews.includes(view);
 $('numberform').onsubmit = async event => {
   event.preventDefault();
@@ -87,7 +88,7 @@ $('numberform').onsubmit = async event => {
   try {
     const index = await api('range',{type:kind,number:num});
     const bill = index.bills.find(b=>Number(b.number.slice(kind.length))===Number(num));
-    if (bill) location.assign(bill.url);
+    if (bill) location.assign(nativeBillUrl(bill.url));
     else $('hint').textContent = 'This number is not listed in the official index.';
   } catch { $('hint').textContent = 'ILGA is unavailable. Try again.'; }
 };
@@ -186,8 +187,8 @@ function fill() {
       cell.textContent=monthsByUrl[item.url]!=null ? String(index+1) : '—';
     }
     if (billView) {
-      row.insertCell().append(rowLink(item.number,item.url,item.number));
-      row.insertCell().append(rowLink(item.title||'Official bill record',item.url,item.number+'-title'));
+      row.insertCell().append(rowLink(item.number,nativeBillUrl(item.url),item.number));
+      row.insertCell().append(rowLink(item.title||'Official bill record',nativeBillUrl(item.url),item.number+'-title'));
       row.dataset.bill=item.number;
       row.insertCell().className='bill-sponsors';
       paintBill(row,item);
@@ -235,7 +236,10 @@ async function load() {
     message.replaceChildren('Could not load the official list. ',retry);
   }
 }
-if (chamberViews.includes(view)) {
+if (view==='bill') {
+  const {mountBill}=await import('./bill.mjs');
+  await mountBill($('bill'),params);
+} else if (chamberViews.includes(view)) {
   const {mountChamber}=await import('./chambers.mjs');
   await mountChamber($('chamberPage'),params);
 } else if (view === 'acts') {
@@ -283,3 +287,4 @@ if (chamberViews.includes(view)) {
   });
   void load();
 }
+

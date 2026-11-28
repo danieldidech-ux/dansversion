@@ -1,3 +1,4 @@
+import {nativeBillUrl} from './bill-url.mjs';
 import {paintBill,enrichBills,legend} from './bill-rows.mjs';
 import {apiBase} from './api-url.mjs';
 import {timestamp} from './reader-panels.mjs';
@@ -14,6 +15,8 @@ function official(raw,base) {
   return url.protocol==='https:' && /(^|\.)ilga\.gov$/i.test(url.hostname)?url:null;
 }
 function destination(url) {
+  const bill=nativeBillUrl(url);
+  if (bill) return bill;
   const member=url.pathname.match(/^\/(House|Senate)\/Members\/Details\/(\d+)\/?$/i);
   const committee=url.pathname.match(/^\/(House|Senate)\/Committees\/(Members(?:List)?|Bills|Hearings)\/(\d+)\/?$/i);
   const chamber=name=>name.toLowerCase()==='senate'?'Senate':'House';
@@ -43,7 +46,7 @@ function copyTable(source,base,{directory=false}={}) {
       cellContents(td,cell,base);
       out.append(td);
     }
-    const billLink=[...out.querySelectorAll('a')].find(a=>new URL(a.href).pathname.toLowerCase().replace(/\/$/,'')==='/legislation/billstatus');
+    const billLink=[...row.querySelectorAll('a[href]')].map(a=>official(a.getAttribute('href'),base)).find(url=>url && /^\/Legislation\/BillStatus\/?$/i.test(url.pathname));
     if (billLink) {
       const p=Object.fromEntries([...new URL(billLink.href).searchParams].map(([k,v])=>[k.toLowerCase(),v]));
       if(p.doctypeid && p.docnum && (!p.gaid || p.gaid==='18')) {
@@ -280,3 +283,4 @@ export async function mountChamber(root,params) {
   body.addEventListener('click',e=>{const a=e.target.closest('a');if(a)history.replaceState({...history.state,chamberPlace:{top:scrollY,url:a.href}},'');});
   await load();
 }
+
