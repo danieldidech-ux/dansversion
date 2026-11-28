@@ -74,7 +74,7 @@ function copyTable(source,base,{directory=false}={}) {
   return wrap;
 }
 function tables(doc) {return [...doc.querySelectorAll('table')].filter(t=>t.rows.length);}
-function legislation(body,doc,base) {
+export function legislationGroups(doc,base) {
   const groups=new Map();
   for (const a of doc.querySelectorAll('a[href]')) {
     const url=official(a.getAttribute('href'),base);
@@ -87,7 +87,10 @@ function legislation(body,doc,base) {
     if (last>=first) group.ranges.set(first,last);
   }
   if (!groups.size) throw Error('No legislation index');
-  for (const [type,{label,ranges}] of groups) {
+  return groups;
+}
+function legislation(body,doc,base) {
+  for (const [type,{label,ranges}] of legislationGroups(doc,base)) {
     body.append(bar(label));
     const grid=node('div');grid.className='range-grid';
     for (const [first,last] of ranges) {
