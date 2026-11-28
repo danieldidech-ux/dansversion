@@ -29,10 +29,11 @@ try{
   });
   console.log(label+': starting harness tests');
   await page.goto(base);assert.equal(mediaRequests,0);assert.equal(await page.locator('video,iframe,audio').count(),0);
+  await page.locator('summary').click();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.locator('#source').fill('https://ogilga-test.invalid/index.m3u8?token=secret');
   await page.locator('#method').selectOption('hls');await page.getByRole('button',{name:'Load source',exact:true}).click();
-  await page.getByRole('status').filter({hasText:'HLS playlist loaded'}).waitFor();
+  await page.locator('#log').filter({hasText:'manifest_parsed'}).waitFor();
   // Exercise actual decoder and HLS.js, with a generated test clip, not mocked events.
   await page.locator('video').evaluate(video=>{video.play().catch(()=>{});});
   await page.locator('#evidence').filter({hasText:'Media clock advanced'}).waitFor({timeout:20000});

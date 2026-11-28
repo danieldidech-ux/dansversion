@@ -75,7 +75,9 @@ $('form').addEventListener('submit',async event=>{
     if(method==='hls'){
       const {default:Hls}=await import('./hls.mjs');if(current!==generation)return;
       if(!Hls.isSupported())throw Error('HLS.js is not supported in this browser. Try browser-native media.');
-      hls=new Hls({autoStartLoad:false,maxBufferLength:15,maxMaxBufferLength:30,backBufferLength:0});
+      // Loading is already gated by the explicit Load source button. Buffer here
+      // so Play does not depend on an unbuffered MediaSource dispatching play.
+      hls=new Hls({maxBufferLength:15,maxMaxBufferLength:30,backBufferLength:0});
       hls.on(Hls.Events.ERROR,(_,data)=>{
         if(current!==generation)return;
         log('hls_error',{type:data.type,details:data.details,fatal:data.fatal,httpStatus:data.response?.code});
@@ -83,9 +85,8 @@ $('form').addEventListener('submit',async event=>{
       });
       hls.on(Hls.Events.MANIFEST_PARSED,(_,data)=>{
         log('manifest_parsed',{levels:data.levels?.length,audioTracks:data.audioTracks?.length});
-        status('HLS playlist loaded. Press Play to fetch media and verify playback.');
+        status('HLS playlist loaded. Press Play to verify playback.');
       });
-      on('play',()=>hls.startLoad());
       hls.loadSource(url);hls.attachMedia(media);
     }else{media.src=url;media.preload='metadata';media.load();}
   }catch(e){if(current===generation){log('setup_error');status(e.message);}}
