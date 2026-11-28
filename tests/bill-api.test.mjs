@@ -14,3 +14,15 @@ test('bill overview and linked document remain data with no scripts',async()=>{
 test('unlinked documents, external hosts and invalid parent chains never fetch',async()=>{
  for(const query of [{document:'https://evil.example/Legislation/BillStatus/FullText?DocNum=315'},{document:text},{document:text,parent:'https://evil.example/'},{document:'https://ilga.gov/private',parent:index}]) await assert.rejects(billRecord(bill,new URLSearchParams(query),load,reader));
 });
+
+test('amendment witness positions accept ILGA omitted default session selectors',async()=>{
+ const witness='https://ilga.gov/Legislation/BillStatus/WitnessSlips?DocNum=315';
+ const amendment=witness+'&LegDocId=22&SpecSess=0&Session=0';
+ const position=witness+'&legdocid=22&tabname=opp';
+ const stream='https://ilga.gov/Legislation/BillStatus/WitnessSlipsStream?tabname=opp&legdocid=22';
+ const fixtures=new Map([[bill.url,`<main><a href="${witness}">Witness Slips</a></main>`],[witness,`<main><a href="${amendment}">Amendment</a></main>`],[position,`<main>Opponents</main><script>fetch('/Legislation/BillStatus/WitnessSlipsStream?tabname=opp&legdocid=22')</script>`],[stream,'<table><tr><td>Witness</td></tr></table>']]);
+ const loadWitness=async url=>{assert.ok(fixtures.has(url));return {html:fixtures.get(url),officialUrl:url};};
+ const result=await billRecord(bill,new URLSearchParams({document:position,parent:witness}),loadWitness,reader);
+ assert.match(result.witnessMarkup,/Witness/);
+ await assert.rejects(billRecord(bill,new URLSearchParams({document:position.replace('22','23'),parent:witness}),loadWitness,reader));
+});

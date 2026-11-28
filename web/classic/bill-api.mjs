@@ -2,7 +2,13 @@
 // directly linked indexes). This is not an arbitrary upstream URL proxy.
 function key(value) {
   const url=new URL(value);url.hostname='ilga.gov';url.pathname=url.pathname.toLowerCase();url.hash='';
-  const p=new URLSearchParams();for(const [k,v] of url.searchParams)p.set(k.toLowerCase(),v);p.sort();url.search=p;return url.href;
+  const p=new URLSearchParams();
+  for(const [k,v] of url.searchParams) {
+    // ILGA omits these default selectors in witness-position links.
+    if(['specsess','session'].includes(k.toLowerCase()) && /^(?:0*|)$/.test(v))continue;
+    p.set(k.toLowerCase(),v);
+  }
+  p.sort();url.search=p;return url.href;
 }
 function linked(html,base,target) {
   const allowed=links(html,base),url=new URL(target);
