@@ -17,7 +17,7 @@ const base='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch();
 try{
  for(const [label,device] of [['desktop',{viewport:{width:1365,height:900}}],['phone',devices['Pixel 7']]]){
-  const page=await browser.newPage(device);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const page=await browser.newPage(device);page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   let mediaRequests=0;
   await page.route('https://ogilga-test.invalid/**',async route=>{
    mediaRequests++;const name=new URL(route.request().url()).pathname.slice(1);
@@ -27,14 +27,16 @@ try{
    assert.ok(/^(sample\.mp4|index\.m3u8|part\d+\.ts)$/.test(name));
    await route.fulfill({headers:{'content-type':mime(name),'access-control-allow-origin':'*'},body:await readFile(new URL(name,fixture))});
   });
+  console.log(label+': starting harness tests');
   await page.goto(base);assert.equal(mediaRequests,0);assert.equal(await page.locator('video,iframe,audio').count(),0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.locator('#source').fill('https://ogilga-test.invalid/index.m3u8?token=secret');
   await page.locator('#method').selectOption('hls');await page.getByRole('button',{name:'Load source',exact:true}).click();
   await page.getByRole('status').filter({hasText:'HLS playlist loaded'}).waitFor();
   // Exercise actual decoder and HLS.js, with a generated test clip, not mocked events.
-  await page.locator('video').evaluate(video=>video.play());
+  await page.locator('video').evaluate(video=>{video.play().catch(()=>{});});
   await page.locator('#evidence').filter({hasText:'Media clock advanced'}).waitFor({timeout:20000});
+  console.log(label+': HLS clock advanced');
   await page.locator('#confirmed').check();
   const downloadPromise=page.waitForEvent('download');await page.locator('#download').click();
   const download=await downloadPromise;const report=JSON.parse(await readFile(await download.path(),'utf8'));
@@ -48,7 +50,7 @@ try{
   for(const kind of ['audio','video']){
    await page.locator('#kind').selectOption(kind);await page.locator('#method').selectOption('native');
    await page.locator('#source').fill('https://ogilga-test.invalid/sample.mp4');await page.getByRole('button',{name:'Load source',exact:true}).click();
-   await page.locator(kind).evaluate(media=>media.play());await page.locator('#evidence').filter({hasText:'Media clock advanced'}).waitFor();
+   await page.locator(kind).evaluate(media=>{media.play().catch(()=>{});});await page.locator('#evidence').filter({hasText:'Media clock advanced'}).waitFor();
    await page.locator('#stop').click();
   }
   await page.locator('#method').selectOption('embed');await page.locator('#source').fill('https://ogilga-test.invalid/embed');
@@ -73,4 +75,10 @@ try{
   assert.deepEqual(errors,[]);console.log(label+': real synthetic HLS/native video/audio, embed unverified, report, cleanup and failures passed');
   await page.close();
  }
-}finally{await browser.close();await new Promise(r=>server.close(r));}
+}catch(error){
+ for(const context of browser.contexts())for(const page of context.pages()){
+  console.error(await page.locator('body').innerText().catch(()=>''));
+  await page.screenshot({path:new URL('failure.png',results).pathname,fullPage:true}).catch(()=>{});
+ }
+ throw error;
+}finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}

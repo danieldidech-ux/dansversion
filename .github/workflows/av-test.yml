@@ -6,6 +6,9 @@ on:
     paths: ['tools/av-test/**','tests/av-model.test.mjs','.github/workflows/av-test.yml']
 permissions:
   contents: read
+concurrency:
+  group: av-test-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   playback:
     runs-on: ubuntu-24.04
