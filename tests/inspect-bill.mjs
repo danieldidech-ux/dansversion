@@ -1,0 +1,1 @@
+const response=await fetch('http://127.0.0.1:10009/page?'+new URLSearchParams({url:'https://ilga.gov/Legislation/BillStatus?DocNum=315&GAID=18&DocTypeID=SB&LegId=157797&SessionID=114'}),{headers:{Authorization:'Bearer '+process.env.ILGA_FEED_TOKEN}}); const data=await response.json(); console.log(data.html?.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||data);
