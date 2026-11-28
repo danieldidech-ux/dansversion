@@ -1,0 +1,8 @@
+{
+  "name": "ogilga-av-test",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "node build.mjs"},
+  "dependencies": {"hls.js": "1.7.4"},
+  "devDependencies": {"playwright": "1.56.1"}
+}

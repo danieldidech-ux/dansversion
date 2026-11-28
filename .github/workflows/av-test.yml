@@ -1,0 +1,33 @@
+name: OGILGA isolated playback test
+on:
+  push:
+    branches: [feature/ogilga-av-test]
+  pull_request:
+    paths: ['tools/av-test/**','tests/av-model.test.mjs','.github/workflows/av-test.yml']
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix tools/av-test --ignore-scripts
+      - run: npm run build --prefix tools/av-test
+      - run: node --test tests/av-model.test.mjs
+      - run: npx --prefix tools/av-test playwright install --with-deps --only-shell chromium
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: node tools/av-test/test-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ogilga-av-test-preview
+          path: dist-av-test/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ogilga-av-test-results
+          path: av-test-results/*.png

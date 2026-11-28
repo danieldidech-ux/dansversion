@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin-when-cross-origin"><title>OGILGA · Broadcast playback test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 Arial,Helvetica,sans-serif;color:#171717;background:#fff}header{border-bottom:5px solid navy;padding:16px 24px;color:navy}header strong{font:700 30px Georgia,serif}main{max-width:1020px;margin:auto;padding:24px}h1{font-size:25px;color:navy;margin-top:0}a{color:navy}p{max-width:78ch}.note{background:#edf3f8;border-left:4px solid #7897b7;padding:12px 16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-weight:bold}select,input,button,textarea{font:inherit;padding:9px;border:1px solid #777;border-radius:2px;max-width:100%}select,input,textarea{width:100%}select,input{margin-top:4px}button{background:#edf3f8;color:navy;cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:navy;color:white;border-color:navy}.wide{grid-column:1/-1}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}#status{padding:12px;border:1px solid #8c9fb1;min-height:48px}#player:empty{display:none}video,iframe{display:block;width:100%;aspect-ratio:16/9;background:#101820;border:0;margin:16px 0}audio{width:100%;margin:16px 0}dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:14px}dt{font-weight:bold}dd{margin:0;overflow-wrap:anywhere}pre{font:13px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f4f4;padding:12px;max-height:240px;overflow:auto}summary{cursor:pointer;color:navy;font-weight:bold}textarea{min-height:76px}small{display:block;font-size:14px;color:#444}.check{display:flex;gap:8px;font-weight:normal}.check input{width:auto}*:focus-visible{outline:3px solid #ad6900;outline-offset:3px}@media(max-width:600px){main{padding:16px}.fields{grid-template-columns:1fr}header{padding:12px 16px}h1{font-size:23px}dl{grid-template-columns:1fr}dd{margin-bottom:8px}}
+</style></head><body>
+<header><strong>OGILGA</strong> · Test workspace</header><main>
+<h1>Broadcast playback test</h1>
+<p class="note">Preparation for December 1. This is a test tool, not a live broadcast directory. No ILGA source has been verified yet.</p>
+<p>Select a room, then enter the actual media or player-embed address observed on ILGA. A normal ILGA webpage address is not necessarily a playable source. Nothing loads until you select <b>Load source</b>.</p>
+<form id="form"><div class="fields">
+<label>Chamber<select id="chamber"><option>House</option><option>Senate</option></select></label>
+<label>Room<select id="room"></select></label>
+<label>Playback method<select id="method"><option value="auto">Automatic (.m3u8 uses HLS)</option><option value="hls">HLS.js — cross-origin test</option><option value="native">Browser-native media</option><option value="embed">Official player embed</option></select></label>
+<label>Media<select id="kind"><option value="video">Video with audio</option><option value="audio">Audio only</option></select></label>
+<label class="wide">Observed source URL<input id="source" type="url" required autocomplete="off" spellcheck="false" placeholder="https://…"></label>
+</div><p><a id="official" target="_blank" rel="noopener">Open official House broadcasts</a></p>
+<div class="actions"><button class="primary" type="submit">Load source</button><button id="stop" type="button" disabled>Stop and unload</button></div></form>
+<p id="status" role="status" aria-live="polite">Ready. No source loaded.</p>
+<div id="player"></div>
+<dl><dt>Test origin</dt><dd id="origin"></dd><dt>Playback engine</dt><dd id="engine">Not started</dd><dt>Evidence</dt><dd id="evidence">Not tested</dd></dl>
+<label class="check"><input id="confirmed" type="checkbox" disabled>I can hear the broadcast and, for video, see it playing.</label>
+<p><small>Embedded players cannot be verified automatically across websites. A loaded frame is not proof of playback. Confirm only after observing it.</small></p>
+<label>Test notes<textarea id="notes" placeholder="For example: audio clear; video stalled; fullscreen works."></textarea></label>
+<div class="actions"><button id="download" disabled>Download test report</button></div>
+<details><summary>Connection diagnostics</summary><pre id="log">No events yet.</pre></details>
+<p><small>Reports include the test origin, browser, selected room, playback events and your observation. Source query parameters are removed. No recording or analytics. Stopping unloads the source.</small></p>
+</main><script type="module" src="./player.mjs"></script></body></html>
