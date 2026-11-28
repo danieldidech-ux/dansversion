@@ -37,6 +37,7 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
         if (chamber==='House') {
           const rankOf=async name=>Number(await list.filter({hasText:name}).locator('.rank-cell').textContent());
           const didech=await rankOf('Daniel Didech');
+          assert.ok(await rankOf('Wayne A. Rosenthal')<await rankOf('Jennifer Gong-Gershowitz'));
           assert.ok(await rankOf('Jennifer Gong-Gershowitz')<didech);
           assert.ok(await rankOf('Patrick Windhorst')<await rankOf('Kam Buckner'));
           await page.locator('#filterMembers').fill('Didech');

@@ -34,6 +34,13 @@ export function tenureValue(periods) {
 // official directory rounds all three starts to January. House Journal,
 // January 7 (HJ100152R), and the 101st GA opening-day transcript.
 export function oathOrder(member) {
+  // Rosenthal served Jan 12, 2011–Jan 19, 2015 and returned Jan 11, 2023.
+  // His 1,468 prior days put him ahead of Gong-Gershowitz in the month tie.
+  // House Journals HJ097001R, HJ099011R, HJ103001R:
+  // https://ilga.gov/Documents/House/journals/97/2011/HJ097001R.pdf
+  // https://ilga.gov/documents/House/journals/99/2015/HJ099011R.pdf
+  // https://ilga.gov/documents/house/journals/103/2023/HJ103001R.pdf
+  if (member.url.endsWith('/House/Members/Details/3434')) return -2;
   if (member.url.endsWith('/House/Members/Details/3352')) return -1;
   if (member.url.endsWith('/House/Members/Details/3366')) return 1;
   return 0;
