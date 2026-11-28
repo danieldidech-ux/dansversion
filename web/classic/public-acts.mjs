@@ -1,3 +1,4 @@
+import {billUrl} from './bill-url.mjs';
 import {apiBase} from './api-url.mjs';
 import {paintBill,enrichBills} from './bill-rows.mjs';
 
@@ -54,7 +55,7 @@ export async function mountActs(root,params) {
           row.dataset.bill=item.number;
           row.insertCell().append(link(item.act,item.actUrl));
           const type=item.number.slice(0,2),number=Number(item.number.slice(2));
-          row.insertCell().append(link(item.number,apiBase+'bill-link?'+new URLSearchParams({type,number})));
+          row.insertCell().append(link(item.number,billUrl(type,number)));
           row.insertCell().className='bill-sponsors';
           paintBill(row,item);
         }
@@ -78,3 +79,4 @@ export async function mountActs(root,params) {
   });
   await load();
 }
+
