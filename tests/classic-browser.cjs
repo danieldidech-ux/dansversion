@@ -87,6 +87,9 @@ async function main() {
       await firstAct.locator('.bill-sponsors a em').waitFor({timeout:90000});
       assert.match(await firstAct.locator('.bill-sponsors a').first().getAttribute('href'),/view=profile&chamber=Senate/);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await billLink.click();
+      await page.locator('#bill #bill-actions').waitFor({timeout:65000});
+      await page.goBack();
       await acts.getByRole('link',{name:'Next 100'}).click();
       await acts.getByRole('link',{name:'104-0101',exact:true}).waitFor({timeout:65000});
       console.log(name,'Public Acts range, native bill link, linked sponsors and next batch passed');

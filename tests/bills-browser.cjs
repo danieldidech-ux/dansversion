@@ -5,7 +5,7 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
  const browser=await chromium.launch();
  try{
   for(const [name,device] of [['phone',devices['Pixel 7']],['desktop',{viewport:{width:1440,height:900}}]]) {
-   const page=await browser.newPage(device),errors=[];page.on('pageerror',e=>errors.push(e.message));
+   const page=await browser.newPage(device),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url());});
    await page.goto(base+'?view=bill&type=SB&number=315');
    const root=page.locator('#bill');
    await root.locator('#bill-actions').waitFor({timeout:65000});
@@ -28,12 +28,12 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
    await root.locator('.bill-content').getByRole('link',{name:/Third Reading - May 27, 2026/}).waitFor({timeout:65000});
    assert.ok(await root.locator('.bill-content a[href$=".pdf" i]').count());
    await nav.getByRole('link',{name:'Witness Slips',exact:true}).click();
-   await root.getByLabel('Find a witness').waitFor({timeout:65000});
+   await root.locator('.bill-content:not([aria-busy])').getByLabel('Find a witness').waitFor({timeout:65000});
    assert.ok(await root.locator('.bill-content tbody tr').count());
    await root.locator('.bill-content').getByRole('link',{name:/Opponents:/}).click();
    await page.waitForFunction(()=>document.querySelector('#bill .bill-content input') && !document.querySelector('#bill .bill-content[aria-busy]'),null,{timeout:65000});
    await root.locator('.bill-content').getByRole('link',{name:'Senate Amendment 002',exact:true}).click();
-   await root.getByLabel('Find a witness').waitFor({timeout:65000});
+   await root.locator('.bill-content:not([aria-busy])').getByLabel('Find a witness').waitFor({timeout:65000});
    await root.locator('.bill-content').getByRole('link',{name:/Opponents:/}).click();
    await page.waitForFunction(()=>document.querySelector('#bill .bill-content input') && !document.querySelector('#bill .bill-content[aria-busy]'),null,{timeout:65000});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -41,6 +41,14 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
    await root.locator('#bill-actions').waitFor();
    await root.locator('.bill-lead').getByRole('link',{name:'Daniel Didech',exact:true}).click();
    await page.locator('#chamberPage h1').filter({hasText:'Daniel Didech'}).waitFor({timeout:65000});
+   const memberBills=page.locator('#chamberPage a[href*="view=bill&"]');
+   assert.ok(await memberBills.count());
+   assert.equal(await page.locator('#chamberPage a[href*="/Legislation/BillStatus" i]').count(),0);
+   for(const [kind,num] of [['HB','22'],['HR','1']]) {
+    await page.goto(base+'?view=bill&type='+kind+'&number='+num);
+    await root.locator('#bill-actions').waitFor({timeout:65000});
+    assert.match(await root.locator('h1').innerText(),new RegExp(kind));
+   }
    assert.deepEqual(errors,[]);
    console.log(name,'native overview, sponsor, full text, amendment, votes, witness positions and responsive layout passed');
    await page.close();

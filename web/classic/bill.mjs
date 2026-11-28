@@ -26,7 +26,7 @@ export async function mountBill(root,params) {
   async function request(query) {
     const key=query.toString();
     if(cache.has(key)) return cache.get(key);
-    const task=(async()=>{let response=await fetch(apiBase+'bill?'+query);if(!response.ok) throw Error('Unavailable');return response.json();})();
+    const task=(async()=>{let response=await fetch(apiBase+'bill?'+query);if([502,503,504].includes(response.status)){await new Promise(r=>setTimeout(r,600));response=await fetch(apiBase+'bill?'+query);}if(!response.ok) throw Error('Unavailable');return response.json();})();
     cache.set(key,task);try{return await task;}catch(e){cache.delete(key);throw e;}
   }
   function documentLink(url,label,parent='') {
@@ -79,6 +79,8 @@ export async function mountBill(root,params) {
       const synopsis=node('section');synopsis.append(node('h2','Synopsis As Introduced'));synopsis.firstChild.className='bar';
       const first=heading.nextElementSibling;if(first) copy(synopsis,first,record.officialUrl);
       fragment.append(synopsis);
+      const affected=[...doc.querySelectorAll('h2')].find(h=>/Statutes Amended/i.test(h.textContent));
+      if(affected) {const refs=node('div');for(let el=affected.nextElementSibling;el && el!==heading;el=el.nextElementSibling)copy(refs,{childNodes:[el]},record.officialUrl);if(clean(refs.textContent)){const details=node('details');details.append(node('summary','Statutes affected'),refs);fragment.append(details);}}
       // Keep each amendment's synopsis with its own document link.
       let part=null;
       for(let el=first?.nextElementSibling;el;el=el.nextElementSibling) {

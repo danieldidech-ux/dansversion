@@ -40,8 +40,6 @@ jobs:
           node tests/classic-browser.cjs
           node tests/statutes-browser.cjs
           node tests/chambers-browser.cjs
-
-
           node tests/bills-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
