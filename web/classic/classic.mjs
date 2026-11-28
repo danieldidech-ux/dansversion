@@ -23,6 +23,46 @@ const place = history.state?.classicPlace;
 const rangeLink = (kind,num) => '?' + new URLSearchParams({view:'bills',type:kind,first:String(firstOf(num))});
 const mk = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
 const digits = n=>String(n).padStart(4,'0');
+async function rangeChoices() {
+  const kind=$('type'), choices=$('first'), status=$('rangeStatus');
+  const option=(start,end)=> {
+    const out=new Option(digits(start)+'–'+digits(end),String(start));
+    out.dataset.last=String(end);
+    return out;
+  };
+  choices.replaceChildren(option(first,last));
+  kind.disabled=true;
+  try {
+    const [data,{legislationGroups}]=await Promise.all([
+      api('chamber',{view:'legislation'}),import('./chambers.mjs')
+    ]);
+    const template=document.createElement('template');
+    template.innerHTML=data.markup;
+    const groups=legislationGroups(template.content,data.officialUrl);
+    function update() {
+      const selected=choices.value;
+      const options=[];
+      for (const [start,end] of groups.get(kind.value)?.ranges || []) {
+        for (let n=start;n<=end;n+=100) options.push(option(n,Math.min(end,n+99)));
+      }
+      // Keep a previously shared URL usable even if the index has changed.
+      if (kind.value===type && !options.some(o=>o.value===String(first))) options.push(option(first,last));
+      options.sort((a,b)=>Number(a.value)-Number(b.value));
+      choices.replaceChildren(...options);
+      if (options.some(o=>o.value===selected)) choices.value=selected;
+      choices.disabled=options.length===0;
+      $('rangeform').querySelector('button').disabled=options.length===0;
+      status.textContent=options.length?'':'No ranges are currently listed.';
+    }
+    kind.onchange=update;
+    kind.disabled=false;
+    update();
+  } catch {
+    const retry=mk('button','Retry');
+    retry.onclick=()=>{status.replaceChildren();void rangeChoices();};
+    status.replaceChildren('Other ranges could not be loaded. ',retry);
+  }
+}
 async function api(route, query) {
   const url=apiBase+route+'?'+new URLSearchParams(query);
   let response=await fetch(url);
@@ -209,13 +249,18 @@ if (chamberViews.includes(view)) {
     $('billHeading').textContent=({SB:'Senate Bills',HB:'House Bills'})[type] || type+' Legislation';
     for (const kind of types) $('type').add(new Option(kind,kind));
     $('type').value=type;
-    $('first').value=first;
+    void rangeChoices();
     $('rangeBar').textContent=type+' '+digits(first)+' through '+type+' '+digits(last);
     $('prev').hidden=first===1;
     $('prev').href=rangeLink(type,Math.max(1,first-100));
     $('next').hidden=first+100>9999999;
     $('next').href=rangeLink(type,first+100);
-    $('rangeform').onsubmit=e=>{e.preventDefault(); location.assign(rangeLink($('type').value,Number($('first').value)));};
+    $('rangeform').onsubmit=e=>{
+      e.preventDefault();
+      const selected=$('first').selectedOptions[0];
+      if (!selected) return;
+      location.assign('?'+new URLSearchParams({view:'bills',type:$('type').value,first:selected.value,last:selected.dataset.last}));
+    };
   } else {
     $('memberColumn').textContent=chamber==='House'?'Representative':'Senator';
     if (params.get('sort')==='tenure') $('sort').value='Tenure';

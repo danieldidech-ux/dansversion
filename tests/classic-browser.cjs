@@ -18,7 +18,7 @@ async function main() {
         const section=page.locator(bill?'#bills':'#members');
         const rows=section.locator('tbody tr');
         await rows.first().waitFor({timeout:65000});
-        if(bill) assert.deepEqual(requests.filter(r=>r!=='sponsors'),['chamber','range']); else assert.deepEqual(requests,['members']);
+        if(bill) assert.deepEqual(requests.filter(r=>r!=='sponsors').sort(),['chamber','chamber','range']); else assert.deepEqual(requests,['members']);
         const n=await rows.count();
         if(bill) {
           assert.equal(n,100);
@@ -91,6 +91,23 @@ async function main() {
       await acts.getByRole('link',{name:'Next 100'}).click();
       await acts.getByRole('link',{name:'104-0101',exact:true}).waitFor({timeout:65000});
       console.log(name,'Public Acts range, bill redirect, linked sponsors and next batch passed');
+      await page.goto(base+'?view=bills&type=HB&first=5601');
+      await page.waitForFunction(()=>!document.getElementById('type').disabled);
+      assert.equal(await page.getByLabel('Number range',{exact:true}).inputValue(),'5601');
+      assert.equal(await page.locator('#first option:checked').textContent(),'5601–5700');
+      assert.equal(await page.locator('#rangeform input[type=number]').count(),0);
+      await page.locator('#first').selectOption('5501');
+      await page.locator('#rangeform button').click();
+      await page.waitForURL(/first=5501&last=5600/);
+      assert.equal(await page.locator('#rangeBar').textContent(),'HB 5501 through HB 5600');
+      await page.waitForFunction(()=>!document.getElementById('type').disabled);
+      await page.locator('#type').selectOption('SB');
+      await page.locator('#first').selectOption('301');
+      await page.locator('#rangeform button').click();
+      await page.waitForURL(/type=SB&first=301&last=400/);
+      assert.equal(await page.locator('#rangeBar').textContent(),'SB 0301 through SB 0400');
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      console.log(name,'fixed range selection and changing bill type passed');
       await page.close();
     }
   } finally {await browser.close();}
