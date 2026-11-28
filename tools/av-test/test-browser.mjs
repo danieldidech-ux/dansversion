@@ -25,7 +25,9 @@ try{
    mediaRequests++;const name=new URL(route.request().url()).pathname.slice(1);
    if(name==='embed')return route.fulfill({contentType:'text/html',body:'<!doctype html><p>Test player frame. No real broadcast.</p>'});
    if(name==='missing.m3u8')return route.fulfill({status:404,headers:{'access-control-allow-origin':'*'},body:'Missing'});
-   if(name==='denied.m3u8')return route.fulfill({contentType:'application/vnd.apple.mpegurl',body:await readFile(new URL('index.m3u8',fixture))});
+   // Interception bypasses ordinary response CORS checks. Simulate a blocked
+   // response here; real ILGA cross-origin compatibility remains a live test.
+   if(name==='denied.m3u8')return route.abort('blockedbyresponse');
    assert.ok(/^(sample\.mp4|index\.m3u8|part\d+\.ts)$/.test(name));
    await route.fulfill({headers:{'content-type':mime(name),'access-control-allow-origin':'*'},body:await readFile(new URL(name,fixture))});
   });
