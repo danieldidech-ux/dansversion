@@ -29,7 +29,6 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
    assert.ok(await root.locator('.bill-content a[href$=".pdf" i]').count());
    await nav.getByRole('link',{name:'Witness Slips',exact:true}).click();
    await root.getByLabel('Find a witness').waitFor({timeout:65000});
-   if(!await root.locator('.bill-content tbody tr').count()) {const q=new URL(page.url()).searchParams;const data=await page.request.get(new URL('api/bill?'+q,base).href).then(r=>r.json());console.log('Witness response',data.witnessMarkup?.slice(0,5000));}
    assert.ok(await root.locator('.bill-content tbody tr').count());
    await root.locator('.bill-content').getByRole('link',{name:/Opponents:/}).click();
    await page.waitForFunction(()=>document.querySelector('#bill .bill-content input') && !document.querySelector('#bill .bill-content[aria-busy]'),null,{timeout:65000});

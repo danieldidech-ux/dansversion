@@ -131,7 +131,10 @@ export async function mountBill(root,params) {
         if(fulltext) content.classList.add('bill-document');
         if(data.witnessMarkup!==undefined) {
           const table=node('table');table.innerHTML='<thead><tr><th>Name</th><th>Firm, Business or Agency</th><th>Representing</th></tr></thead>';
-          const rows=node('tbody');copy(rows,parse('<table><tbody>'+data.witnessMarkup+'</tbody></table>').querySelector('tbody'),data.officialUrl);table.append(rows);
+          const rows=node('tbody');
+          const streamed=parse(data.witnessMarkup);
+          for(const row of streamed.querySelectorAll('tr')) if(row.cells.length)copy(rows,{childNodes:[row]},data.officialUrl);
+          table.append(rows);
           const label=node('label','Find a witness '),input=node('input');input.type='search';label.append(input);
           input.oninput=()=>{for(const r of rows.rows)r.hidden=!r.textContent.toLowerCase().includes(input.value.toLowerCase());};
           content.append(label,table);if(!rows.rows.length)content.append(node('p','No witness slips listed for this position.'));
