@@ -73,8 +73,9 @@ async function main(){
         assert.ok(Math.abs(await page.evaluate(()=>scrollY)-top)<8);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         const detail=row.locator('details');await detail.locator('summary').click();
-        await detail.locator('time').waitFor({timeout:35000});
-        assert.ok(await detail.locator('time').getAttribute('datetime'));
+        await detail.locator('p').waitFor({timeout:35000});
+        if (kind==='bill') assert.ok(await detail.locator('time').getAttribute('datetime'));
+        else assert.equal(await detail.locator('time').count(),0);
         assert.match(await page.locator('[role=status]').innerText(),/ILGA/);
         assert.equal(requests.filter(k=>k==='summary'||k==='member-service').length,1);
         assert.deepEqual(faults,[]);
