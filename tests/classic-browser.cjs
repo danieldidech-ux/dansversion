@@ -51,7 +51,8 @@ async function main() {
         } else {
           const detail=chosen.locator('details');
           await detail.locator('summary').click();
-          await detail.locator('time').waitFor({timeout:65000});
+          await detail.locator('p').waitFor({timeout:65000});
+          assert.equal(await detail.locator('time').count(),0);
           assert.ok(await detail.locator('p').innerText());
           assert.deepEqual(requests,['members','service']);
         }
