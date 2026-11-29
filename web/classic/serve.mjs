@@ -1,3 +1,5 @@
+import {createSponsorBatches} from './sponsor-batches.mjs';
+const sponsorReaders=new WeakMap();
 import {billRecord} from './bill-api.mjs';
 import { tenureIndex, memberService } from './tenure.mjs';
 import { readFileSync } from 'node:fs';
@@ -11,7 +13,7 @@ const assets = new Map([
   ...['House','Senate'].map(chamber=>['/service-'+chamber+'.json',['service-'+chamber+'.json','application/json']]),
   ['/service-time.mjs',['service-time.mjs','text/javascript']],
   ['/public-acts.mjs', ['public-acts.mjs', 'text/javascript']],
-  ...['bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
+  ...['bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
   ['/bill-rows.mjs', ['bill-rows.mjs', 'text/javascript']],
   ['/classic.mjs', ['classic.mjs', 'text/javascript']],
   ['/reader-panels.mjs', ['../reader-panels.mjs', 'text/javascript']]
@@ -72,7 +74,12 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   const p=url.searchParams, type=p.get('type'), chamber=p.get('chamber');
   let result;
   try {
-    if (route === '/api/acts') {
+    if (route === '/api/range-sponsors') {
+      const first=numeric(p.get('first'),9999999),last=numeric(p.get('last'),9999999);
+      if(!types.has(type)||!first||!last||last<first||last-first>=100)return answer(400,'Invalid range');
+      if(!sponsorReaders.has(reader))sponsorReaders.set(reader,createSponsorBatches(reader));
+      result=sponsorReaders.get(reader).get(type+':'+first+':'+last,rangeUrl(type,first,last));
+    } else if (route === '/api/acts') {
       const first = numeric(p.get('first'),99999);
       if (p.has('first') && (!first || first % 100 !== 1)) return answer(400,'Invalid public act range');
       result = await reader.publicActs(first);
@@ -116,4 +123,5 @@ export async function serveClassic(req, res, url, reader, loadPage) {
     return answer(502,'Could not verify official data');
   }
 }
+
 

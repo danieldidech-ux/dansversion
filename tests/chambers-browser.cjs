@@ -92,7 +92,7 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
       await page.getByLabel('Show chairs and codes').uncheck();
       assert.ok(await assignments.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       await open({view:'legislation'});
-      await pageBody.locator('time').waitFor();
+      await pageBody.locator('.range-grid a').first().waitFor();
       const ranges=pageBody.locator('.range-grid a');
       assert.ok(await ranges.count()>120);
       await pageBody.getByRole('link',{name:/^AM 1040001/}).click();
@@ -103,3 +103,4 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
     }
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+

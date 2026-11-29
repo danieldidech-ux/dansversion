@@ -1,4 +1,6 @@
-import {apiBase} from './api-url.mjs';
+import {requestBill} from './bill-data.mjs';
+const mounts=new WeakMap();
+export function unmountBill(root){mounts.get(root)?.();mounts.delete(root);}
 import {billUrl,nativeBillUrl} from './bill-url.mjs';
 import {paintBill,labels} from './bill-rows.mjs';
 const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
@@ -9,26 +11,24 @@ function official(raw,base) {
   try {const u=new URL(raw,base);return u.protocol==='https:' && ['ilga.gov','www.ilga.gov','lrb.ilga.gov'].includes(u.hostname)?u:null;}catch{return null;}
 }
 export async function mountBill(root,params) {
+  unmountBill(root);
+  const controller=new AbortController();let disposed=false;
+  mounts.set(root,()=>{disposed=true;controller.abort();});
   const type=params.get('type'),number=params.get('number'),home=billUrl(type,number);
   const status=root.querySelector('[role=status]'),body=root.querySelector('.bill-content'),nav=root.querySelector('.bill-nav');
   if (!home) {status.textContent='Enter a valid bill or resolution number.';return;}
   const back=root.querySelector('.back');
   back.href='?'+new URLSearchParams({view:'bills',type,first:Math.floor((Number(number)-1)/100)*100+1});
-  if (document.referrer) {
-    const from=new URL(document.referrer);
-    if(from.origin===location.origin && from.pathname===location.pathname && from.search && from.searchParams.get('view')!=='bill') {
+  back.onclick=null;
+  if (history.state?.ogilgaBill || document.referrer) {
+    const from=new URL(history.state?.from||document.referrer);
+    if(from.origin===location.origin && from.pathname===location.pathname && from.search && (history.state?.ogilgaBill || from.searchParams.get('view')!=='bill')) {
       back.textContent='Back to previous page';back.href=from.href;
       back.onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();history.back();}};
     }
   }
   let record,doc,version=0;
-  const cache=new Map();
-  async function request(query) {
-    const key=query.toString();
-    if(cache.has(key)) return cache.get(key);
-    const task=(async()=>{let response=await fetch(apiBase+'bill?'+query);if([502,503,504].includes(response.status)){await new Promise(r=>setTimeout(r,600));response=await fetch(apiBase+'bill?'+query);}if(!response.ok) throw Error('Unavailable');return response.json();})();
-    cache.set(key,task);try{return await task;}catch(e){cache.delete(key);throw e;}
-  }
+  const request=requestBill;
   function documentLink(url,label,parent='') {
     const q=new URLSearchParams(home.slice(1));q.set('document',url.href);
     if(parent) q.set('parent',parent);
@@ -101,10 +101,11 @@ export async function mountBill(root,params) {
     return [...doc.querySelectorAll('#menuTabs a[href]')].map(a=>official(a.getAttribute('href'),record.officialUrl)).find(u=>u?.pathname.toLowerCase()===path)?.href || '';
   }
   async function show(query,restore=false) {
-    const current=++version;status.textContent='Loading bill record…';body.setAttribute('aria-busy','true');
+    const current=++version;status.replaceChildren();body.setAttribute('aria-busy','true');
+    const waiting=setTimeout(()=>{if(!disposed&&current===version)status.textContent='Loading bill record…';},400);
     try {
       record ||= await request(new URLSearchParams({type,number}));doc ||= parse(record.markup);
-      if(current!==version)return;
+      if(disposed||current!==version)return;
       root.querySelector('h1').textContent=record.number+' — '+(record.summary?.subject||record.title);
       document.title=record.number+' · OGILGA';
       const lead=root.querySelector('.bill-lead');lead.replaceChildren();
@@ -123,7 +124,7 @@ export async function mountBill(root,params) {
       if(!target) overview();
       else {
         const q=new URLSearchParams({type,number,document:target});const parent=query.get('parent');if(parent)q.set('parent',parent);
-        const data=await request(q);if(current!==version)return;
+        const data=await request(q);if(disposed||current!==version)return;
         const source=parse(data.markup),main=source.querySelector('.tab-content')||source.querySelector('#copyable-content')||source;
         source.querySelector('#witness-slips-container')?.remove();
         const content=node('div');
@@ -144,13 +145,13 @@ export async function mountBill(root,params) {
         for(const table of [...content.querySelectorAll('table')].filter(t=>!t.parentElement.closest('table'))) {const wrap=node('div');wrap.className='table-scroll';table.replaceWith(wrap);wrap.append(table);}
         body.replaceChildren(content);
       }
-      status.replaceChildren();body.removeAttribute('aria-busy');
+      clearTimeout(waiting);status.replaceChildren();body.removeAttribute('aria-busy');
       if(restore && history.state?.billPlace) requestAnimationFrame(()=>scrollTo(0,history.state.billPlace.top));
     } catch {
-      if(current!==version)return;
+      if(disposed||current!==version)return;
       body.replaceChildren();body.removeAttribute('aria-busy');const retry=node('button','Retry');retry.onclick=()=>show(query);
       status.replaceChildren('The bill record could not be loaded. ',retry);
-    }
+    } finally {clearTimeout(waiting);}
   }
   root.addEventListener('click',e=>{
     const a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return;
@@ -158,6 +159,7 @@ export async function mountBill(root,params) {
     if(url.origin===location.origin && url.pathname===location.pathname && url.searchParams.get('view')==='bill' && url.searchParams.get('type')===type && url.searchParams.get('number')===String(Number(number))) {
       e.preventDefault();history.replaceState({...history.state,billPlace:null},'',url);void show(url.searchParams);root.querySelector('h1').scrollIntoView();
     } else history.replaceState({...history.state,billPlace:{top:scrollY}},'');
-  });
+  },{signal:controller.signal});
   await show(params,true);
 }
+
