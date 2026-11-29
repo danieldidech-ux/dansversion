@@ -18,7 +18,7 @@ export function readSavedPage(params){
     try{const response=await fetch(file(key));if(!response.ok)throw Error('No saved page');const stream=response.body.pipeThrough(new DecompressionStream('gzip'));const data=await new Response(stream).json();if(!valid(data))throw Error('Invalid saved page');memory.set(key,data);while(memory.size>40)memory.delete(memory.keys().next().value);return data;}catch{return null;}
   })().finally(()=>pending.delete(key));pending.set(key,task);return task;
 }
-function fingerprint(data){return JSON.stringify(data.markup!==undefined?data.markup.replace(/<input\b(?=[^>]*\btype=["']hidden["'])[^>]*>/gi,''):{ranges:data.ranges,acts:data.acts});}
+function fingerprint(data){return JSON.stringify(data.markup!==undefined?data.markup.replace(/<input\b(?=[^>]*\btype=["']hidden["'])[^>]*>/gi,''):{ranges:data.ranges,acts:data.acts?.map(({act,number,actUrl,sequence})=>({act,number,actUrl,sequence}))});}
 function place(root){return {top:scrollY,details:[...root.querySelectorAll('details')].map(d=>d.open),checks:[...root.querySelectorAll('input[type=checkbox]')].map(i=>i.checked),focus:root.contains(document.activeElement)?{id:document.activeElement.id,href:document.activeElement.getAttribute('href')}:null};}
 function restore(root,saved){
   [...root.querySelectorAll('details')].forEach((d,i)=>{if(saved.details[i]!==undefined)d.open=saved.details[i];});
