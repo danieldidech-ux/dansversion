@@ -1,3 +1,4 @@
+import {showSavedPage} from './saved-pages.mjs';
 import {mountLegislation} from './legislation-index.mjs';
 export {legislationGroups} from './legislation-index.mjs';
 import {nativeBillUrl} from './bill-url.mjs';
@@ -224,11 +225,8 @@ export async function mountChamber(root,params) {
   title.textContent=({legislation:'Bills & Resolutions',committees:chamber+' Committees',rules:chamber+' Rules',profile:chamber+' Member'})[view];
   if(view==='legislation'){mountLegislation(root);return;}
   async function load() {
-    status.textContent='Checking ILGA…';
-    try {
-      const response=await fetch(apiBase+'chamber?'+params);
-      if (!response.ok) throw Error('Official page unavailable');
-      const data=await response.json();
+    status.replaceChildren();
+    await showSavedPage({params,url:apiBase+'chamber?'+params,root:body,render(data){
       const template=document.createElement('template');template.innerHTML=data.markup;
       const doc=template.content, content=document.createDocumentFragment();
       const heading=[...doc.querySelectorAll('h2')].find(h=>/General Assembly/i.test(h.textContent));
@@ -245,10 +243,10 @@ export async function mountChamber(root,params) {
         window.scrollTo(0,place.top);
         [...body.querySelectorAll('a')].find(a=>a.href===place.url)?.focus({preventScroll:true});
       });
-    } catch {
+    },onError(){
       const retry=node('button','Retry');retry.onclick=load;
       status.replaceChildren('Could not load the official record. ',retry);
-    }
+    }});
   }
   body.addEventListener('click',e=>{const a=e.target.closest('a');if(a)history.replaceState({...history.state,chamberPlace:{top:scrollY,url:a.href}},'');});
   await load();

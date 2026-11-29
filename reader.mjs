@@ -72,8 +72,9 @@ function parseSummary(page,url) {
   const senateSponsorId=sponsorId('Senate'), houseSponsorId=sponsorId('House');
   const type = parameters(url).doctypeid?.toUpperCase() || '';
   const senateSponsor = sponsor('Senate'), houseSponsor = sponsor('House');
-  const primarySponsor = type.startsWith('H') ? houseSponsor : senateSponsor;
-  const otherChamberSponsor = type.startsWith('H') ? senateSponsor : houseSponsor;
+  const houseOrigin = type.startsWith('H') || (type==='JSR' && !!houseSponsor);
+  const primarySponsor = houseOrigin ? houseSponsor : senateSponsor;
+  const otherChamberSponsor = houseOrigin ? senateSponsor : houseSponsor;
   const sponsorStatus = primarySponsor ? 'verified' : /^(EO|AM)$/.test(type) ? 'not-applicable' : 'unavailable';
   const actions = [...page.html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(row =>
     [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(cell=>clean(cell[1])))
@@ -82,7 +83,7 @@ function parseSummary(page,url) {
   const governorSigned=actionTexts.some(text=>/^Governor Approved\b/i.test(text));
   const vetoed=actionTexts.some(text=>/^(?:Governor )?(?:Vetoed|Total Veto|Item Veto|Amendatory Veto)\b/i.test(text));
   const passedBoth=actionTexts.some(text=>/^(?:Passed Both Houses|Sent to the Governor)\b/i.test(text));
-  const opposite=type.startsWith('H')?'Senate':'House';
+  const opposite=houseOrigin?'Senate':'House';
   const bothChambers=!!otherChamberSponsor || passedBoth || governorSigned || vetoed || actions.some(cells=>cells[1]===opposite);
   let committeeAssigned=false;
   for (const cells of [...actions].sort((a,b)=>Date.parse(a[0])-Date.parse(b[0]))) {

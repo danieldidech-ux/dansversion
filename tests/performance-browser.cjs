@@ -3,7 +3,7 @@ const {chromium,devices}=require('playwright');
 const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const bills=Array.from({length:100},(_,i)=>({number:'SB'+String(301+i).padStart(4,'0'),title:'Test bill '+(301+i),url:'https://www.ilga.gov/Legislation/BillStatus?DocTypeID=SB&DocNum='+(301+i)+'&GAID=18&SessionID=114&GA=104'}));
-const withSponsors=bills.map(b=>({...b,summary:{senateSponsor:'Original Sponsor',houseSponsor:'Other Sponsor',senateSponsorId:'1',houseSponsorId:'2',bothChambers:true,billStatus:'both'}}));
+const withSponsors=bills.map(b=>({...b,retrievedAt:new Date(Date.now()+60000).toISOString(),summary:{senateSponsor:'Original Sponsor',houseSponsor:'Other Sponsor',senateSponsorId:'1',houseSponsorId:'2',bothChambers:true,billStatus:'both'}}));
 (async()=>{
  const browser=await chromium.launch(process.env.CHROME_CHANNEL?{channel:process.env.CHROME_CHANNEL}:{});
  try{
@@ -23,8 +23,8 @@ const withSponsors=bills.map(b=>({...b,summary:{senateSponsor:'Original Sponsor'
   assert.doesNotMatch(await page.locator('#chamberPage').innerText(),/Checking ILGA|Loading/);
   await page.getByRole('link',{name:'SB 0301–0400',exact:true}).click();
   await page.locator('#billRows tr').last().waitFor();
-  await page.evaluate(()=>{window.sponsorCounts=[];const body=document.getElementById('billRows');new MutationObserver(()=>sponsorCounts.push([...body.querySelectorAll('.bill-sponsors')].filter(el=>el.textContent).length)).observe(body,{childList:true,subtree:true});});
-  await page.waitForFunction(()=>document.querySelectorAll('#billRows .bill-sponsors em').length===100);
+  await page.evaluate(()=>{window.sponsorCounts=[];const body=document.getElementById('billRows');new MutationObserver(()=>sponsorCounts.push([...body.querySelectorAll('.bill-sponsors')].filter(el=>el.textContent.includes('Original Sponsor')).length)).observe(body,{childList:true,subtree:true});});
+  await page.waitForFunction(()=>[...document.querySelectorAll('#billRows .bill-sponsors')].filter(el=>el.textContent.includes('Original Sponsor')).length===100);
   assert.ok((await page.evaluate(()=>sponsorCounts)).every(n=>n===0||n===100),'sponsors must appear in one update');
   assert.ok(batchCalls<=3,'one batch, not 100 sponsor requests');
   assert.equal(await page.locator('#type').isDisabled(),false);
@@ -51,3 +51,4 @@ const withSponsors=bills.map(b=>({...b,summary:{senateSponsor:'Original Sponsor'
  }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
