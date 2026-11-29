@@ -1,0 +1,15 @@
+export function snapshotKey(params){
+  const p=params instanceof URLSearchParams?params:new URLSearchParams(params),view=p.get('view');
+  const number=key=>/^\d{1,16}$/.test(p.get(key)||'')?String(Number(p.get(key))):null;
+  if(view==='profile'&&['House','Senate'].includes(p.get('chamber'))&&number('id'))return 'profile-'+p.get('chamber')+'-'+number('id')+(p.get('primary')==='1'?'-primary':'');
+  if(view==='acts')return p.has('first')&&number('first')?'acts-'+number('first'):'acts';
+  if(view==='constitution'){const page=p.get('page')||'conmain.htm';return /^con[a-z0-9]{1,24}\.html?$/i.test(page)?'constitution-'+page.toLowerCase().replace(/\.html?$/,''):null;}
+  if(view==='statutes'){
+    const part=p.get('part')||'Chapters';if(part==='Chapters')return 'statutes-Chapters';
+    const chapter=number('ChapterID'),act=number('ActID');
+    if(part==='Acts'&&chapter)return 'statutes-Acts-'+chapter;
+    if(part==='Articles'&&chapter&&act)return 'statutes-Articles-'+chapter+'-'+act;
+    if(part==='details'&&chapter&&act)return 'statutes-details-'+chapter+'-'+act+'-'+(number('SeqStart')||'0')+'-'+(number('SeqEnd')||'0');
+  }
+  return null;
+}

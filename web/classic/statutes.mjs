@@ -1,3 +1,4 @@
+import {showSavedPage} from './saved-pages.mjs';
 import {apiBase} from './api-url.mjs';
 import {timestamp} from './reader-panels.mjs';
 
@@ -115,11 +116,8 @@ export async function mountStatutes(root, params) {
   fallback.searchParams.delete('part');
   const sourceLink=link('View on ILGA.gov',fallback.href);
   async function load() {
-    status.textContent='Checking ILGA…';
-    try {
-      const response=await fetch(apiBase+'statutes?'+params);
-      if (!response.ok) throw Error('Upstream unavailable');
-      const data=await response.json();
+    status.replaceChildren();
+    await showSavedPage({params,url:apiBase+'statutes?'+params,root:body,render(data){
       const template=document.createElement('template');
       template.innerHTML=data.markup;
       const doc=template.content;
@@ -149,11 +147,11 @@ export async function mountStatutes(root, params) {
           [...body.querySelectorAll('a')].find(a=>a.href===place.href)?.focus({preventScroll:true});
         }
       });
-    } catch {
+    },onError(){
       const retry=element('button','Retry');
       retry.onclick=load;
       status.replaceChildren('Could not load this statute page. ',retry,' · ',sourceLink);
-    }
+    }});
   }
   body.addEventListener('click',event=>{
     const a=event.target.closest('a');
@@ -163,3 +161,4 @@ export async function mountStatutes(root, params) {
   });
   await load();
 }
+

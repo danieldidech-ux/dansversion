@@ -1,3 +1,4 @@
+import {showSavedPage} from './saved-pages.mjs';
 import {billUrl} from './bill-url.mjs';
 import {apiBase} from './api-url.mjs';
 import {paintBill,enrichBills} from './bill-rows.mjs';
@@ -19,12 +20,9 @@ export async function mountActs(root,params) {
     back.textContent='All Public Acts';
   }
   async function load() {
-    status.textContent='Loading Public Acts…';
-    try {
-      const url=apiBase+'acts'+(first===null?'':'?'+new URLSearchParams({first}));
-      const response=await fetch(url);
-      if (!response.ok) throw Error('Index unavailable');
-      const {ranges,acts}=await response.json();
+    status.replaceChildren();
+    await showSavedPage({params,url:apiBase+'acts'+(first===null?'':'?'+new URLSearchParams({first})),root:content,render(data){
+      const {ranges,acts}=data;
       content.replaceChildren();
       status.textContent='';
       document.title='Public Acts · OGILGA';
@@ -67,11 +65,11 @@ export async function mountActs(root,params) {
         window.scrollTo(0,place.top);
         [...content.querySelectorAll('a')].find(a=>a.href===place.url)?.focus({preventScroll:true});
       });
-    } catch {
+    },onError(){
       const retry=node('button','Retry');
       retry.onclick=load;
       status.replaceChildren('Could not load Public Acts. ',retry);
-    }
+    }});
   }
   content.addEventListener('click',event=>{
     const a=event.target.closest('a');
@@ -79,4 +77,5 @@ export async function mountActs(root,params) {
   });
   await load();
 }
+
 

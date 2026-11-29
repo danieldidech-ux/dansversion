@@ -1,4 +1,4 @@
-import {createSponsorBatches} from './sponsor-batches.mjs';
+import {createSponsorBatches,savedSponsorRange} from './sponsor-batches.mjs';
 const sponsorReaders=new WeakMap();
 import {billRecord} from './bill-api.mjs';
 import { tenureIndex, memberService } from './tenure.mjs';
@@ -13,7 +13,7 @@ const assets = new Map([
   ...['House','Senate'].map(chamber=>['/service-'+chamber+'.json',['service-'+chamber+'.json','application/json']]),
   ['/service-time.mjs',['service-time.mjs','text/javascript']],
   ['/public-acts.mjs', ['public-acts.mjs', 'text/javascript']],
-  ...['bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
+  ...['snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
   ['/bill-rows.mjs', ['bill-rows.mjs', 'text/javascript']],
   ['/classic.mjs', ['classic.mjs', 'text/javascript']],
   ['/reader-panels.mjs', ['../reader-panels.mjs', 'text/javascript']]
@@ -69,6 +69,9 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   if (!['GET','HEAD'].includes(req.method)) return answer(405,'','text/plain',{allow:'GET, HEAD'});
   if (url.pathname === '/classic') return answer(308,'','text/plain',{location:'/classic/'+url.search});
   const route = url.pathname.slice('/classic'.length);
+  if(/^\/snapshots\/[A-Za-z0-9-]+\.json\.gz$/.test(route)){
+    try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),'application/octet-stream',{'cache-control':'public, max-age=300'});}catch{return answer(404);}
+  }
   const asset = assets.get(route);
   if (asset) return answer(200,asset.body,asset.type,{'cache-control':'no-cache'});
   const p=url.searchParams, type=p.get('type'), chamber=p.get('chamber');
@@ -79,6 +82,15 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       if(!types.has(type)||!first||!last||last<first||last-first>=100)return answer(400,'Invalid range');
       if(!sponsorReaders.has(reader))sponsorReaders.set(reader,createSponsorBatches(reader));
       result=sponsorReaders.get(reader).get(type+':'+first+':'+last,rangeUrl(type,first,last));
+      // Clients already displaying a snapshot only need progress until a refresh completes.
+      if(result.pending&&p.get('pending')==='metadata')result={...result,bills:[]};
+    } else if (route === '/api/constitution') {
+      const page=p.get('page')||'conmain.htm';
+      if(!/^con[a-z0-9]{1,24}\.html?$/i.test(page))return answer(400,'Invalid Constitution page');
+      const official=await loadPage('https://'+(page==='conmain.htm'?'www.ilga.gov':'lrb.ilga.gov')+'/Commission/lrb/'+page);
+      const markup=official.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||official.html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
+      if(!markup)throw Error('Constitution text unavailable');
+      result={markup:markup.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),officialUrl:official.officialUrl,retrievedAt:official.retrievedAt};
     } else if (route === '/api/acts') {
       const first = numeric(p.get('first'),99999);
       if (p.has('first') && (!first || first % 100 !== 1)) return answer(400,'Invalid public act range');
@@ -99,8 +111,8 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       if (last<first || last-first>=300 || number<first || number>last) return answer(400,'Invalid range');
       const index = await reader.range(rangeUrl(type,first,last));
       if (route === '/api/range') {
-        const saved=new Map((sponsorReaders.get(reader)?.peek(type+':'+first+':'+last)||[]).map(b=>[b.number,b]));
-        result={...index,bills:index.bills.map(b=>b.summary?b:{...b,...(saved.has(b.number)?{summary:saved.get(b.number).summary,stale:true}:{} )})};
+        const key=type+':'+first+':'+last,saved=new Map((sponsorReaders.get(reader)?.peek(key)||savedSponsorRange(key)).map(b=>[b.number,b]));
+        result={...index,bills:index.bills.map(b=>b.summary?b:{...b,...(saved.has(b.number)?{summary:saved.get(b.number).summary,sponsorRetrievedAt:saved.get(b.number).retrievedAt,stale:true}:{} )})};
       }
       else {
         const bill = index.bills.find(row=> Number(row.number.slice(type.length)) === number);
@@ -126,6 +138,8 @@ export async function serveClassic(req, res, url, reader, loadPage) {
     return answer(502,'Could not verify official data');
   }
 }
+
+
 
 
 
