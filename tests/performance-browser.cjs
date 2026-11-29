@@ -45,6 +45,7 @@ const withSponsors=bills.map(b=>({...b,summary:{senateSponsor:'Original Sponsor'
   await page.reload();await page.locator('#billRows tr').last().waitFor();
   assert.equal(await page.locator('#billRows .bill-sponsors em').count(),100,'saved sponsors render immediately on revisit');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const beforeHash=docs;await page.evaluate(()=>{location.hash='local-section';});await pause(100);assert.equal(docs,beforeHash,'ordinary fragment navigation must not reload');
   assert.deepEqual(errors,[]);console.log(name,'static directory, atomic 100 sponsors, cached reload, prefetched bill, no document navigation, Back position passed');
   await page.close();
  }

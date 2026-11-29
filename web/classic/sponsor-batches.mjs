@@ -28,5 +28,5 @@ export function createSponsorBatches(reader,now=Date.now) {
     }
     return {bills:job.bills,pending:job.running,error:!!job.error,retryAfter:1000};
   }
-  return {get};
+  return {get,peek:key=>jobs.get(key)?.bills||[]};
 }

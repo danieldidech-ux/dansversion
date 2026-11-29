@@ -3,7 +3,7 @@ import {requestBill} from './bill-data.mjs';
 import {mountBill,unmountBill} from './bill.mjs';
 export function installBillNavigation(){
   const root=document.getElementById('bill'),initialURL=location.href,initialTitle=document.title,initialRoute=document.documentElement.dataset.route;
-  let initialPage=null,initialTop=0,initialFocus=null,prefetching=0;
+  let initialPage=null,initialTop=0,initialFocus=null,prefetching=0,active=false;
   function destination(a){
     if(!a||a.target||a.hasAttribute('download'))return null;
     const u=new URL(a.href);
@@ -23,6 +23,7 @@ export function installBillNavigation(){
   const mutations=new MutationObserver(watch);mutations.observe(document.querySelector('main'),{childList:true,subtree:true});
   setTimeout(watch,250);
   function open(u,a){
+    active=true;
     for(const el of document.querySelectorAll('main > section,main > .home'))el.hidden=el!==root;
     document.documentElement.dataset.route='bill';root.hidden=false;
     unmountBill(root);
@@ -40,8 +41,9 @@ export function installBillNavigation(){
     history.pushState({ogilgaBill:true,from:location.href},'',u);open(u,a);
   });
   window.addEventListener('popstate',()=>{
+    if(!active&&!history.state?.ogilgaBill)return;
     if(location.href===initialURL&&initialPage&&initialPage!==root){
-      unmountBill(root);
+      active=false;unmountBill(root);
       for(const el of document.querySelectorAll('main > section,main > .home'))el.hidden=el!==initialPage;
       document.documentElement.dataset.route=initialRoute;document.title=initialTitle;
       requestAnimationFrame(()=>{scrollTo(0,initialTop);initialFocus?.focus({preventScroll:true});});

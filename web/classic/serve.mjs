@@ -98,7 +98,10 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       const last = numeric(p.get('last'),9999999) || first+99;
       if (last<first || last-first>=300 || number<first || number>last) return answer(400,'Invalid range');
       const index = await reader.range(rangeUrl(type,first,last));
-      if (route === '/api/range') result = index;
+      if (route === '/api/range') {
+        const saved=new Map((sponsorReaders.get(reader)?.peek(type+':'+first+':'+last)||[]).map(b=>[b.number,b]));
+        result={...index,bills:index.bills.map(b=>b.summary?b:{...b,...(saved.has(b.number)?{summary:saved.get(b.number).summary,stale:true}:{} )})};
+      }
       else {
         const bill = index.bills.find(row=> Number(row.number.slice(type.length)) === number);
         if (!bill) return answer(404,'Bill unavailable');
