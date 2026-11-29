@@ -81,6 +81,13 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       result=sponsorReaders.get(reader).get(type+':'+first+':'+last,rangeUrl(type,first,last));
       // Clients already displaying a snapshot only need progress until a refresh completes.
       if(result.pending&&p.get('pending')==='metadata')result={...result,bills:[]};
+    } else if (route === '/api/constitution') {
+      const page=p.get('page')||'conmain.htm';
+      if(!/^con[a-z0-9]{1,24}\.html?$/i.test(page))return answer(400,'Invalid Constitution page');
+      const official=await loadPage('https://www.ilga.gov/Commission/lrb/'+page);
+      const markup=official.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||official.html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
+      if(!markup)throw Error('Constitution text unavailable');
+      result={markup:markup.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),officialUrl:official.officialUrl,retrievedAt:official.retrievedAt};
     } else if (route === '/api/acts') {
       const first = numeric(p.get('first'),99999);
       if (p.has('first') && (!first || first % 100 !== 1)) return answer(400,'Invalid public act range');
@@ -128,6 +135,7 @@ export async function serveClassic(req, res, url, reader, loadPage) {
     return answer(502,'Could not verify official data');
   }
 }
+
 
 
 
