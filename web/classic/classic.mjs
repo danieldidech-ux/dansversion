@@ -1,6 +1,8 @@
+import {installBillNavigation} from './bill-navigation.mjs';
+import {readIndex,refreshIndex} from './legislation-index.mjs';
 import {nativeBillUrl} from './bill-url.mjs';
 import {tenureValue,oathOrder} from './service-time.mjs';
-import {paintBill,enrichBills} from './bill-rows.mjs';
+import {paintBill,enrichBills,cachedSponsors} from './bill-rows.mjs';
 import {apiBase} from './api-url.mjs';
 import { disclosure, timestamp } from './reader-panels.mjs';
 
@@ -32,38 +34,21 @@ async function rangeChoices() {
     return out;
   };
   choices.replaceChildren(option(first,last));
-  kind.disabled=true;
-  try {
-    const [data,{legislationGroups}]=await Promise.all([
-      api('chamber',{view:'legislation'}),import('./chambers.mjs')
-    ]);
-    const template=document.createElement('template');
-    template.innerHTML=data.markup;
-    const groups=legislationGroups(template.content,data.officialUrl);
+  function apply(data) {
     function update() {
-      const selected=choices.value;
-      const options=[];
-      for (const [start,end] of groups.get(kind.value)?.ranges || []) {
-        for (let n=start;n<=end;n+=100) options.push(option(n,Math.min(end,n+99)));
-      }
-      // Keep a previously shared URL usable even if the index has changed.
-      if (kind.value===type && !options.some(o=>o.value===String(first))) options.push(option(first,last));
-      options.sort((a,b)=>Number(a.value)-Number(b.value));
-      choices.replaceChildren(...options);
-      if (options.some(o=>o.value===selected)) choices.value=selected;
-      choices.disabled=options.length===0;
-      $('rangeform').querySelector('button').disabled=options.length===0;
-      status.textContent=options.length?'':'No ranges are currently listed.';
+      const selected=choices.value, options=[];
+      for(const [start,end] of data.groups.find(g=>g.type===kind.value)?.ranges||[])options.push(option(start,end));
+      if(kind.value===type&&!options.some(o=>o.value===String(first)))options.push(option(first,last));
+      options.sort((a,b)=>Number(a.value)-Number(b.value));choices.replaceChildren(...options);
+      if(options.some(o=>o.value===selected))choices.value=selected;
+      choices.disabled=!options.length;$('rangeform').querySelector('button').disabled=!options.length;
     }
-    kind.onchange=update;
-    kind.disabled=false;
-    update();
-  } catch {
-    const retry=mk('button','Retry');
-    retry.onclick=()=>{status.replaceChildren();void rangeChoices();};
-    status.replaceChildren('Other ranges could not be loaded. ',retry);
+    kind.onchange=update;kind.disabled=false;update();status.replaceChildren();
   }
+  apply(readIndex());
+  try{apply(await refreshIndex());}catch{/* Keep the usable saved directory. */}
 }
+
 async function api(route, query) {
   const url=apiBase+route+'?'+new URLSearchParams(query);
   let response=await fetch(url);
@@ -224,7 +209,7 @@ async function load() {
     } else {
       const data = billView ? await api('range',{type,number:first,first,last}) : await api('members',{chamber});
       if (!billView) liveRoster=true;
-      entries = billView ? data.bills : data.members;
+      entries = billView ? cachedSponsors(data.bills) : data.members;
       if (billView) message.replaceChildren(); else message.replaceChildren(timestamp(data));
       if (byTenure()) await applySort(); else fill();
       if (billView) void enrichBills(entries,rows);
@@ -288,3 +273,6 @@ if (view==='bill') {
   void load();
 }
 
+
+
+installBillNavigation();

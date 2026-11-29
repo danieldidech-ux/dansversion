@@ -3,7 +3,7 @@ on:
   push:
     branches: ['verify/ogilga-release']
   pull_request:
-    paths: ['feed.mjs','web/classic/**','web/reader-panels.mjs','reader.mjs','tests/classic-browser.cjs','tests/statutes-browser.cjs','tests/chambers-browser.cjs','tests/bills-browser.cjs','tests/bill-api.test.mjs','.github/workflows/classic-foundation.yml']
+    paths: ['feed.mjs','web/classic/**','web/reader-panels.mjs','reader.mjs','tests/classic-browser.cjs','tests/statutes-browser.cjs','tests/chambers-browser.cjs','tests/bills-browser.cjs','tests/navigation-browser.cjs','tests/bill-api.test.mjs','tests/sponsor-batches.test.mjs','tests/performance-browser.cjs','.github/workflows/classic-foundation.yml']
   workflow_dispatch:
     inputs:
       published:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test reader.test.mjs tests/bill-api.test.mjs
+      - run: node --test reader.test.mjs tests/bill-api.test.mjs tests/sponsor-batches.test.mjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --only-shell chromium
       - name: Verify phone and desktop against official indexes
         env:
@@ -37,13 +37,16 @@ jobs:
             trap 'kill "$feed_pid" 2>/dev/null || true' EXIT
             for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
           fi
+          node tests/performance-browser.cjs
           node tests/classic-browser.cjs
           node tests/statutes-browser.cjs
           node tests/chambers-browser.cjs
           node tests/bills-browser.cjs
+          node tests/navigation-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: native-bill-screenshots
           path: /tmp/bill-*.png
           if-no-files-found: ignore
+

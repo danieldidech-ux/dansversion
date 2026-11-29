@@ -7,9 +7,9 @@ export function legend() {
   return out;
 }
 export function paintBill(row,item) {
-  const cell=row.querySelector('.bill-sponsors'), summary=item.summary;
+  const cell=row.querySelector('.bill-sponsors'), summary=item.summary||known.get(item.number)?.summary;
   cell.replaceChildren();
-  if(!summary) {cell.textContent=item.failed?'Sponsors unavailable':'Loading sponsors…';return;}
+  if(!summary) {cell.textContent=item.failed?'Sponsors unavailable':'';return;}
   row.className=summary.billStatus?'bill-'+summary.billStatus:'';
   row.title=labels[summary.billStatus]||'';
   const type=item.number.match(/^[A-Z]+/)[0];
@@ -32,29 +32,51 @@ export function paintBill(row,item) {
     else if(i===1 && summary.bothChambers) cell.append(mk('div','No '+chamber+' sponsor'));
   }
 }
-const saved=new Map();
+const storageKey='ogilga:sponsors:104:v1',known=new Map(),saved=new Map();
+try{for(const [number,data] of JSON.parse(sessionStorage.getItem(storageKey)||'[]'))if(/^[A-Z]+\d+$/.test(number)&&data?.summary&&Date.now()-data.savedAt<1800000)known.set(number,data);}catch{}
+function remember(items){
+  for(const item of items)if(item.summary){known.delete(item.number);known.set(item.number,{summary:item.summary,savedAt:Date.now()});}
+  while(known.size>1000)known.delete(known.keys().next().value);
+  try{sessionStorage.setItem(storageKey,JSON.stringify([...known]));}catch{}
+}
+export function cachedSponsors(items){for(const item of items)if(!item.summary&&known.has(item.number)){item.summary=known.get(item.number).summary;item.stale=true;}return items;}
 export async function enrichBills(items,root) {
-  let cursor=0;
-  await Promise.all(Array.from({length:3},async()=>{
-    while(cursor<items.length) {
-      const item=items[cursor++], type=item.number.match(/^[A-Z]+/)[0], number=Number(item.number.slice(type.length));
-      if(!item.summary || item.stale || !('houseSponsorId' in item.summary)) {
-        try {
-          let task=saved.get(item.number);
-          if(!task) {
-            task=(async()=>{
-              const url=apiBase+'sponsors?'+new URLSearchParams({type,number});
-              let response=await fetch(url);
-              if([502,503,504].includes(response.status)) {await new Promise(r=>setTimeout(r,600));response=await fetch(url);}
-              if(!response.ok) throw Error('Unavailable');
-              return (await response.json()).summary;
-            })();
-            saved.set(item.number,task);
-          }
-          item.summary=await task;
-        } catch {saved.delete(item.number);item.failed=true;}
-      }
-      for(const row of root.querySelectorAll('[data-bill="'+CSS.escape(item.number)+'"]')) paintBill(row,item);
+  cachedSponsors(items);
+  const groups=new Map();
+  for(const item of items){const type=item.number.match(/^[A-Z]+/)[0],number=Number(item.number.slice(type.length)),first=Math.floor((number-1)/100)*100+1,key=type+':'+first;
+    if(!groups.has(key))groups.set(key,{type,first,last:first+99,items:[]});groups.get(key).items.push(item);
+  }
+  // One update per table, never a row-by-row repaint while responses arrive.
+  const updates=new Map();let cursor=0;const batches=[...groups.values()];
+  const notice=mk('p','Loading sponsors…');notice.className='notes';notice.setAttribute('role','status');
+  if(items.some(b=>!b.summary))root.closest('table')?.before(notice);
+  async function batch(g){
+    // Member/committee/Public Act tables can span many ranges. Fetch only their
+    // listed bills; warming every surrounding hundred would waste thousands of requests.
+    if(g.items.length<50){
+      const result=[];let next=0;
+      await Promise.all(Array.from({length:2},async()=>{while(next<g.items.length){const item=g.items[next++];if(item.summary&&!item.stale){result.push(item);continue;}
+        try{const number=Number(item.number.slice(g.type.length)),response=await fetch(apiBase+'sponsors?'+new URLSearchParams({type:g.type,number}),{signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Unavailable');const data=await response.json();if(data.summary)result.push({...item,summary:data.summary});}catch{/* Keep any saved summary. */}
+      }}));return result;
     }
-  }));
+    const key=g.type+':'+g.first;let task=saved.get(key);
+    if(!task){task=(async()=>{
+      const start=Date.now();let data;
+      do{
+        const response=await fetch(apiBase+'range-sponsors?'+new URLSearchParams({type:g.type,first:g.first,last:g.last}),{signal:AbortSignal.timeout(20000)});
+        if(!response.ok)throw Error('Unavailable');data=await response.json();
+        if(!data.pending)break;
+        // A complete previous snapshot is immediately reusable; refresh on the next visit.
+        if(data.bills?.length&&data.bills.every(b=>b.summary))break;
+        await new Promise(r=>setTimeout(r,Math.max(500,Math.min(2000,data.retryAfter||1000))));
+      }while(Date.now()-start<180000);
+      if(!data.bills?.length)throw Error('Unavailable');return data.bills;
+    })();saved.set(key,task);task.catch(()=>saved.delete(key));}
+    return task;
+  }
+  await Promise.all(Array.from({length:2},async()=>{while(cursor<batches.length){const g=batches[cursor++];try{for(const b of await batch(g))if(b.summary)updates.set(b.number,b);}catch{/* Preserve the previous verified sponsors on refresh failure. */}}}));
+  for(const item of items){const next=updates.get(item.number);if(next?.summary)item.summary=next.summary;else if(!item.summary)item.failed=true;}
+  remember([...updates.values()]);
+  for(const item of items)for(const row of root.querySelectorAll('[data-bill="'+CSS.escape(item.number)+'"]'))paintBill(row,item);
+  notice.remove();
 }

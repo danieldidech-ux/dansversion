@@ -1,3 +1,5 @@
+import {mountLegislation} from './legislation-index.mjs';
+export {legislationGroups} from './legislation-index.mjs';
 import {nativeBillUrl} from './bill-url.mjs';
 import {paintBill,enrichBills,legend} from './bill-rows.mjs';
 import {apiBase} from './api-url.mjs';
@@ -77,38 +79,6 @@ function copyTable(source,base,{directory=false}={}) {
   return wrap;
 }
 function tables(doc) {return [...doc.querySelectorAll('table')].filter(t=>t.rows.length);}
-export function legislationGroups(doc,base) {
-  const groups=new Map();
-  for (const a of doc.querySelectorAll('a[href]')) {
-    const url=official(a.getAttribute('href'),base);
-    const type=url?.pathname.match(/^\/Legislation\/RegularSession\/([A-Z]+)$/i)?.[1].toUpperCase();
-    if (!type) continue;
-    if (!groups.has(type)) groups.set(type,{label:type,ranges:new Map()});
-    const group=groups.get(type);
-    const first=Number(url.searchParams.get('num1')),last=Number(url.searchParams.get('num2'));
-    if (!first) {group.label=clean(a.textContent);continue;}
-    if (last>=first) group.ranges.set(first,last);
-  }
-  if (!groups.size) throw Error('No legislation index');
-  return groups;
-}
-function legislation(body,doc,base) {
-  for (const [type,{label,ranges}] of legislationGroups(doc,base)) {
-    body.append(bar(label));
-    const grid=node('div');grid.className='range-grid';
-    for (const [first,last] of ranges) {
-      // Sparse order/message series sometimes span more than 100 numbers
-      // in a single official link. Each displayed batch stays within 100.
-      for (let n=first;n<=last;n+=100) {
-        const end=Math.min(last,n+99);
-        const text=String(n).padStart(4,'0')+'–'+String(end).padStart(4,'0');
-        const a=link(text,href({view:'bills',type,first:n,last:end}));
-        a.setAttribute('aria-label',type+' '+text);grid.append(a);
-      }
-    }
-    body.append(grid.childElementCount?grid:node('p','No ranges listed.'));
-  }
-}
 function rules(body,doc,base) {
   const list=node('ul');list.className='doc-list';
   const seen=new Set();
@@ -252,6 +222,7 @@ export async function mountChamber(root,params) {
   if (view==='committees' && id) nav.append(' / ',link(chamber+' committees',href({view,chamber})));
   const title=root.querySelector('h1');
   title.textContent=({legislation:'Bills & Resolutions',committees:chamber+' Committees',rules:chamber+' Rules',profile:chamber+' Member'})[view];
+  if(view==='legislation'){mountLegislation(root);return;}
   async function load() {
     status.textContent='Checking ILGA…';
     try {
@@ -263,7 +234,6 @@ export async function mountChamber(root,params) {
       const heading=[...doc.querySelectorAll('h2')].find(h=>/General Assembly/i.test(h.textContent));
       if (heading) title.textContent=clean(heading.textContent);
       document.title=title.textContent+' · OGILGA';
-      if (view==='legislation') legislation(content,doc,data.officialUrl);
       if (view==='committees') committees(content,doc,data.officialUrl,chamber,id,tab);
       if (view==='rules') rules(content,doc,data.officialUrl);
       if (view==='profile') profile(content,doc,data.officialUrl,chamber,id,params.get('primary')==='1');
@@ -283,4 +253,5 @@ export async function mountChamber(root,params) {
   body.addEventListener('click',e=>{const a=e.target.closest('a');if(a)history.replaceState({...history.state,chamberPlace:{top:scrollY,url:a.href}},'');});
   await load();
 }
+
 
