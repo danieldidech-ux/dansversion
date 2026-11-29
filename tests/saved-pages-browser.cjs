@@ -8,6 +8,12 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
    assert.equal(await page.locator('#chamberPage details').count(),2);assert.doesNotMatch(await page.locator('#chamberPage').innerText(),/Loading|Checking ILGA|Could not load/);
    assert.ok(await page.locator('#chamberPage .bill-sponsors a').count()>0);
   }
+  for(const chamber of ['House','Senate']) {
+   await page.goto(base+'?view=committees&chamber='+chamber);
+   await page.locator('#chamberPage table a[href*="view=committees"]').first().waitFor({timeout:3000});
+   assert.ok(await page.locator('#chamberPage table tr').count()>10);
+   assert.doesNotMatch(await page.locator('#chamberPage').innerText(),/Could not load/);
+  }
   await page.goto(base+'?view=acts');await page.locator('#acts .range-grid a').first().waitFor({timeout:3000});
   await page.locator('#acts .range-grid a').first().click();await page.locator('#acts tbody tr').nth(99).waitFor({timeout:3000});assert.equal(await page.locator('#acts .bill-sponsors > div:first-child a').count(),100);
   await page.goto(base+'?view=statutes');const statutes=page.locator('#statutes');await statutes.getByRole('link',{name:/CHAPTER\s+5\s+GENERAL PROVISIONS/i}).click({timeout:3000});await statutes.getByRole('link',{name:/Open Meetings Act/i}).click({timeout:3000});await statutes.locator('.statute-text').waitFor({timeout:3000});assert.match(await statutes.innerText(),/5 ILCS 120/);

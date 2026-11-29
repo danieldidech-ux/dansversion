@@ -80,6 +80,7 @@ function copyTable(source,base,{directory=false}={}) {
       }
     }
   }
+  if(directory)collapseSubcommittees(table);
   const wrap=node('div');wrap.className='table-scroll';wrap.append(table);
   if(bills.length) {
     if(sponsorColumn<0 && table.rows[0]?.querySelector('th')) table.rows[0].append(node('th','Sponsors'));
@@ -89,6 +90,46 @@ function copyTable(source,base,{directory=false}={}) {
   }
   return wrap;
 }
+
+function collapseSubcommittees(table) {
+  const headings=[...table.rows[0]?.cells||[]].map(cell=>clean(cell.textContent).toLowerCase());
+  const codeColumn=headings.indexOf('code');if(codeColumn<0)return;
+  const groups=new Map(),all=[...table.rows].slice(1);
+  for(const row of all) {
+    const code=clean(row.cells[codeColumn]?.textContent);if(!code)continue;
+    const key=code.split('-')[0];
+    if(!groups.has(key))groups.set(key,{parent:null,children:[]});
+    if(code===key)groups.get(key).parent=row;else groups.get(key).children.push(row);
+  }
+  const saved=new Set(history.state?.committeeOpen||[]);
+  for(const [code,{parent,children}] of groups) {
+    if(!parent)continue;
+    parent.cells[0].classList.add('committee-name-cell');
+    if(!children.length)continue;
+    const name=clean(parent.cells[0].textContent),button=node('button','▸');
+    button.type='button';button.className='committee-toggle';button.id='committee-toggle-'+code;
+    button.dataset.committee=code;
+    let previous=parent;
+    for(const [index,row] of children.entries()){
+      previous.after(row);previous=row;row.id='committee-child-'+code+'-'+index;
+      row.classList.add('committee-child');
+      const nameLink=row.cells[0].querySelector('a');if(nameLink)nameLink.textContent=nameLink.textContent.replace(/^\s*-\s*/,'');
+    }
+    button.setAttribute('aria-controls',children.map(r=>r.id).join(' '));
+    function apply(open) {
+      button.textContent=open?'▾':'▸';button.setAttribute('aria-expanded',String(open));
+      button.setAttribute('aria-label',(open?'Hide':'Show')+' subcommittees for '+name);
+      for(const row of children)row.hidden=!open;
+    }
+    apply(saved.has(code));
+    button.onclick=()=>{
+      apply(button.getAttribute('aria-expanded')!=='true');
+      history.replaceState({...history.state,committeeOpen:[...table.querySelectorAll('.committee-toggle[aria-expanded="true"]')].map(b=>b.dataset.committee)},'');
+    };
+    parent.cells[0].prepend(button);
+  }
+}
+
 function tables(doc) {return [...doc.querySelectorAll('table')].filter(t=>t.rows.length);}
 function rules(body,doc,base) {
   const list=node('ul');list.className='doc-list';
