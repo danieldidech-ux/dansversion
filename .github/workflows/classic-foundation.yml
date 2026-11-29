@@ -3,7 +3,7 @@ on:
   push:
     branches: ['verify/ogilga-release']
   pull_request:
-    paths: ['feed.mjs','web/classic/**','web/reader-panels.mjs','reader.mjs','tests/classic-browser.cjs','tests/statutes-browser.cjs','tests/chambers-browser.cjs','tests/bills-browser.cjs','tests/navigation-browser.cjs','tests/bill-api.test.mjs','tests/sponsor-batches.test.mjs','tests/sponsor-index.test.mjs','tests/sponsor-instant-browser.cjs','tests/service-time.test.mjs','tests/bill-range-cache.test.mjs','tests/range-instant-browser.cjs','tests/performance-browser.cjs','.github/workflows/classic-foundation.yml']
+    paths: ['feed.mjs','reader.mjs','html-decoder.mjs','source-links.mjs','web/classic/**','web/reader-panels.mjs','tests/**','scripts/capture-*.mjs','.github/workflows/classic-foundation.yml']
   workflow_dispatch:
     inputs:
       published:
