@@ -69,7 +69,7 @@ $('numberform').onsubmit = async event => {
   event.preventDefault();
   const match = $('number').value.trim().toUpperCase().match(/^([A-Z]+)\s*0*(\d{1,7})$/);
   if (!match || !types.includes(match[1]) || !Number(match[2])) {
-    $('hint').textContent = 'Enter a bill or resolution number, such as SB 315.';
+    $('hint').textContent = 'Enter a bill or resolution number, such as SB 1999.';
     return;
   }
   const [,kind,num] = match;
