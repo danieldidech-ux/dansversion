@@ -6,8 +6,30 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
  try{
   for(const [name,device] of [['phone',devices['Pixel 7']],['desktop',{viewport:{width:1440,height:900}}]]) {
    const page=await browser.newPage(device),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url());});
-   await page.goto(base+'?view=bill&type=SB&number=315');
    const root=page.locator('#bill');
+   for(const first of [1,501]) {
+    await page.goto(base+'?view=acts&first='+first);
+    const acts=page.locator('#acts'),actLink=acts.locator('tbody tr td:first-child a').first();
+    await actLink.waitFor({timeout:65000});
+    const actNumber=(await actLink.innerText()).trim(),target=new URL(await actLink.getAttribute('href'),base);
+    assert.equal(target.origin,new URL(base).origin);
+    assert.equal(target.searchParams.get('view'),'bill');
+    assert.match(target.searchParams.get('document'),/\/PublicActs\/View/i);
+    await actLink.click();
+    await page.waitForFunction(number=>{
+      const body=document.querySelector('#bill .bill-content');
+      return body&&!body.hasAttribute('aria-busy')&&body.textContent.includes(number);
+    },actNumber,{timeout:65000});
+    assert.equal(new URL(page.url()).origin,new URL(base).origin);
+    assert.match(await root.locator('.bill-content').innerText(),/Be it enacted/i);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await root.getByRole('link',{name:'Back to previous page',exact:true}).click();
+    await actLink.waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('first'),String(first));
+    await page.waitForFunction(()=>document.activeElement?.matches('#acts tbody tr td:first-child a'));
+   }
+   console.log(name,'Public Act numbers open native enacted text and return to the original list');
+   await page.goto(base+'?view=bill&type=SB&number=315');
    await root.locator('#bill-actions').waitFor({timeout:65000});
    assert.match(await root.locator('h1').innerText(),/SB0315/);
    assert.match(await root.locator('.bill-lead .bill-sponsors em').innerText(),/Daniel Didech/);

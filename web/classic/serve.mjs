@@ -57,6 +57,17 @@ function chamberSource(p) {
   if (view==='committees') {
     if (!p.has('id')) return new URL('/'+chamber+'/Committees',origin);
     const tab=p.get('tab') || 'MembersList';
+    if(id && ['HearingDetails','HearingResults'].includes(tab)) {
+      const hearing=numeric(p.get('hearing'),9999999);if(!hearing)return null;
+      if(tab==='HearingDetails')return new URL('/'+chamber+'/Hearings/Details/'+id+'/'+hearing,origin);
+      const source=new URL('/'+chamber+'/Hearings/Results',origin);
+      const view=p.get('resultView')||'Bill';if(!['Bill','Vote','SubjectMatter'].includes(view))return null;
+      source.search=new URLSearchParams({CommitteeId:id,HearingId:hearing,View:view});
+      for(const key of ['CClerkVoteId','LegislationDocumentId','LegislationId']){
+        const value=p.get(key);if(value!==null){if(!/^\d{1,9}$/.test(value))return null;source.searchParams.set(key,value);}
+      }
+      return source;
+    }
     if (id && ['MembersList','Bills','Hearings'].includes(tab)) return new URL('/'+chamber+'/Committees/'+tab+'/'+id,origin);
   }
   return null;
@@ -103,6 +114,14 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       if (!main) return answer(502,'Official statute page unavailable');
       result = {markup:main[1].replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),
         officialUrl:official.officialUrl,retrievedAt:official.retrievedAt};
+      if(p.get('tab')==='HearingResults') {
+        result.witnesses={};
+        for(const key of ['proponent','opponent','nopos']) {
+          const scripts=[...official.html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          const raw=scripts.find(m=>new RegExp('\\bid=["\\\']witness-'+key+'-data["\\\']','i').test(m[1]))?.[2];
+          if(raw){const list=JSON.parse(raw);if(!Array.isArray(list))throw Error('Invalid witness data');result.witnesses[key]=list;}
+        }
+      }
     } else if (['/api/range','/api/sponsors','/api/bill-link','/api/bill'].includes(route)) {
       const number = numeric(p.get('number'),9999999);
       if (!types.has(type) || !number) return answer(400,'Invalid bill');

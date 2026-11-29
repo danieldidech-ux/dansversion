@@ -2,6 +2,7 @@ export function snapshotKey(params){
   const p=params instanceof URLSearchParams?params:new URLSearchParams(params),view=p.get('view');
   const number=key=>/^\d{1,16}$/.test(p.get(key)||'')?String(Number(p.get(key))):null;
   if(view==='profile'&&['House','Senate'].includes(p.get('chamber'))&&number('id'))return 'profile-'+p.get('chamber')+'-'+number('id')+(p.get('primary')==='1'?'-primary':'');
+  if(view==='committees'&&!p.has('id')&&['House','Senate'].includes(p.get('chamber')))return 'committees-'+p.get('chamber');
   if(view==='acts')return p.has('first')&&number('first')?'acts-'+number('first'):'acts';
   if(view==='constitution'){const page=p.get('page')||'conmain.htm';return /^con[a-z0-9]{1,24}\.html?$/i.test(page)?'constitution-'+page.toLowerCase().replace(/\.html?$/,''):null;}
   if(view==='statutes'){

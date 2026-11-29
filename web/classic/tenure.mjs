@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-import {serviceMonths,tenureValue} from './service-time.mjs';
+import {serviceMonths,memberTenure} from './service-time.mjs';
 export {serviceMonths} from './service-time.mjs';
 
 // Official profiles can omit the service field for mid-session appointments.
@@ -28,12 +28,13 @@ for (const chamber of ['House','Senate']) {
 }
 const refreshing=new Map();
 export function tenureIndex(chamber,members,reader) {
-  const now=Date.now(), months={}, approximate={};
+  const now=Date.now(), months={}, houseMonths={}, approximate={};
   const missing=[],expired=[];
   for (const {url} of members) {
     const record=records.get(url);
-    const value=tenureValue(record?.periods || []);
+    const value=memberTenure(record?.periods || [],chamber);
     months[url]=value.months;
+    houseMonths[url]=value.houseMonths;
     approximate[url]=value.approximate;
     if (!record) missing.push(url);
     else if (now>=record.nextCheck) expired.push(url);
@@ -56,5 +57,5 @@ export function tenureIndex(chamber,members,reader) {
     }
     refreshing.set(chamber,Promise.all([worker(),worker()]).finally(()=>refreshing.delete(chamber)));
   }
-  return {months,approximate,done:missing.length===0,checked:members.length-missing.length,total:members.length};
+  return {months,houseMonths,approximate,done:missing.length===0,checked:members.length-missing.length,total:members.length};
 }

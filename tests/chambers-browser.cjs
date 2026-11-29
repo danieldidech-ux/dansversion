@@ -1,5 +1,9 @@
 const {chromium,devices}=require('playwright');
 const assert=require('node:assert/strict');
+const tls=require('node:tls'),fs=require('node:fs'),{X509Certificate}=require('node:crypto');
+const pem=fs.readFileSync(require('node:path').join(__dirname,'../sectigo-ovr40.pem'),'utf8'),issuer=new X509Certificate(pem);
+assert.ok(issuer.ca&&Date.now()<Date.parse(issuer.validTo)&&tls.rootCertificates.some(root=>{const cert=new X509Certificate(root);return cert.subject===issuer.issuer&&issuer.verify(cert.publicKey);}));
+tls.setDefaultCACertificates([...tls.rootCertificates,pem]);
 const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
 (async()=>{
   const browser=await chromium.launch();
@@ -18,6 +22,14 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
         await homeLink('Rules');
         assert.ok(await pageBody.locator('li a[href$=".pdf" i]').count()>0);
         await homeLink('Committees');
+        if(chamber==='House') {
+          const toggle=pageBody.getByRole('button',{name:'Show subcommittees for Gaming',exact:true});
+          const child=pageBody.getByRole('link',{name:'Special Topics Subcommittee',exact:true});
+          await toggle.waitFor();assert.equal(await child.isVisible(),false);
+          await toggle.click();assert.ok(await child.isVisible());
+          await pageBody.getByRole('button',{name:'Hide subcommittees for Gaming',exact:true}).click();
+          assert.equal(await child.isVisible(),false);
+        }
         const comm=pageBody.locator('table a[href*="view=committees"]').first();
         await comm.click();await pageBody.locator('time').waitFor();
         const profile=pageBody.locator('table a[href*="view=profile"]').first();
@@ -47,6 +59,10 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
           await page.locator('#filterMembers').fill('');
         }
         if (chamber==='Senate') {
+          const rankOf=async name=>Number(await list.filter({hasText:name}).locator('.rank-cell').textContent());
+          assert.ok(await rankOf('Sara Feigenholtz')>await rankOf('Don Harmon'));
+          assert.ok(await rankOf('Sara Feigenholtz')<await rankOf('Adriane L. Johnson'));
+          assert.match(await page.locator('#tenureStatus').innerText(),/Longest Senate service first/);
           const rezin=list.filter({hasText:'Sue Rezin'});
           if (await rezin.count()) assert.match(await rezin.locator('.tenure-value').innerText(),/\d+ yr/);
         }
@@ -88,11 +104,46 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
       const metadata=assignments.locator('.assignment-meta').first();
       assert.equal(await metadata.isVisible(),false);
       assert.equal(await assignments.getByText(/^Subcommittees?$/).count(),0);
-      await page.getByLabel('Show chairs and codes').check();
+      await page.getByLabel('Show chairs').check();
       assert.ok(await metadata.isVisible());
+      assert.doesNotMatch(await assignments.innerText(),/HJUA|HREF|HOGC|HELO/);
       assert.ok(await assignments.locator('.assignment-meta a').first().isVisible());
-      await page.getByLabel('Show chairs and codes').uncheck();
+      await page.getByLabel('Show chairs').uncheck();
       assert.ok(await assignments.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await open({view:'committees',chamber:'House',id:3123,tab:'Hearings'});
+      const detail=pageBody.getByRole('link',{name:'Details',exact:true}).first();
+      await detail.waitFor();
+      assert.match(await detail.getAttribute('href'),/tab=HearingDetails/);
+      await detail.click();await pageBody.locator('time').waitFor();
+      assert.match(await pageBody.innerText(),/Hearing details/);
+      assert.match(await pageBody.innerText(),/Room 413/);
+      assert.match(await pageBody.innerText(),/Daniel Didech/);
+      assert.equal(new URL(page.url()).origin,new URL(base).origin);
+      await pageBody.getByRole('link',{name:'Back to hearings',exact:true}).click();
+      await detail.waitFor();
+      await open({view:'committees',chamber:'House',id:3123,tab:'HearingDetails',hearing:22726});
+      await pageBody.getByRole('link',{name:'HB3729 (HFA1)',exact:true}).waitFor();
+      const witness=pageBody.getByRole('link',{name:'View Witness Slips',exact:true}).first();
+      await witness.click();await pageBody.locator('time').waitFor();
+      assert.equal(new URL(page.url()).searchParams.get('tab'),'HearingResults');
+      assert.match(await pageBody.innerText(),/Proponents \(1\)/);
+      assert.match(await pageBody.innerText(),/Opponents \(0\)/);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.goto(base);
+      const mast=page.locator('.mast');
+      assert.equal(await mast.locator('img').count(),0);
+      assert.equal(await mast.locator('.wordmark').innerText(),'OGILGA');
+      assert.ok(await mast.getByRole('link',{name:'OGILGA home',exact:true}).isVisible());
+      assert.ok(await mast.evaluate(el=>el.scrollWidth<=el.clientWidth));
+      await page.screenshot({path:'/tmp/bill-header-'+device+'.png'});
+      for(const chamber of ['House','Senate']) {
+        const foia=page.locator('#'+chamber.toLowerCase()).getByRole('link',{name:'FOIA Information (PDF)',exact:true});
+        assert.equal(await foia.getAttribute('href'),'https://www.ilga.gov/Documents/'+chamber.toLowerCase()+'/FOIA.pdf');
+        const response=await page.request.get(await foia.getAttribute('href'));
+        assert.equal(response.status(),200);
+        assert.equal((await response.body()).subarray(0,5).toString(),'%PDF-');
+      }
+      console.log(device,'native hearing details, witness results and working FOIA PDFs passed');
       await open({view:'legislation'});
       await pageBody.locator('.range-grid a').first().waitFor();
       const ranges=pageBody.locator('.range-grid a');
