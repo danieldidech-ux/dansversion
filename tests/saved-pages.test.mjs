@@ -12,3 +12,10 @@ test('every published reader snapshot is complete and keyed independently of dis
  assert.equal(snapshotKey({view:'statutes',part:'Articles',ChapterID:'2',ActID:'84',ActName:'Any label'}),'statutes-Articles-2-84');
  assert.equal(snapshotKey({view:'constitution',page:'../../feed.mjs'}),null);
 });
+
+test('School Code article links have individual saved pages',()=>{
+ const data=JSON.parse(gunzipSync(readFileSync(new URL('statutes-Articles-17-1005.json.gz',folder))));
+ const links=[...data.markup.matchAll(/href=["']([^"']+)["']/gi)].map(m=>m[1]).filter(s=>/details/i.test(s));
+ console.log('School Code source links',JSON.stringify(links.slice(0,6)));
+ assert.ok(links.length>5,'School Code has article pages');
+});
