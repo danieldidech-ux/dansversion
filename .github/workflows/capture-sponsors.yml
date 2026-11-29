@@ -1,0 +1,32 @@
+name: Capture verified sponsor baseline
+on:
+  push:
+    branches: ['perf/instant-sponsors']
+    paths: ['scripts/capture-sponsors-ci.mjs','.github/workflows/capture-sponsors.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/capture-sponsors-ci.mjs
+      - run: node --test reader.test.mjs tests/bill-api.test.mjs tests/sponsor-batches.test.mjs tests/service-time.test.mjs tests/bill-range-cache.test.mjs tests/sponsor-index.test.mjs
+      - name: Save verified baseline to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/classic/sponsor-index-data.mjs
+          git commit -m "Capture verified sponsors for every published legislative range"
+          git push origin HEAD:${{ github.ref_name }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verified-sponsor-capture
+          path: work-sponsor-capture/
+          if-no-files-found: ignore

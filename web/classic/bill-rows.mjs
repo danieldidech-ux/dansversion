@@ -1,4 +1,5 @@
 import {apiBase} from './api-url.mjs';
+import {savedSponsor,newestSponsor} from './sponsor-index.mjs';
 const mk=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 export const labels={committee:'Assigned to substantive committee',both:'Reached both chambers',passed:'Passed both / pending governor',signed:'Signed by governor',vetoed:'Vetoed'};
 export function legend() {
@@ -7,7 +8,11 @@ export function legend() {
   return out;
 }
 export function paintBill(row,item) {
-  const cell=row.querySelector('.bill-sponsors'), summary=item.summary||known.get(item.number)?.summary;
+  cachedSponsors([item]);
+  const cell=row.querySelector('.bill-sponsors'), summary=item.summary;
+  const signature=JSON.stringify(summary&&[summary.senateSponsor,summary.houseSponsor,summary.senateSponsorId,summary.houseSponsorId,summary.billStatus,summary.bothChambers]);
+  if(summary&&cell.dataset.sponsors===signature)return;
+  if(summary)cell.dataset.sponsors=signature;
   cell.replaceChildren();
   if(!summary) {cell.textContent=item.failed?'Sponsors unavailable':'';return;}
   row.className=summary.billStatus?'bill-'+summary.billStatus:'';
@@ -32,14 +37,20 @@ export function paintBill(row,item) {
     else if(i===1 && summary.bothChambers) cell.append(mk('div','No '+chamber+' sponsor'));
   }
 }
-const storageKey='ogilga:sponsors:104:v1',known=new Map(),saved=new Map();
-try{for(const [number,data] of JSON.parse(sessionStorage.getItem(storageKey)||'[]'))if(/^[A-Z]+\d+$/.test(number)&&data?.summary&&Date.now()-data.savedAt<1800000)known.set(number,data);}catch{}
+const storageKey='ogilga:sponsors:104:v2',known=new Map(),saved=new Map();
+try{for(const [number,data] of JSON.parse(sessionStorage.getItem(storageKey)||'[]'))if(/^[A-Z]+\d+$/.test(number)&&data?.summary&&Number.isFinite(Date.parse(data.retrievedAt)))known.set(number,{...data,stale:true});}catch{}
 function remember(items){
-  for(const item of items)if(item.summary){known.delete(item.number);known.set(item.number,{summary:item.summary,savedAt:Date.now()});}
+  for(const item of items)if(item.summary){const newest=newestSponsor(known.get(item.number),item);known.delete(item.number);known.set(item.number,{summary:newest.summary,retrievedAt:newest.sponsorRetrievedAt||newest.retrievedAt,stale:true});}
   while(known.size>1000)known.delete(known.keys().next().value);
   try{sessionStorage.setItem(storageKey,JSON.stringify([...known]));}catch{}
 }
-export function cachedSponsors(items){for(const item of items)if(!item.summary&&known.has(item.number)){item.summary=known.get(item.number).summary;item.stale=true;}return items;}
+export function cachedSponsors(items){
+  for(const item of items){
+    const newest=newestSponsor(savedSponsor(item.number),known.get(item.number),item);
+    if(newest&&newest!==item){item.summary=newest.summary;item.sponsorRetrievedAt=newest.retrievedAt;item.stale=true;}
+  }
+  return items;
+}
 export async function enrichBills(items,root) {
   cachedSponsors(items);
   const groups=new Map();
@@ -56,7 +67,7 @@ export async function enrichBills(items,root) {
     if(g.items.length<50){
       const result=[];let next=0;
       await Promise.all(Array.from({length:2},async()=>{while(next<g.items.length){const item=g.items[next++];if(item.summary&&!item.stale){result.push(item);continue;}
-        try{const number=Number(item.number.slice(g.type.length)),response=await fetch(apiBase+'sponsors?'+new URLSearchParams({type:g.type,number}),{signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Unavailable');const data=await response.json();if(data.summary)result.push({...item,summary:data.summary});}catch{/* Keep any saved summary. */}
+        try{const number=Number(item.number.slice(g.type.length)),response=await fetch(apiBase+'sponsors?'+new URLSearchParams({type:g.type,number}),{signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Unavailable');const data=await response.json();if(data.summary)result.push({...item,summary:data.summary,retrievedAt:data.retrievedAt,sponsorRetrievedAt:data.retrievedAt,stale:!!data.stale});}catch{/* Keep any saved summary. */}
       }}));return result;
     }
     const key=g.type+':'+g.first;let task=saved.get(key);
@@ -66,17 +77,16 @@ export async function enrichBills(items,root) {
         const response=await fetch(apiBase+'range-sponsors?'+new URLSearchParams({type:g.type,first:g.first,last:g.last}),{signal:AbortSignal.timeout(20000)});
         if(!response.ok)throw Error('Unavailable');data=await response.json();
         if(!data.pending)break;
-        // A complete previous snapshot is immediately reusable; refresh on the next visit.
-        if(data.bills?.length&&data.bills.every(b=>b.summary))break;
         await new Promise(r=>setTimeout(r,Math.max(500,Math.min(2000,data.retryAfter||1000))));
       }while(Date.now()-start<180000);
       if(!data.bills?.length)throw Error('Unavailable');return data.bills;
-    })();saved.set(key,task);task.catch(()=>saved.delete(key));}
+    })();saved.set(key,task);task.finally(()=>saved.delete(key)).catch(()=>{});}
     return task;
   }
   await Promise.all(Array.from({length:2},async()=>{while(cursor<batches.length){const g=batches[cursor++];try{for(const b of await batch(g))if(b.summary)updates.set(b.number,b);}catch{/* Preserve the previous verified sponsors on refresh failure. */}}}));
-  for(const item of items){const next=updates.get(item.number);if(next?.summary)item.summary=next.summary;else if(!item.summary)item.failed=true;}
+  for(const item of items){const next=newestSponsor(item,updates.get(item.number));if(next&&next!==item){item.summary=next.summary;item.sponsorRetrievedAt=next.sponsorRetrievedAt||next.retrievedAt;item.stale=!!next.stale;}else if(!item.summary)item.failed=true;}
   remember([...updates.values()]);
   for(const item of items)for(const row of root.querySelectorAll('[data-bill="'+CSS.escape(item.number)+'"]'))paintBill(row,item);
   notice.remove();
 }
+

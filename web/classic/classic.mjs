@@ -215,7 +215,7 @@ async function loadBillRange() {
     if(!saved||shape(entries)!==shape(fresh.bills)){
       const previous=new Map(entries.map(b=>[b.number,b]));
       const top=scrollY,focused=rows.contains(document.activeElement)?document.activeElement?.dataset.place:null;
-      entries=cachedSponsors(fresh.bills.map(b=>({...b,summary:b.summary||previous.get(b.number)?.summary})));
+      entries=cachedSponsors(fresh.bills.map(b=>b.summary?b:{...b,summary:previous.get(b.number)?.summary,sponsorRetrievedAt:previous.get(b.number)?.sponsorRetrievedAt,stale:true}));
       fill();restorePlace();
       if(saved&&!rows.closest('section').hidden){scrollTo(0,top);if(focused)rows.querySelector('[data-place="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});}
       void enrichBills(entries,rows);
@@ -302,4 +302,5 @@ if (view==='bill') {
 
 
 installBillNavigation();
+
 

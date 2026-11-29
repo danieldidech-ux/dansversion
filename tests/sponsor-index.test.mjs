@@ -1,0 +1,39 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {savedSponsor,newestSponsor} from '../web/classic/sponsor-index.mjs';
+import {savedSponsorRange,createSponsorBatches} from '../web/classic/sponsor-batches.mjs';
+import catalog from '../web/classic/bill-index-data.mjs';
+test('every published bill has a verified sponsor snapshot, including the reported range',()=>{
+  for(const range of catalog.ranges)for(const [n] of range.bills){
+    const number=range.type+n,record=savedSponsor(number);
+    assert.ok(record,number);assert.ok(Number.isFinite(Date.parse(record.retrievedAt)),number);
+    assert.ok(['','both','signed','vetoed','passed','committee'].includes(record.summary.billStatus));
+    for(const chamber of ['senate','house'])assert.match(record.summary[chamber+'SponsorId'],/^\d*$/);
+  }
+  assert.equal(savedSponsorRange('HB:1001:1100').length,100);
+  assert.equal(savedSponsor('SB315').summary.senateSponsor,'Mary Edly-Allen');
+  assert.equal(savedSponsor('SB0315').summary.houseSponsor,'Daniel Didech');
+  assert.equal(savedSponsor('HB999999'),null);
+});
+test('snapshots are independent and older cached responses cannot replace newer verification',()=>{
+  const original=savedSponsor('HB1001');const at=original.retrievedAt;
+  const older={summary:{houseSponsor:'Old'},retrievedAt:'2020-01-01T00:00:00Z'};
+  assert.equal(newestSponsor(original,older),original);
+  const newer={summary:{houseSponsor:'Updated'},retrievedAt:'2099-01-01T00:00:00Z'};
+  assert.equal(newestSponsor(original,newer),newer);
+  assert.equal(newestSponsor(original,{...newer,summary:{complete:false}}),original);
+  original.summary.houseSponsor='Changed';
+  assert.notEqual(savedSponsor('HB1001').summary.houseSponsor,'Changed');
+  assert.equal(savedSponsor('HB1001').retrievedAt,at);
+});
+test('a cold server immediately returns all saved sponsors while ILGA is unavailable',async()=>{
+  let release;const held=new Promise(resolve=>release=resolve);
+  const reader={range:async()=>{await held;throw Error('offline');}};
+  const batches=createSponsorBatches(reader);
+  const result=batches.get('HB:1001:1100','official-index');
+  assert.equal(result.pending,true);assert.equal(result.bills.length,100);
+  assert.ok(result.bills.every(b=>b.summary.houseSponsor&&b.retrievedAt));
+  const at=result.bills[0].retrievedAt;
+  release();await new Promise(r=>setImmediate(r));
+  assert.equal(batches.get('HB:1001:1100','official-index').bills[0].retrievedAt,at);
+});
