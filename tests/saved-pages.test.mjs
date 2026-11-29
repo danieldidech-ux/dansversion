@@ -1,3 +1,4 @@
+import {sourceLinks} from '../source-links.mjs';
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {gunzipSync} from 'node:zlib';
 import {snapshotKey} from '../web/classic/snapshot-key.mjs';
 const folder=new URL('../web/classic/snapshots/',import.meta.url);
@@ -13,9 +14,19 @@ test('every published reader snapshot is complete and keyed independently of dis
  assert.equal(snapshotKey({view:'constitution',page:'../../feed.mjs'}),null);
 });
 
-test('School Code article links have individual saved pages',()=>{
- const data=JSON.parse(gunzipSync(readFileSync(new URL('statutes-Articles-17-1005.json.gz',folder))));
- const links=[...data.markup.matchAll(/href=["']([^"']+)["']/gi)].map(m=>m[1]).filter(s=>/details/i.test(s));
- console.log('School Code source links',JSON.stringify(links.slice(0,6)));
- assert.ok(links.length>5,'School Code has article pages');
+test('every linked statute child has its own saved page, including encoded article URLs',()=>{
+ const manifest=JSON.parse(readFileSync(new URL('manifest.json',folder))),keys=new Set(manifest.pages.map(p=>p.key));let articles=0;
+ for(const entry of manifest.pages.filter(p=>p.params.view==='statutes')){
+  const next={Chapters:'Acts',Acts:'Articles',Articles:'details'}[entry.params.part||'Chapters'];if(!next)continue;
+  const data=JSON.parse(gunzipSync(readFileSync(new URL(entry.key+'.json.gz',folder))));
+  for(const u of sourceLinks(data.markup,data.officialUrl)){
+   if(u.pathname.toLowerCase()!=='/legislation/ilcs/'+next.toLowerCase())continue;
+   u.searchParams.set('view','statutes');u.searchParams.set('part',next);const key=snapshotKey(u.searchParams);assert.ok(key&&keys.has(key),u.href);if(next==='details')articles++;
+  }
+ }
+ assert.ok(articles>500);assert.ok(keys.has('statutes-details-17-1005-100000-700000'));
+});
+test('numeric HTML references are decoded before parsing a URL',()=>{
+ const [u]=sourceLinks('<a href="/Legislation/ILCS/details?ChapAct=105&#x2B;ILCS&#x2B;5%2F&SeqStart=100000&SeqEnd=700000">Article</a>','https://www.ilga.gov');
+ assert.equal(u.searchParams.get('SeqStart'),'100000');assert.equal(u.searchParams.get('ChapAct'),'105 ILCS 5/');
 });

@@ -1,3 +1,4 @@
+import {sourceLinks} from '../source-links.mjs';
 import {spawn} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
@@ -25,14 +26,13 @@ try{
     if(view==='acts'&&!params.has('first'))for(const range of data.ranges)add({view,first:String(range.first)});
     if(view==='statutes'){
      const next={Chapters:'Acts',Acts:'Articles',Articles:'details'}[params.get('part')||'Chapters'];
-     if(next)for(const m of data.markup.matchAll(/\bhref=["']([^"']+)["']/gi)){
-      const u=new URL(m[1].replaceAll('&amp;','&'),data.officialUrl);
+     if(next)for(const u of sourceLinks(data.markup,data.officialUrl)){
       if(!['ilga.gov','www.ilga.gov','lrb.ilga.gov'].includes(u.hostname)||u.pathname.toLowerCase()!=='/legislation/ilcs/'+next.toLowerCase())continue;
       u.searchParams.set('view','statutes');u.searchParams.set('part',next);add(u.searchParams);
      }
     }
-    if(view==='constitution')for(const m of data.markup.matchAll(/\bhref=["']([^"']+)["']/gi)){
-     const u=new URL(m[1].replaceAll('&amp;','&'),data.officialUrl),page=u.pathname.split('/').at(-1);
+    if(view==='constitution')for(const u of sourceLinks(data.markup,data.officialUrl)){
+     const page=u.pathname.split('/').at(-1);
      if(['ilga.gov','www.ilga.gov','lrb.ilga.gov'].includes(u.hostname)&&/^con[a-z0-9]{1,24}\.html?$/i.test(page))add({view,page});
     }
    }catch(e){failures.push({key,params:Object.fromEntries(params),error:e.message});console.log('Failed',key,e.message);}
