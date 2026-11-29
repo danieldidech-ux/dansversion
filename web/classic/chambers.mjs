@@ -18,6 +18,15 @@ function official(raw,base) {
   return url.protocol==='https:' && /(^|\.)ilga\.gov$/i.test(url.hostname)?url:null;
 }
 function destination(url) {
+  const hearing=url.pathname.match(/^\/(House|Senate)\/Hearings\/Details\/(\d+)\/(\d+)\/?$/i);
+  if(hearing)return href({view:'committees',chamber:hearing[1].toLowerCase()==='house'?'House':'Senate',id:hearing[2],tab:'HearingDetails',hearing:hearing[3]});
+  const result=url.pathname.match(/^\/(House|Senate)\/Hearings\/Results\/?$/i);
+  if(result){
+    const p=new Map([...url.searchParams].map(([k,v])=>[k.toLowerCase(),v]));
+    const q={view:'committees',chamber:result[1].toLowerCase()==='house'?'House':'Senate',id:p.get('committeeid'),tab:'HearingResults',hearing:p.get('hearingid'),resultView:p.get('view')||'Bill'};
+    for(const key of ['CClerkVoteId','LegislationDocumentId','LegislationId'])if(p.has(key.toLowerCase()))q[key]=p.get(key.toLowerCase());
+    return href(q);
+  }
   const bill=nativeBillUrl(url);
   if (bill) return bill;
   const member=url.pathname.match(/^\/(House|Senate)\/Members\/Details\/(\d+)\/?$/i);
@@ -33,7 +42,8 @@ function cellContents(out,source,base) {
     if (child.nodeType!==Node.ELEMENT_NODE || child.matches('.d-none,script,style,button,[hidden]')) continue;
     if (child.tagName==='BR') {out.append(document.createElement('br'));continue;}
     const url=child.tagName==='A' && official(child.getAttribute('href'),base);
-    if (url && clean(child.textContent)) out.append(link(clean(child.textContent),destination(url)));
+    const label=clean(child.textContent)||child.getAttribute('title');
+    if (url && label) out.append(link(label,destination(url)));
     else cellContents(out,child,base);
   }
 }
@@ -92,7 +102,7 @@ function rules(body,doc,base) {
   if (!list.childElementCount) throw Error('No rules documents');
   body.append(bar('Rules and amendments'),list);
 }
-function committees(body,doc,base,chamber,id,tab) {
+function committees(body,doc,base,chamber,id,tab,data,params) {
   if (id) {
     const nav=node('nav');nav.setAttribute('aria-label','Committee records');
     for (const [key,label] of [['MembersList','Members'],['Hearings','Hearings'],['Bills','Bills']]) {
@@ -100,6 +110,9 @@ function committees(body,doc,base,chamber,id,tab) {
       else nav.append(link(label,href({view:'committees',chamber,id,tab:key})));
     }
     body.append(nav);
+  }
+  if(tab==='HearingDetails'||tab==='HearingResults') {
+    hearingRecord(body,doc,base,chamber,id,tab,data,params);return;
   }
   const all=tables(doc);
   if (tab==='Hearings' && id) {
@@ -120,6 +133,48 @@ function committees(body,doc,base,chamber,id,tab) {
   }
   body.append(copyTable(table,base,{directory:!id}));
 }
+
+function hearingRecord(body,doc,base,chamber,id,tab,data,params) {
+  doc.querySelectorAll('.d-md-none,.read-more').forEach(el=>el.remove());
+  for(const button of doc.querySelectorAll('button[onclick]')) {
+    const raw=button.getAttribute('onclick').match(/location\.href\s*=\s*['"]([^'"]+)['"]/i)?.[1];
+    const url=raw&&official(raw,base);
+    if(url&&/\/Hearings\/Results/i.test(url.pathname))button.replaceWith(link(clean(button.textContent),url.href));
+  }
+  const back=link('Back to hearings',href({view:'committees',chamber,id,tab:'Hearings'}));
+  if(document.referrer) {
+    const from=new URL(document.referrer);
+    if(from.origin===location.origin&&from.searchParams.get('id')===id&&from.searchParams.get('tab')==='Hearings')
+      back.onclick=e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();history.back();}};
+  }
+  const backRow=node('p');backRow.append(back);body.append(backRow);
+  const all=tables(doc),info=all.find(t=>/Date:/.test(t.textContent)&&/Location:/.test(t.textContent));
+  if(!info)throw Error('Hearing details unavailable');
+  body.append(bar('Hearing details'),copyTable(info,base));
+  if(tab==='HearingDetails') {
+    const bills=all.find(t=>/Bill #/.test(t.rows[0]?.textContent));
+    body.append(bar('Bills assigned to hearing'));
+    body.append(bills?copyTable(bills,base):node('p','No bills listed for this hearing.'));
+    return;
+  }
+  body.append(link('Hearing details',href({view:'committees',chamber,id,tab:'HearingDetails',hearing:params.get('hearing')})));
+  for(const [key,label] of [['proponent','Proponents'],['opponent','Opponents'],['nopos','No position']]) {
+    const witnesses=data.witnesses?.[key];
+    if(!Array.isArray(witnesses))continue;
+    const section=node('details');section.open=!!witnesses.length;
+    section.append(node('summary',label+' ('+witnesses.length+')'));
+    if(witnesses.length) {
+      const table=document.createElement('table'),head=table.createTHead().insertRow(),rows=table.createTBody();
+      for(const text of ['Name','Firm, Business or Agency','Representing','Testimony'])head.append(node('th',text));
+      for(const item of witnesses){const row=rows.insertRow();for(const field of ['name','firm','representation','testimony'])row.insertCell().textContent=item[field]||'';}
+      const wrap=node('div');wrap.className='table-scroll';wrap.append(table);section.append(wrap);
+    }else section.append(node('p','No witness slips listed.'));
+    body.append(section);
+  }
+  const votes=doc.querySelector('table#main');
+  if(votes)body.append(bar('Vote details'),copyTable(votes,base));
+}
+
 function committeeAssignments(source,base) {
   const header=[...source.rows[0].cells].map(cell=>clean(cell.textContent).toLowerCase());
   const codeIndex=header.indexOf('code');
@@ -143,7 +198,6 @@ function committeeAssignments(source,base) {
     name.className='assignment-name';
     line.append(name);
     const meta=node('div');meta.className='assignment-meta';
-    if (code) meta.append(node('span',code));
     if (chairIndex>=0 && row.cells[chairIndex]) {
       const chair=node('span');
       cellContents(chair,row.cells[chairIndex],base);
@@ -180,7 +234,7 @@ function committeeAssignments(source,base) {
   const toggle=document.createElement('input');
   toggle.type='checkbox';
   toggle.id='assignment-details-toggle';
-  const label=node('label','Show chairs and codes');
+  const label=node('label','Show chairs');
   label.htmlFor=toggle.id;
   panel.append(toggle,label,list);
   return panel;
@@ -232,7 +286,7 @@ export async function mountChamber(root,params) {
       const heading=[...doc.querySelectorAll('h2')].find(h=>/General Assembly/i.test(h.textContent));
       if (heading) title.textContent=clean(heading.textContent);
       document.title=title.textContent+' · OGILGA';
-      if (view==='committees') committees(content,doc,data.officialUrl,chamber,id,tab);
+      if (view==='committees') committees(content,doc,data.officialUrl,chamber,id,tab,data,params);
       if (view==='rules') rules(content,doc,data.officialUrl);
       if (view==='profile') profile(content,doc,data.officialUrl,chamber,id,params.get('primary')==='1');
       body.replaceChildren(content);
