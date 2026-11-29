@@ -1,3 +1,4 @@
+import {decodeHtml} from './html-decoder.mjs';
 import { serveClassic } from './web/classic/serve.mjs';
 import { createReader, officialUrl } from './reader.mjs';
 import { createServer } from 'node:http';
@@ -63,7 +64,7 @@ async function fetchUpstream(value) {
       }
       if (!response.ok) { await response.body?.cancel(); throw new Error(`ILGA HTTP ${response.status}`); }
       if (!response.headers.get('content-type')?.includes('text/html')) { await response.body?.cancel(); throw new Error('ILGA did not return HTML'); }
-      const html = await response.text();
+      const html = decodeHtml(await response.arrayBuffer(),response.headers.get('content-type'));
       if (html.length > (url.pathname.startsWith('/Legislation/ILCS/')?64*1024*1024:6000000) || /<title>[^<]* - Error<\/title>/i.test(html)) throw new Error('Invalid ILGA page');
       return { html, officialUrl: url.href, retrievedAt: new Date().toISOString() };
     }

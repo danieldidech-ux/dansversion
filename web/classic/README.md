@@ -28,3 +28,17 @@ times. Newly filed measures absent from the baseline still load through the live
 The classic-reader workflow tests cold phone and desktop visits with every API
 blocked, several HB/SB ranges, atomic live refresh, saved reloads, sponsor links,
 status colors, and Back navigation. Publish the feed before rebuilding the static site.
+
+Member profiles (both sponsorship views), Public Acts, all reachable ILCS levels,
+full statute texts, and Constitution articles have individual compressed snapshots
+under `snapshots/`. `scripts/capture-pages-ci.mjs` follows official directory links,
+records verification times, and fails if any linked page is missing. It resumes
+existing files and writes a coverage manifest. `saved-pages.mjs` loads these files
+before contacting ILGA, warms a hovered/focused destination, and retains the last
+40 pages in browser storage. Background changes preserve disclosure state, focus,
+and scroll position; unchanged records do not rebuild the page. Large ILCS fetches
+are serialized, and source HTML honors byte-order marks and declared encodings.
+
+Run `node --test tests/saved-pages.test.mjs tests/html-decoder.test.mjs` after the
+page capture. Browser checks also verify the Constitution's rendered Article I
+retains every word of the official text.

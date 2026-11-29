@@ -52,3 +52,10 @@ test('background polls transfer only progress while the saved snapshot remains a
   release();await new Promise(r=>setImmediate(r));
   const completed=await request('&pending=metadata');assert.equal(completed.pending,false);assert.equal(completed.bills.length,100);
 });
+
+test('Joint Session resolutions retain their actual House chief sponsor',async()=>{
+ const {createReader}=await import('../reader.mjs');
+ const url='https://ilga.gov/Legislation/BillStatus?DocTypeID=JSR&DocNum=1&GAID=18&SessionID=114';
+ const reader=createReader(async()=>({officialUrl:url,retrievedAt:new Date().toISOString(),html:'<div class="tab-content"><h2>Joint Session</h2><div id="sponsorDiv"><a href="/House/Members/Details/3278">Robyn Gabel</a></div></div>'}));
+ const data=await reader.summary(url);assert.equal(data.complete,true);assert.equal(data.summary.primarySponsor,'Robyn Gabel');assert.equal(data.summary.otherChamberSponsor,'');
+});

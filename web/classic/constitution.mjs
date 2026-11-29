@@ -20,7 +20,7 @@ export async function mountConstitution(root,params){
  async function load(){await showSavedPage({params,url:apiBase+'constitution?'+params,root:body,render(data){
   const template=document.createElement('template');template.innerHTML=data.markup;const doc=template.content,fragment=document.createDocumentFragment();
   const headings=[...doc.querySelectorAll('h4')].map(h=>clean(h.textContent));
-  const title=page==='conmain.htm'?'Illinois Constitution':page==='conent.htm'?'Illinois Constitution — Full Text':headings.join(' — ')||'Illinois Constitution';
+  const title=page==='conmain.htm'?'Illinois Constitution':page==='conent.htm'?'Illinois Constitution — Full Text':page==='conampro.htm'?'Amendments and Conventions Proposed':headings.join(' — ')||'Illinois Constitution';
   heading.textContent=title;document.title=title+' · OGILGA';
   if(page==='conmain.htm'){
    fragment.append(node('p',headings[0]||'Constitution of the State of Illinois'));
