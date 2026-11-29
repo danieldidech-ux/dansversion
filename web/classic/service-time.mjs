@@ -2,7 +2,7 @@
 // intervals and exclude gaps when a member left and later returned.
 const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const month = '(?:(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?\\s+)?';
-const date = month+'((?:19|20)\\d{2})';
+const date = month+'(?:\\d{1,2}(?:st|nd|rd|th)?[,]?\\s+)?((?:19|20)\\d{2})';
 const ranges = new RegExp('\\b'+date+'\\s*(?:[-–—]|to)\\s*(?:(present|current)|'+date+')\\b','gi');
 function dateIndex(name,year) {
   return Number(year)*12 + (name ? months.indexOf(name.slice(0,3).toLowerCase()) : 0);
@@ -26,7 +26,7 @@ export function serviceMonths(periods, now=new Date()) {
 }
 export function tenureValue(periods) {
   const value=serviceMonths(periods);
-  const approximate=periods.some(line=>/(^|[;:,\s])(?:19|20)\d{2}\s*[-–—]/.test(line) && !/[a-z]{3,9}\.?\s+(?:19|20)\d{2}\s*[-–—]/i.test(line));
+  const approximate=periods.some(line=>[...line.matchAll(ranges)].some(match=>!match[1]||(!match[3]&&!match[4])));
   return {months:approximate && value!==null ? Math.floor(value/12)*12 : value,approximate};
 }
 
@@ -45,3 +45,4 @@ export function oathOrder(member) {
   if (member.url.endsWith('/House/Members/Details/3366')) return 1;
   return 0;
 }
+

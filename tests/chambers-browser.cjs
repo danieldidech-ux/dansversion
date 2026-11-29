@@ -36,6 +36,8 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
         assert.deepEqual(ranks,Array.from({length:names.length},(_,i)=>String(i+1)));
         if (chamber==='House') {
           const rankOf=async name=>Number(await list.filter({hasText:name}).locator('.rank-cell').textContent());
+          const grasse=list.filter({hasText:'Nicolle Grasse'});
+          assert.doesNotMatch(await grasse.locator('.tenure-value').innerText(),/≈/);
           const didech=await rankOf('Daniel Didech');
           assert.ok(await rankOf('Wayne A. Rosenthal')<await rankOf('Jennifer Gong-Gershowitz'));
           assert.ok(await rankOf('Jennifer Gong-Gershowitz')<didech);
