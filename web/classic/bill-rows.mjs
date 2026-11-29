@@ -39,7 +39,7 @@ function remember(items){
   while(known.size>1000)known.delete(known.keys().next().value);
   try{sessionStorage.setItem(storageKey,JSON.stringify([...known]));}catch{}
 }
-export function cachedSponsors(items){for(const item of items)if(!item.summary&&known.has(item.number))item.summary=known.get(item.number).summary;return items;}
+export function cachedSponsors(items){for(const item of items)if(!item.summary&&known.has(item.number)){item.summary=known.get(item.number).summary;item.stale=true;}return items;}
 export async function enrichBills(items,root) {
   cachedSponsors(items);
   const groups=new Map();

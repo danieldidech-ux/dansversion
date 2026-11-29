@@ -11,7 +11,7 @@ const withSponsors=bills.map(b=>({...b,summary:{senateSponsor:'Original Sponsor'
   const page=await browser.newPage(device),errors=[];page.on('pageerror',e=>errors.push(e.message));
   let docs=0,batchCalls=0,billCalls=0;page.on('request',r=>{if(r.isNavigationRequest()&&r.frame()===page.mainFrame())docs++;});
   await page.route('**/api/**',async route=>{
-   const u=new URL(route.request().url()),send=data=>route.fulfill({contentType:'application/json',body:JSON.stringify(data)});
+   const u=new URL(route.request().url()),send=data=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(data)});
    if(u.pathname.endsWith('/chamber'))return route.abort();
    if(u.pathname.endsWith('/range'))return send({bills});
    if(u.pathname.endsWith('/range-sponsors')){batchCalls++;await pause(200);return send(batchCalls===1?{bills:[],pending:true,retryAfter:500}:{bills:withSponsors,pending:false});}
