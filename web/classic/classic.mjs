@@ -19,6 +19,8 @@ const chamber = params.get('chamber') === 'Senate' ? 'Senate' : 'House';
 const chamberViews=['legislation','committees','rules','profile'];
 const view = ['bill','bills','members','statutes','acts',...chamberViews].includes(params.get('view')) ? params.get('view') : 'home';
 const billView = view === 'bills';
+const rangeCacheTask=billView?import('./bill-range-cache.mjs').catch(()=>null):null;
+if(view==='legislation')void import('./bill-range-cache.mjs').catch(()=>{});
 const filter = $(billView ? 'filterBills' : 'filterMembers');
 const rows = $(billView ? 'billRows' : 'memberRows');
 const message = $(billView ? 'billTime' : 'memberTime');
@@ -201,7 +203,31 @@ function restorePlace() {
     rows.querySelector('[data-place="'+CSS.escape(place.key)+'"]')?.focus({preventScroll:true});
   });
 }
+async function loadBillRange() {
+  message.replaceChildren();
+  const cache=await rangeCacheTask;
+  const saved=cache?.savedRange(type,first,last);
+  if(saved){entries=cachedSponsors(saved.bills);fill();restorePlace();void enrichBills(entries,rows);}
+  try{
+    const fresh=await api('range',{type,number:first,first,last});
+    cache?.rememberRange(type,first,last,fresh);
+    const shape=list=>JSON.stringify(list.map(({number,title,url})=>[number,title,url]));
+    if(!saved||shape(entries)!==shape(fresh.bills)){
+      const previous=new Map(entries.map(b=>[b.number,b]));
+      const top=scrollY,focused=rows.contains(document.activeElement)?document.activeElement?.dataset.place:null;
+      entries=cachedSponsors(fresh.bills.map(b=>({...b,summary:b.summary||previous.get(b.number)?.summary})));
+      fill();restorePlace();
+      if(saved&&!rows.closest('section').hidden){scrollTo(0,top);if(focused)rows.querySelector('[data-place="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});}
+      void enrichBills(entries,rows);
+    }
+    message.replaceChildren();
+  }catch{
+    const retry=mk('button','Retry');retry.onclick=loadBillRange;
+    message.replaceChildren(saved?'Showing saved bills. ':'Could not load the official list. ',retry);
+  }
+}
 async function load() {
+  if(billView)return loadBillRange();
   message.textContent='Checking ILGA…';
   try {
     if (byTenure()) {
@@ -276,3 +302,4 @@ if (view==='bill') {
 
 
 installBillNavigation();
+
