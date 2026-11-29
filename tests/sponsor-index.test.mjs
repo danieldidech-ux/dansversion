@@ -37,3 +37,18 @@ test('a cold server immediately returns all saved sponsors while ILGA is unavail
   release();await new Promise(r=>setImmediate(r));
   assert.equal(batches.get('HB:1001:1100','official-index').bills[0].retrievedAt,at);
 });
+
+test('background polls transfer only progress while the saved snapshot remains available',async()=>{
+  const {serveClassic}=await import('../web/classic/serve.mjs');
+  let release;const held=new Promise(r=>release=r);
+  const reader={range:async()=>{await held;throw Error('offline');}};
+  async function request(extra=''){
+    let status,body;
+    await serveClassic({method:'GET'},{writeHead(code){status=code;},end(value){body=value;}},new URL('http://localhost/classic/api/range-sponsors?type=HB&first=1001&last=1100'+extra),reader,null);
+    assert.equal(status,200);return JSON.parse(body);
+  }
+  const progress=await request('&pending=metadata');assert.equal(progress.pending,true);assert.deepEqual(progress.bills,[]);
+  assert.equal((await request()).bills.length,100);
+  release();await new Promise(r=>setImmediate(r));
+  const completed=await request('&pending=metadata');assert.equal(completed.pending,false);assert.equal(completed.bills.length,100);
+});

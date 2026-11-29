@@ -18,7 +18,7 @@ export function paintBill(row,item) {
   row.className=summary.billStatus?'bill-'+summary.billStatus:'';
   row.title=labels[summary.billStatus]||'';
   const type=item.number.match(/^[A-Z]+/)[0];
-  for(const [i,chamber] of (type.startsWith('H')?['House','Senate']:['Senate','House']).entries()) {
+  for(const [i,chamber] of ((type.startsWith('H')||(type==='JSR'&&summary.houseSponsor))?['House','Senate']:['Senate','House']).entries()) {
     const name=summary[chamber.toLowerCase()+'Sponsor'];
     if(name) {
       const line=mk('div','');
@@ -74,7 +74,7 @@ export async function enrichBills(items,root) {
     if(!task){task=(async()=>{
       const start=Date.now();let data;
       do{
-        const response=await fetch(apiBase+'range-sponsors?'+new URLSearchParams({type:g.type,first:g.first,last:g.last}),{signal:AbortSignal.timeout(20000)});
+        const response=await fetch(apiBase+'range-sponsors?'+new URLSearchParams({type:g.type,first:g.first,last:g.last,pending:'metadata'}),{signal:AbortSignal.timeout(20000)});
         if(!response.ok)throw Error('Unavailable');data=await response.json();
         if(!data.pending)break;
         await new Promise(r=>setTimeout(r,Math.max(500,Math.min(2000,data.retryAfter||1000))));

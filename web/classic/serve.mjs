@@ -79,6 +79,8 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       if(!types.has(type)||!first||!last||last<first||last-first>=100)return answer(400,'Invalid range');
       if(!sponsorReaders.has(reader))sponsorReaders.set(reader,createSponsorBatches(reader));
       result=sponsorReaders.get(reader).get(type+':'+first+':'+last,rangeUrl(type,first,last));
+      // Clients already displaying a snapshot only need progress until a refresh completes.
+      if(result.pending&&p.get('pending')==='metadata')result={...result,bills:[]};
     } else if (route === '/api/acts') {
       const first = numeric(p.get('first'),99999);
       if (p.has('first') && (!first || first % 100 !== 1)) return answer(400,'Invalid public act range');
