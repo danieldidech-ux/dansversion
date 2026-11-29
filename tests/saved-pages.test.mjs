@@ -30,3 +30,14 @@ test('numeric HTML references are decoded before parsing a URL',()=>{
  const [u]=sourceLinks('<a href="/Legislation/ILCS/details?ChapAct=105&#x2B;ILCS&#x2B;5%2F&SeqStart=100000&SeqEnd=700000">Article</a>','https://www.ilga.gov');
  assert.equal(u.searchParams.get('SeqStart'),'100000');assert.equal(u.searchParams.get('ChapAct'),'105 ILCS 5/');
 });
+
+test('both committee directories have saved pages keyed separately',()=>{
+ for(const chamber of ['House','Senate']){
+  const key=snapshotKey({view:'committees',chamber});assert.equal(key,'committees-'+chamber);
+  const data=JSON.parse(gunzipSync(readFileSync(new URL(key+'.json.gz',folder))));
+  assert.ok(Number.isFinite(Date.parse(data.retrievedAt)));
+  assert.match(data.markup,/<table/);
+  assert.ok(data.markup.includes('/'+chamber+'/')||data.markup.includes('/'+chamber.toLowerCase()+'/'));
+ }
+ assert.equal(snapshotKey({view:'committees',chamber:'House',id:'3123'}),null);
+});

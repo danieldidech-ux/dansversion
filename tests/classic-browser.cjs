@@ -12,7 +12,8 @@ async function main() {
       for (const bill of [true,false]) {
         requests.length = 0;
         await page.goto(base);
-        assert.ok(await page.locator('.mast img').evaluate(img=>img.complete && img.naturalWidth>0));
+        assert.ok(await page.getByRole('link',{name:'OGILGA home',exact:true}).isVisible());
+        assert.equal(await page.locator('.mast .wordmark').innerText(),'OGILGA');
         await page.locator(bill?'#legislation a':'#house a').first().click();
         if (bill) await page.getByRole('link',{name:'SB 0301–0400',exact:true}).click();
         const section=page.locator(bill?'#bills':'#members');

@@ -51,8 +51,10 @@ export async function mountActs(root,params) {
         for (const item of acts) {
           const row=body.insertRow();
           row.dataset.bill=item.number;
-          row.insertCell().append(link(item.act,item.actUrl));
           const type=item.number.slice(0,2),number=Number(item.number.slice(2));
+          const actPage=new URLSearchParams(billUrl(type,number).slice(1));
+          actPage.set('document',item.actUrl);
+          row.insertCell().append(link(item.act,'?'+actPage));
           row.insertCell().append(link(item.number,billUrl(type,number)));
           row.insertCell().className='bill-sponsors';
           paintBill(row,item);

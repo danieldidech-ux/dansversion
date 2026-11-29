@@ -2,7 +2,7 @@ import {readSavedPage,installSnapshotPrefetch} from './saved-pages.mjs';
 import {installBillNavigation} from './bill-navigation.mjs';
 import {readIndex,refreshIndex} from './legislation-index.mjs';
 import {nativeBillUrl} from './bill-url.mjs';
-import {tenureValue,oathOrder} from './service-time.mjs';
+import {memberTenure,oathOrder} from './service-time.mjs';
 import {paintBill,enrichBills,cachedSponsors} from './bill-rows.mjs';
 import {apiBase} from './api-url.mjs';
 import { disclosure, timestamp } from './reader-panels.mjs';
@@ -69,7 +69,7 @@ $('numberform').onsubmit = async event => {
   event.preventDefault();
   const match = $('number').value.trim().toUpperCase().match(/^([A-Z]+)\s*0*(\d{1,7})$/);
   if (!match || !types.includes(match[1]) || !Number(match[2])) {
-    $('hint').textContent = 'Enter a bill or resolution number, such as SB 315.';
+    $('hint').textContent = 'Enter a bill or resolution number, such as SB 1999.';
     return;
   }
   const [,kind,num] = match;
@@ -82,7 +82,7 @@ $('numberform').onsubmit = async event => {
   } catch { $('hint').textContent = 'ILGA is unavailable. Try again.'; }
 };
 let entries = [];
-let monthsByUrl={}, approximate={}, tenureReady=false, sortVersion=0;
+let monthsByUrl={}, houseMonthsByUrl={}, approximate={}, tenureReady=false, sortVersion=0;
 const byTenure=()=>!billView && $('sort').value==='Tenure';
 function duration(months) {
   if (!Number.isInteger(months)) return 'Unavailable';
@@ -90,12 +90,13 @@ function duration(months) {
   return [years && years+' yr',rest && rest+' mo'].filter(Boolean).join(' ') || '<1 mo';
 }
 let snapshotTask, liveTenure, liveRoster=false;
-const tenureNote='Longest service first. Ties use known swearing-in order, then last name. ≈ marks service reported only by year.';
+const tenureNote=chamber==='Senate'?'Longest Senate service first. House service breaks ties, then last name. ≈ marks service reported only by year.':'Longest service first. Ties use known swearing-in order, then last name. ≈ marks service reported only by year.';
 function showTenure(data) {
   const members=liveRoster && data.snapshot ? entries : data.members;
-  const changed=!tenureReady || JSON.stringify([entries,monthsByUrl,approximate])!==JSON.stringify([members,data.months,data.approximate]);
+  const changed=!tenureReady || JSON.stringify([entries,monthsByUrl,houseMonthsByUrl,approximate])!==JSON.stringify([members,data.months,data.houseMonths||{},data.approximate]);
   entries=members;
   monthsByUrl=data.months;
+  houseMonthsByUrl=data.houseMonths||{};
   approximate=data.approximate;
   tenureReady=true;
   message.replaceChildren(timestamp(data));
@@ -106,13 +107,14 @@ async function bundledTenure() {
   const response=await fetch('./service-'+chamber+'.json');
   if (!response.ok) throw Error('Snapshot unavailable');
   const {members,retrievedAt}=await response.json();
-  const months={},approximate={};
+  const months={},houseMonths={},approximate={};
   for (const {url,periods} of members) {
-    const value=tenureValue(periods);
+    const value=memberTenure(periods,chamber);
     months[url]=value.months;
+    houseMonths[url]=value.houseMonths;
     approximate[url]=value.approximate;
   }
-  return {members:members.map(({periods,...member})=>member),months,approximate,retrievedAt,snapshot:true,stale:true};
+  return {members:members.map(({periods,...member})=>member),months,houseMonths,approximate,retrievedAt,snapshot:true,stale:true};
 }
 async function applySort() {
   const version=++sortVersion;
@@ -156,7 +158,7 @@ function fill() {
   const ranked=byTenure() && tenureReady;
   const ordered=[...entries];
   if (!billView && $('sort').value==='District') ordered.sort((a,b)=>a.district-b.district);
-  if (ranked) ordered.sort((a,b)=>(monthsByUrl[b.url]??-1)-(monthsByUrl[a.url]??-1) || oathOrder(a)-oathOrder(b));
+  if (ranked) ordered.sort((a,b)=>(monthsByUrl[b.url]??-1)-(monthsByUrl[a.url]??-1) || (chamber==='Senate'?(houseMonthsByUrl[b.url]??0)-(houseMonthsByUrl[a.url]??0):oathOrder(a)-oathOrder(b)));
   if (!billView) {
     const header=$('memberColumn').parentElement;
     const rankHeader=header.querySelector('.rank-cell');
