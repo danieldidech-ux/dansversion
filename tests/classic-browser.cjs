@@ -18,7 +18,7 @@ async function main() {
         const section=page.locator(bill?'#bills':'#members');
         const rows=section.locator('tbody tr');
         await rows.first().waitFor({timeout:65000});
-        if(bill) assert.deepEqual(requests.filter(r=>r!=='sponsors').sort(),['chamber','chamber','range']); else assert.deepEqual(requests,['members']);
+        if(bill) {assert.equal(requests.filter(r=>r==='range').length,1);assert.equal(requests.filter(r=>r==='sponsors').length,0);} else assert.deepEqual(requests,['members']);
         const n=await rows.count();
         if(bill) {
           assert.equal(n,100);
@@ -47,7 +47,7 @@ async function main() {
           assert.doesNotMatch(await chosen.locator('.bill-sponsors').innerText(),/Senate:|House:/);
           assert.equal(await chosen.getAttribute('class'),'bill-signed');
           assert.equal(await chosen.evaluate(row=>getComputedStyle(row).backgroundColor),'rgb(247, 237, 187)');
-          await page.waitForFunction(()=>![...document.querySelectorAll('.bill-sponsors')].some(c=>c.textContent==='Loading sponsors…'),null,{timeout:240000});
+          await page.waitForFunction(()=>![...document.querySelectorAll('#bills [role=status]')].some(c=>c.textContent==='Loading sponsors…'),null,{timeout:240000});
         } else {
           const detail=chosen.locator('details');
           await detail.locator('summary').click();
@@ -115,4 +115,5 @@ async function main() {
   } finally {await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
+
 
