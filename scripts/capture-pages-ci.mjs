@@ -1,7 +1,7 @@
 import {spawn} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
-import {gzipSync} from 'node:zlib';
+import {gzipSync,gunzipSync} from 'node:zlib';
 import {snapshotKey} from '../web/classic/snapshot-key.mjs';
 const root='http://127.0.0.1:10029',token=randomBytes(32).toString('hex'),pause=ms=>new Promise(r=>setTimeout(r,ms));
 const child=spawn(process.execPath,['feed.mjs'],{env:{...process.env,PORT:'10029',ILGA_FEED_TOKEN:token},stdio:['ignore','inherit','inherit']});
@@ -18,7 +18,7 @@ try{
   await Promise.all(wave.map(async({key,params})=>{
    try{
     const view=params.get('view');const route={profile:'chamber',acts:'acts',statutes:'statutes',constitution:'constitution'}[view];
-    const data=await get('/classic/api/'+route+'?'+params);
+    let data;try{data=JSON.parse(gunzipSync(await readFile('web/classic/snapshots/'+key+'.json.gz')));}catch{data=await get('/classic/api/'+route+'?'+params);}
     if(!data.retrievedAt||(!data.markup&&!data.ranges))throw Error('No verified content');
     await writeFile('web/classic/snapshots/'+key+'.json.gz',gzipSync(JSON.stringify(data)));
     manifest.push({key,params:Object.fromEntries(params),retrievedAt:data.retrievedAt});

@@ -1,3 +1,4 @@
+import {readSavedPage,installSnapshotPrefetch} from './saved-pages.mjs';
 import {installBillNavigation} from './bill-navigation.mjs';
 import {readIndex,refreshIndex} from './legislation-index.mjs';
 import {nativeBillUrl} from './bill-url.mjs';
@@ -8,6 +9,7 @@ import { disclosure, timestamp } from './reader-panels.mjs';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+void readSavedPage(params);installSnapshotPrefetch();
 const types = ['SB','HB','SR','HR','SJR','HJR','SJRCA','HJRCA','EO','JSR','AM'];
 const type = types.includes(params.get('type')) ? params.get('type') : 'SB';
 const firstOf = n => Math.floor((n-1)/100)*100+1;
@@ -17,7 +19,7 @@ const limit = Number(params.get('last'));
 const last = Number.isInteger(limit) && limit>=first && limit-first<100 ? limit : first+99;
 const chamber = params.get('chamber') === 'Senate' ? 'Senate' : 'House';
 const chamberViews=['legislation','committees','rules','profile'];
-const view = ['bill','bills','members','statutes','acts',...chamberViews].includes(params.get('view')) ? params.get('view') : 'home';
+const view = ['bill','bills','members','statutes','acts','constitution',...chamberViews].includes(params.get('view')) ? params.get('view') : 'home';
 const billView = view === 'bills';
 const rangeCacheTask=billView?import('./bill-range-cache.mjs').catch(()=>null):null;
 if(view==='legislation')void import('./bill-range-cache.mjs').catch(()=>{});
@@ -61,7 +63,7 @@ async function api(route, query) {
   if (!response.ok) throw new Error('Official data unavailable');
   return response.json();
 }
-for (const name of ['home','bill','bills','members','statutes','acts']) $(name).hidden = name !== view;
+for (const name of ['home','bill','bills','members','statutes','acts','constitution']) $(name).hidden = name !== view;
 $('chamberPage').hidden=!chamberViews.includes(view);
 $('numberform').onsubmit = async event => {
   event.preventDefault();
@@ -256,6 +258,9 @@ if (view==='bill') {
 } else if (view === 'acts') {
   const {mountActs}=await import('./public-acts.mjs');
   await mountActs($('acts'),params);
+} else if (view === 'constitution') {
+  const {mountConstitution}=await import('./constitution.mjs');
+  await mountConstitution($('constitution'),params);
 } else if (view === 'statutes') {
   const {mountStatutes}=await import('./statutes.mjs');
   await mountStatutes($('statutes'),params);

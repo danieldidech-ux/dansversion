@@ -1,9 +1,9 @@
-import {copyFile, mkdir, writeFile} from 'node:fs/promises';
+import {copyFile, cp, mkdir, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 
 const target=resolve('dist-ogilga');
 await mkdir(target,{recursive:true});
-for (const file of ['sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs','index.html','mast.png','classic.mjs','bill-rows.mjs','public-acts.mjs','chambers.mjs','statutes.mjs','service-time.mjs','service-House.json','service-Senate.json']) {
+for (const file of ['snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs','index.html','mast.png','classic.mjs','bill-rows.mjs','public-acts.mjs','chambers.mjs','statutes.mjs','service-time.mjs','service-House.json','service-Senate.json']) {
   await copyFile(new URL(file,import.meta.url),resolve(target,file));
 }
 await copyFile(new URL('../reader-panels.mjs',import.meta.url),resolve(target,'reader-panels.mjs'));
@@ -12,3 +12,5 @@ if (base.protocol!=='https:') throw Error('Expected HTTPS feed');
 await writeFile(resolve(target,'api-url.mjs'),'export const apiBase='+JSON.stringify(base.href)+';\n');
 
 
+
+await cp(new URL('./snapshots/',import.meta.url),resolve(target,'snapshots'),{recursive:true});

@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test reader.test.mjs tests/bill-api.test.mjs tests/sponsor-batches.test.mjs tests/service-time.test.mjs tests/bill-range-cache.test.mjs tests/sponsor-index.test.mjs
+      - run: node --test reader.test.mjs tests/bill-api.test.mjs tests/sponsor-batches.test.mjs tests/service-time.test.mjs tests/bill-range-cache.test.mjs tests/sponsor-index.test.mjs tests/saved-pages.test.mjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --only-shell chromium
       - name: Verify phone and desktop against official indexes
         env:
@@ -37,6 +37,7 @@ jobs:
             trap 'kill "$feed_pid" 2>/dev/null || true' EXIT
             for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
           fi
+          node tests/saved-pages-browser.cjs
           node tests/sponsor-instant-browser.cjs
           node tests/range-instant-browser.cjs
           node tests/performance-browser.cjs

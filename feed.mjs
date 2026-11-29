@@ -50,7 +50,7 @@ async function limited(work) {
     else active--;
   }
 }
-async function upstream(value) {
+async function fetchUpstream(value) {
   return limited(async (signal) => {
     let url = officialUrl(value);
     for (let i = 0; i < 5; i++) {
@@ -64,11 +64,20 @@ async function upstream(value) {
       if (!response.ok) { await response.body?.cancel(); throw new Error(`ILGA HTTP ${response.status}`); }
       if (!response.headers.get('content-type')?.includes('text/html')) { await response.body?.cancel(); throw new Error('ILGA did not return HTML'); }
       const html = await response.text();
-      if (html.length > 6000000 || /<title>[^<]* - Error<\/title>/i.test(html)) throw new Error('Invalid ILGA page');
+      if (html.length > (url.pathname.startsWith('/Legislation/ILCS/')?64*1024*1024:6000000) || /<title>[^<]* - Error<\/title>/i.test(html)) throw new Error('Invalid ILGA page');
       return { html, officialUrl: url.href, retrievedAt: new Date().toISOString() };
     }
     throw new Error('Too many ILGA redirects');
   });
+}
+// Large statute documents are serialized to bound memory while other records remain responsive.
+let statuteTail=Promise.resolve(),statutePending=0;
+async function upstream(value){
+  if(!officialUrl(value).pathname.startsWith('/Legislation/ILCS/'))return fetchUpstream(value);
+  if(statutePending>=8)throw Error('Statute refresh queue full');
+  statutePending++;
+  const task=statuteTail.then(()=>fetchUpstream(value));statuteTail=task.catch(()=>{});
+  return task.finally(()=>statutePending--);
 }
 async function page(url, fresh = false) {
   url = officialUrl(url).href;
@@ -144,3 +153,4 @@ server.listen(Number(process.env.PORT || 10000),'0.0.0.0',() => {
   console.log('ILGA feed ready; certificate verification enabled');
 }); 
 process.on('SIGTERM', () => server.close(() => process.exit(0)));
+
