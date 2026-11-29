@@ -13,7 +13,7 @@ const assets = new Map([
   ...['House','Senate'].map(chamber=>['/service-'+chamber+'.json',['service-'+chamber+'.json','application/json']]),
   ['/service-time.mjs',['service-time.mjs','text/javascript']],
   ['/public-acts.mjs', ['public-acts.mjs', 'text/javascript']],
-  ...['bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
+  ...['bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
   ['/bill-rows.mjs', ['bill-rows.mjs', 'text/javascript']],
   ['/classic.mjs', ['classic.mjs', 'text/javascript']],
   ['/reader-panels.mjs', ['../reader-panels.mjs', 'text/javascript']]
@@ -126,5 +126,6 @@ export async function serveClassic(req, res, url, reader, loadPage) {
     return answer(502,'Could not verify official data');
   }
 }
+
 
 
