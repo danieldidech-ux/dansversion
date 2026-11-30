@@ -23,8 +23,12 @@ def capture(job):
  raw=retrieve(BASE+'/digital/api/singleitem/collection/bb/id/'+pid,OUT/'.capture-cache'/(pid+'.json'))
  j=json.loads(raw)
  source=BASE+'/digital/api/collection/bb/id/'+pid+'/download'
- data=retrieve(source,img)
- if not data.startswith(b'\xff\xd8'):img.unlink();raise ValueError('Not a JPEG: '+pid)
+ for attempt in range(3):
+  data=retrieve(source,img)
+  if data.startswith(b'\xff\xd8'):break
+  img.unlink()
+  if attempt==2:raise ValueError('Not a JPEG: '+pid)
+  time.sleep(2)
  record={**page,'text':j.get('text') or '', 'image':f'pages/{ga}/{pid}.jpg','source':BASE+'/digital/collection/bb/id/'+pid+'/', 'downloadSource':source,'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data)}
  folder.mkdir(parents=True,exist_ok=True);meta.write_text(json.dumps(record,ensure_ascii=False)+'\n');return record
 

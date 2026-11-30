@@ -1,5 +1,6 @@
 name: Preserve Blue Book source pages
 on:
+  workflow_dispatch:
   push:
     branches: ['feature/bluebook-library']
     paths: ['scripts/capture-bluebooks.py','scripts/bluebook-sources.json','.github/workflows/preserve-bluebooks.yml']
@@ -21,4 +22,4 @@ jobs:
           git add web/classic/bluebooks
           git reset -- web/classic/bluebooks/.capture-cache || true
           git diff --cached --quiet || git commit -m 'Preserve official Blue Book legislative scans and searchable transcripts'
-          git push origin HEAD:feature/bluebook-library
+          git push origin "HEAD:${GITHUB_REF_NAME}"
