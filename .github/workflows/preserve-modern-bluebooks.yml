@@ -1,0 +1,22 @@
+name: Preserve electronic Blue Book PDFs
+on:
+  push:
+    branches: ['build/modern-bluebooks']
+    paths: ['scripts/capture-modern-bluebooks.py','.github/workflows/preserve-modern-bluebooks.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install PyMuPDF==1.26.7
+      - run: python3 scripts/capture-modern-bluebooks.py
+      - name: Commit preserved PDF pages and previews
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/classic/bluebooks
+          git diff --cached --quiet || git commit -m 'Preserve exact legislative PDF pages from electronic Blue Books'
+          git push origin HEAD:build/modern-bluebooks
