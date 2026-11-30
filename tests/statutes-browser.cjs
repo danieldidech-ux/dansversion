@@ -41,6 +41,16 @@ const base=process.env.CLASSIC_ORIGIN || 'http://127.0.0.1:10009/classic/';
       await entire.click();await statutes.locator('.statute-text').waitFor({timeout:3000});
       assert.equal(new URL(page.url()).origin,new URL(base).origin);assert.match(await statutes.locator('.statute-text').innerText(),/60 ILCS 1\/1-1/);assert.match(await statutes.locator('.statute-text').innerText(),/60 ILCS 1\/.*205-/);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.route('**/api/public-act?*',route=>route.abort());
+      for(const [label,id] of [['100-983','100-0983'],['101-81','101-0081'],['101-519','101-0519']]){
+        const sourceLink=statutes.getByRole('link',{name:label,exact:true}).first();await sourceLink.waitFor();
+        assert.match(await sourceLink.getAttribute('href'),new RegExp('view=publicact&number='+id));await sourceLink.click();
+        await page.locator('#chamberPage .bill-document').waitFor({timeout:3000});assert.equal(await page.locator('#chamberPage h1').innerText(),'Public Act '+id);
+        assert.match(await page.locator('#chamberPage .bill-document').innerText(),/Township Code|township/i);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.goBack();await statutes.locator('.statute-text').waitFor();
+      }
+      const linked=await page.evaluate(async()=>{const {linkPublicActSources}=await import('./statute-citations.mjs');const root=document.createElement('div');root.innerHTML='<code>(Source: P.A. 100-983, eff. 1-1-19; 101-81, eff. 7-12-19; 101-<span>519</span>, eff. 8-23-19.)</code>';const before=root.textContent;linkPublicActSources(root);linkPublicActSources(root);return {before,after:root.textContent,links:[...root.querySelectorAll('a')].map(a=>a.textContent),nested:root.querySelectorAll('a a').length};});
+      assert.equal(linked.before,linked.after);assert.deepEqual(linked.links,['100-983','101-81','101-519']);assert.equal(linked.nested,0);
       await page.goBack();await statutes.getByRole('link',{name:'View Entire Act',exact:true}).waitFor({timeout:3000});
       assert.deepEqual(errors,[]);
       console.log(name,'chapter index, Open Meetings Act section and School Code article passed');

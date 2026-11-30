@@ -1,3 +1,4 @@
+import {linkPublicActSources} from './statute-citations.mjs';
 import {showSavedPage} from './saved-pages.mjs';
 import {apiBase} from './api-url.mjs';
 import {timestamp} from './reader-panels.mjs';
@@ -57,7 +58,7 @@ function directory(body, doc, part, origin) {
 // Copy text, line breaks, emphasis and table structure only. Source markup
 // stays in an inert template, so remote styles and event handlers never run.
 const allowed = new Set('table thead tbody tfoot tr td th p div span br code b strong i em u s strike sub sup ol ul li caption'.split(' '));
-function copyText(node) {
+export function copyText(node) {
   if (node.nodeType===Node.TEXT_NODE) return document.createTextNode(node.data);
   if (node.nodeType!==Node.ELEMENT_NODE || ['SCRIPT','STYLE','NOSCRIPT','TEMPLATE'].includes(node.tagName)) return document.createDocumentFragment();
   const tag=node.tagName.toLowerCase();
@@ -90,6 +91,7 @@ function statuteText(body, original) {
     sections.prepend(element('summary','Sections in this text ('+list.childElementCount+')'));
     body.append(sections);
   }
+  linkPublicActSources(text);
   body.append(text);
 }
 export async function mountStatutes(root, params) {
