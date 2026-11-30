@@ -27,7 +27,7 @@ function destination(raw,base,ga){
 function copy(out,source,base,ga){
  for(const child of source.childNodes){
   if(child.nodeType===Node.TEXT_NODE){out.append(child.textContent);continue;}
-  if(child.nodeType!==Node.ELEMENT_NODE||child.matches('script,style,iframe,object,embed,input,svg,.d-md-none,.d-lg-none,.read-more,.sr-only,.sort-indicator,[hidden]'))continue;
+  if(child.nodeType!==Node.ELEMENT_NODE||child.matches('script,style,iframe,object,embed,input,svg,.d-sm-none,.d-md-none,.d-lg-none,.read-more,.sr-only,.sort-indicator,[hidden]'))continue;
   if(child.tagName==='BUTTON'){
    const raw=child.getAttribute('onclick')?.match(/location\.href\s*=\s*['"]([^'"]+)['"]/i)?.[1],target=raw&&destination(raw,base,ga);
    if(target)out.append(link(clean(child.textContent)||child.title,target));continue;
@@ -92,7 +92,7 @@ function collapseSubcommittees(body){
 
 function renderRecord(body,title,data,ga){
  const template=document.createElement('template');template.innerHTML=data.markup;const doc=template.content;
- doc.querySelectorAll('.d-md-none,.d-lg-none,.read-more').forEach(el=>el.remove());
+ doc.querySelectorAll('.d-sm-none,.d-md-none,.d-lg-none,.read-more').forEach(el=>el.remove());
  const heading=[...doc.querySelectorAll('h2')].find(h=>/General Assembly/i.test(h.textContent));
  title.textContent=clean(heading?.textContent)||assemblyFor(ga).label;
  if(heading)heading.remove();
