@@ -10,7 +10,13 @@ SOURCES=[
  {'ga':100,'edition':'2017–2018','record':304451,'file':666675,'first':47,'last':134},
 ]
 def run(b):
- ga=b['ga'];download='https://oa-isla.libnova.com/file/'+str(b['file'])+'/content';source='https://oa-isla.libnova.com/view/'+str(b['record'])+'/illinois-blue-book';f=CACHE/(str(ga)+'.pdf')
+ ga=b['ga'];saved=OUT/(str(ga)+'-book.json')
+ if saved.exists():
+  book=json.loads(saved.read_text());pages=book.get('pages',[])
+  if len(pages)==b['last']-b['first']+1 and all((OUT/p[k]).exists() and hashlib.sha256((OUT/p[k]).read_bytes()).hexdigest()==p[h] for p in pages for k,h in [('image','sha256'),('pdf','pdfSha256')]):
+   print('Verified existing preserved edition',ga,flush=True)
+   return {k:v for k,v in book.items()if k!='pages'}|{'pageCount':len(pages),'bytes':sum(p['bytes']+p['pdfBytes']for p in pages)}
+ download='https://oa-isla.libnova.com/file/'+str(b['file'])+'/content';source='https://oa-isla.libnova.com/view/'+str(b['record'])+'/illinois-blue-book';f=CACHE/(str(ga)+'.pdf')
  if not f.exists():subprocess.run(['curl','-fsSL','--retry','3','--retry-all-errors','--max-time','600',download,'-o',str(f)],check=True)
  d=fitz.open(f);assert len(d)>=b['last'];folder=OUT/'pages'/str(ga);folder.mkdir(parents=True,exist_ok=True);pages=[]
  for n in range(b['first'],b['last']+1):
