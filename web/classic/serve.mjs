@@ -1,3 +1,4 @@
+import {archiveRecord} from './archive-source.mjs';
 import {createSponsorBatches,savedSponsorRange} from './sponsor-batches.mjs';
 const sponsorReaders=new WeakMap();
 import {billRecord} from './bill-api.mjs';
@@ -13,7 +14,7 @@ const assets = new Map([
   ...['House','Senate'].map(chamber=>['/service-'+chamber+'.json',['service-'+chamber+'.json','application/json']]),
   ['/service-time.mjs',['service-time.mjs','text/javascript']],
   ['/public-acts.mjs', ['public-acts.mjs', 'text/javascript']],
-  ...['snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
+  ...['assemblies.mjs','archives.mjs','archive-cache.mjs','archive-index.mjs','member-roster.mjs','snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
   ['/bill-rows.mjs', ['bill-rows.mjs', 'text/javascript']],
   ['/classic.mjs', ['classic.mjs', 'text/javascript']],
   ['/reader-panels.mjs', ['../reader-panels.mjs', 'text/javascript']]
@@ -80,6 +81,9 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   if (!['GET','HEAD'].includes(req.method)) return answer(405,'','text/plain',{allow:'GET, HEAD'});
   if (url.pathname === '/classic') return answer(308,'','text/plain',{location:'/classic/'+url.search});
   const route = url.pathname.slice('/classic'.length);
+  if(/^\/archive-snapshots\/[a-f0-9]{64}\.json\.gz$/.test(route)){
+    try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),'application/octet-stream',{'cache-control':'public, max-age=86400'});}catch{return answer(404);}
+  }
   if(/^\/snapshots\/[A-Za-z0-9-]+\.json\.gz$/.test(route)){
     try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),'application/octet-stream',{'cache-control':'public, max-age=300'});}catch{return answer(404);}
   }
@@ -88,7 +92,9 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   const p=url.searchParams, type=p.get('type'), chamber=p.get('chamber');
   let result;
   try {
-    if (route === '/api/range-sponsors') {
+    if(route==='/api/archive') {
+      try{result=await archiveRecord(p.get('ga'),p.get('source')||'/Legislation',loadPage,{fresh:p.get('refresh')==='1'});}catch{return answer(502,'Historical record unavailable');}
+    } else if (route === '/api/range-sponsors') {
       const first=numeric(p.get('first'),9999999),last=numeric(p.get('last'),9999999);
       if(!types.has(type)||!first||!last||last<first||last-first>=100)return answer(400,'Invalid range');
       if(!sponsorReaders.has(reader))sponsorReaders.set(reader,createSponsorBatches(reader));

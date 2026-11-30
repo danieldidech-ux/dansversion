@@ -1,3 +1,4 @@
+import {savedRoster,rememberRoster} from './member-roster.mjs';
 import {readSavedPage,installSnapshotPrefetch} from './saved-pages.mjs';
 import {installBillNavigation} from './bill-navigation.mjs';
 import {readIndex,refreshIndex} from './legislation-index.mjs';
@@ -18,7 +19,7 @@ const first = Number.isInteger(input) && input>0 && input<=9999999 ? input : 301
 const limit = Number(params.get('last'));
 const last = Number.isInteger(limit) && limit>=first && limit-first<100 ? limit : first+99;
 const chamber = params.get('chamber') === 'Senate' ? 'Senate' : 'House';
-const chamberViews=['legislation','committees','rules','profile'];
+const chamberViews=['assemblies','archive','legislation','committees','rules','profile'];
 const view = ['bill','bills','members','statutes','acts','constitution',...chamberViews].includes(params.get('view')) ? params.get('view') : 'home';
 const billView = view === 'bills';
 const rangeCacheTask=billView?import('./bill-range-cache.mjs').catch(()=>null):null;
@@ -232,26 +233,31 @@ async function loadBillRange() {
 }
 async function load() {
   if(billView)return loadBillRange();
-  message.textContent='Checking ILGA…';
+  if(byTenure())return applySort();
+  const saved=savedRoster(chamber);
+  entries=saved.members;
+  message.replaceChildren(timestamp(saved));
+  fill();restorePlace();
   try {
-    if (byTenure()) {
-      await applySort();
-    } else {
-      const data = billView ? await api('range',{type,number:first,first,last}) : await api('members',{chamber});
-      if (!billView) liveRoster=true;
-      entries = billView ? cachedSponsors(data.bills) : data.members;
-      if (billView) message.replaceChildren(); else message.replaceChildren(timestamp(data));
-      if (byTenure()) await applySort(); else fill();
-      if (billView) void enrichBills(entries,rows);
+    const fresh=rememberRoster(chamber,await api('members',{chamber}));
+    liveRoster=true;
+    const shape=list=>JSON.stringify(list.map(({url,name,district,party})=>[url,name,district,party]));
+    if(shape(entries)!==shape(fresh.members)){
+      const top=scrollY,focused=rows.contains(document.activeElement)?document.activeElement?.dataset.place:null;
+      const details=new Map([...rows.rows].map(row=>[row.querySelector('a[data-place]')?.dataset.place,row.querySelector('details')]));
+      entries=fresh.members;fill();
+      for(const row of rows.rows){const old=details.get(row.querySelector('a[data-place]')?.dataset.place);if(old?.open)row.querySelector('details')?.replaceWith(old);}
+      scrollTo(0,top);if(focused)rows.querySelector('[data-place="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});
     }
-    restorePlace();
+    message.replaceChildren(timestamp(fresh));
   } catch {
-    const retry=mk('button','Retry');
-    retry.onclick=load;
-    message.replaceChildren('Could not load the official list. ',retry);
+    // Keep the complete saved roster visible and usable during an outage.
   }
 }
-if (view==='bill') {
+
+if(view==='assemblies'||view==='archive'){
+  const {mountArchives}=await import('./archives.mjs');await mountArchives($('chamberPage'),params);
+} else if (view==='bill') {
   const {mountBill}=await import('./bill.mjs');
   await mountBill($('bill'),params);
 } else if (chamberViews.includes(view)) {
