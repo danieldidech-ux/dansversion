@@ -56,7 +56,7 @@ async function fetchUpstream(value, assembly) {
   return limited(async (signal) => {
     let url = officialUrl(value);
     for (let i = 0; i < 5; i++) {
-      const response = await fetch(url, { redirect: 'manual', signal, headers: { accept: 'text/html', 'user-agent': 'DansVersion-ILGA-Feed/1.0', 'cache-control': 'no-cache', ...(assembly?{cookie:archiveCookie(assembly)}:{}) } });
+      const response = await fetch(url, { redirect: 'manual', signal, headers: { accept: 'text/html', 'user-agent': 'DansVersion-ILGA-Feed/1.0', 'cache-control': 'no-cache', ...(assembly?{cookie:archiveCookie(assembly)}:{}), ...(assembly&&url.pathname==='/API/Search/Results'?{'X-Requested-With':'XMLHttpRequest',referer:'https://www.ilga.gov/Search'}:{}) } });
       if ([301,302,303,307,308].includes(response.status)) {
         const location = response.headers.get('location');
         await response.body?.cancel();
@@ -64,7 +64,7 @@ async function fetchUpstream(value, assembly) {
         url = officialUrl(new URL(location, url).href); continue;
       }
       if (!response.ok) { await response.body?.cancel(); throw new Error(`ILGA HTTP ${response.status}`); }
-      if (!response.headers.get('content-type')?.includes('text/html')) { await response.body?.cancel(); throw new Error('ILGA did not return HTML'); }
+      if (!(response.headers.get('content-type')?.includes('text/html')||(assembly&&url.pathname==='/API/Search/Results'&&response.headers.get('content-type')?.includes('json')))) { await response.body?.cancel(); throw new Error('ILGA did not return HTML'); }
       const html = decodeHtml(await response.arrayBuffer(),response.headers.get('content-type'));
       if (html.length > (url.pathname.startsWith('/Legislation/ILCS/')?64*1024*1024:6000000) || /<title>[^<]* - Error<\/title>/i.test(html)) throw new Error('Invalid ILGA page');
       return { html, officialUrl: url.href, retrievedAt: new Date().toISOString() };

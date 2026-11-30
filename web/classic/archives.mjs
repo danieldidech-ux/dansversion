@@ -1,6 +1,5 @@
 import {assemblies,assemblyFor} from './assemblies.mjs';
 import {showArchive,savedArchive,refreshArchive,prefetchArchives} from './archive-cache.mjs';
-import archiveIndex from './archive-index.mjs';
 const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 const link=(text,href)=>Object.assign(node('a',text),{href});
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
@@ -16,10 +15,11 @@ function destination(raw,base,ga){
  if(statute){const p=new URLSearchParams(u.search);p.set('view','statutes');p.set('part',statute[1]);return '?'+p;}
  const constitution=u.pathname.match(/^\/Commission\/lrb\/(con[a-z0-9]+\.html?)$/i);
  if(constitution)return '?'+new URLSearchParams({view:'constitution',page:constitution[1]});
+ if(/^\/Legislation\/ILCS\//i.test(u.pathname))return u.href;
  if(supported.test(u.pathname)) {
    const id=[...u.searchParams].find(([k])=>k.toLowerCase()==='gaid')?.[1];
    const target=id===undefined?assemblyFor(ga):assemblies.find(a=>a.id===Number(id));
-   if(!target||target.number===104)return u.href;
+   if(!target||target.number===104){const member=u.pathname.match(/^\/(House|Senate)\/Members\/Details\/(\d+)$/i);return member?'?'+new URLSearchParams({view:'profile',chamber:member[1],id:member[2]}):u.href;}
    return archiveHref(target.number,u.pathname+u.search+u.hash);
  }
  return u.href;
@@ -27,7 +27,7 @@ function destination(raw,base,ga){
 function copy(out,source,base,ga){
  for(const child of source.childNodes){
   if(child.nodeType===Node.TEXT_NODE){out.append(child.textContent);continue;}
-  if(child.nodeType!==Node.ELEMENT_NODE||child.matches('script,style,iframe,object,embed,form,input,svg,.d-md-none,.d-lg-none,.read-more,[hidden]'))continue;
+  if(child.nodeType!==Node.ELEMENT_NODE||child.matches('script,style,iframe,object,embed,input,svg,.d-md-none,.d-lg-none,.read-more,.sr-only,.sort-indicator,[hidden]'))continue;
   if(child.tagName==='BUTTON'){
    const raw=child.getAttribute('onclick')?.match(/location\.href\s*=\s*['"]([^'"]+)['"]/i)?.[1],target=raw&&destination(raw,base,ga);
    if(target)out.append(link(clean(child.textContent)||child.title,target));continue;
@@ -62,10 +62,34 @@ function archiveHome(body,ga){
 }
 function legislation(body,doc,base,ga){
  const groups=new Map();
- for(const a of doc.querySelectorAll('a[href]')){let u;try{u=new URL(a.getAttribute('href'),base);}catch{continue;}const type=u.pathname.match(/^\/Legislation\/(?:RegularSession|SpecialSession)\/([A-Z]+)$/i)?.[1].toUpperCase();if(!type)continue;const first=Number(u.searchParams.get('num1')),last=Number(u.searchParams.get('num2'));if(!first||!last)continue;const session=u.searchParams.get('SessionId')||u.searchParams.get('SessionID')||'',key=type+'|'+session;if(!groups.has(key))groups.set(key,{type,links:new Map()});const group=groups.get(key);for(let n=first;n<=last;n+=100){const target=new URL(u);target.searchParams.set('num1',String(n).padStart(4,'0'));target.searchParams.set('num2',String(Math.min(last,n+99)).padStart(4,'0'));group.links.set(target.href,link(type+' '+String(n).padStart(4,'0')+'–'+String(Math.min(last,n+99)).padStart(4,'0'),destination(target.href,base,ga)));}}
- for(const g of groups.values()){const h=node('h2',g.type);h.className='bar';const grid=node('nav');grid.className='range-grid';grid.append(...g.links.values());body.append(h,grid);}
+ for(const a of doc.querySelectorAll('a[href]')){let u;try{u=new URL(a.getAttribute('href'),base);}catch{continue;}
+ const type=u.pathname.match(/^\/Legislation\/(?:RegularSession|SpecialSession)\/([A-Z]+)$/i)?.[1].toUpperCase();if(!type)continue;
+ const first=Number(u.searchParams.get('num1')),last=Number(u.searchParams.get('num2'));if(!first||!last)continue;
+ const session=u.searchParams.get('SessionId')||u.searchParams.get('SessionID')||'',key=type+'|'+session;
+ if(!groups.has(key))groups.set(key,{type,label:type+(u.pathname.includes('/SpecialSession/')?' · Special session '+session:''),url:u,max:last});else groups.get(key).max=Math.max(groups.get(key).max,last);
+ }
+ for(const g of groups.values()){const h=node('h2',g.label);h.className='bar';const grid=node('nav');grid.className='range-grid';
+ for(let n=1;n<=g.max;n+=100){const target=new URL(g.url);target.searchParams.set('num1',String(n).padStart(4,'0'));target.searchParams.set('num2',String(n+99).padStart(4,'0'));grid.append(link(g.type+' '+String(n).padStart(4,'0')+'–'+String(n+99).padStart(4,'0'),destination(target.href,base,ga)));}body.append(h,grid);}
  return groups.size>0;
 }
+
+function enhanceDirectory(body,path){
+ if(!/\/(House|Senate)\/Members(?:\/List)?\/?$/i.test(path))return;
+ const table=body.querySelector('#myTable');if(!table?.tBodies[0])return;
+ const rows=[...table.tBodies[0].rows],controls=node('div');controls.className='archive-controls';
+ const filter=node('input');filter.type='search';filter.placeholder='Filter members';filter.setAttribute('aria-label','Filter members');
+ const select=node('select');select.setAttribute('aria-label','Sort members');
+ for(const [value,label] of [['name','Last name'],['district','District']]){const o=node('option',label);o.value=value;select.append(o);}
+ const state=history.state?.archiveDirectory||{};filter.value=state.filter||'';select.value=state.sort||'name';
+ function draw(){const sorted=select.value==='district'?[...rows].sort((a,b)=>Number(a.cells[1].textContent)-Number(b.cells[1].textContent)):rows;table.tBodies[0].replaceChildren(...sorted.filter(row=>row.textContent.toLowerCase().includes(filter.value.toLowerCase())));history.replaceState({...history.state,archiveDirectory:{filter:filter.value,sort:select.value}},'');}
+ filter.oninput=select.onchange=draw;controls.append(filter,node('span','Sort by '),select);table.before(controls);draw();
+}
+function collapseSubcommittees(body){
+ for(const table of body.querySelectorAll('table')){let parent=null,children=[];
+ const finish=()=>{if(!parent||!children.length)return;const group=children;const b=node('button','▸');b.type='button';b.className='archive-toggle';b.setAttribute('aria-label','Show subcommittees for '+clean(parent.cells[0].textContent));b.setAttribute('aria-expanded','false');group.forEach(r=>r.hidden=true);b.onclick=()=>{const open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(open));b.textContent=open?'▾':'▸';group.forEach(r=>r.hidden=!open);};parent.cells[0].prepend(b);};
+ for(const row of table.tBodies[0]?.rows||[]){if(/^[-–]/.test(clean(row.cells[0]?.textContent))&&parent)children.push(row);else{finish();parent=row;children=[];}}finish();}
+}
+
 function renderRecord(body,title,data,ga){
  const template=document.createElement('template');template.innerHTML=data.markup;const doc=template.content;
  doc.querySelectorAll('.d-md-none,.d-lg-none,.read-more').forEach(el=>el.remove());
@@ -75,13 +99,23 @@ function renderRecord(body,title,data,ga){
  document.title=title.textContent+' · OGILGA';
  const content=doc.querySelector('#copyable-content')||doc;
  const fragment=document.createDocumentFragment();
- if(new URL(data.officialUrl).pathname.toLowerCase()!=='/legislation'||!legislation(fragment,content,data.officialUrl,ga))copy(fragment,content,data.officialUrl,ga);
+ const path=new URL(data.officialUrl).pathname;
+ if(/^\/Legislation\/PublicActs\/?$/i.test(path)&&content.querySelector('[id^=div_0001]')){
+  const first=new URLSearchParams(location.search).get('first');
+  const groups=[...content.querySelectorAll('[id]')].filter(el=>/^div_\d+$/.test(el.id));
+  const grid=node('nav');grid.className='range-grid';
+  for(const group of groups){const n=Number(group.id.slice(4)),href=archiveHref(ga,'/Legislation/PublicActs')+'&first='+n;grid.append(link(ga+'-'+String(n).padStart(4,'0')+'–'+String(n+99).padStart(4,'0'),href));}
+  fragment.append(grid);if(first){const group=groups.find(el=>Number(el.id.slice(4))===Number(first));if(group)copy(fragment,group,data.officialUrl,ga);}
+ }else if(new URL(data.officialUrl).pathname.toLowerCase()!=='/legislation'||!legislation(fragment,content,data.officialUrl,ga))copy(fragment,content,data.officialUrl,ga);
  for(const [key,label] of [['proponent','Proponents'],['opponent','Opponents'],['nopos','No position']])if(Array.isArray(data.witnesses?.[key])){
   const table=fragment.querySelector('table#'+key);if(table){const rows=table.tBodies[0]||table.createTBody();rows.replaceChildren();for(const item of data.witnesses[key]){const row=rows.insertRow();for(const field of ['name','firm','representation','testimony'])row.insertCell().textContent=item[field]||'';}if(!rows.rows.length)rows.insertRow().insertCell().textContent='No witness slips listed.';table.before(node('h3',label+' ('+data.witnesses[key].length+')'));}
  }
  if(data.witnessMarkup){const stream=document.createElement('template');stream.innerHTML=data.witnessMarkup;fragment.querySelector('#witness-slips-container')?.remove();copy(fragment,stream.content,data.officialUrl,ga);}
  const top=scrollY,focused=body.contains(document.activeElement)?document.activeElement.getAttribute('href'):null;
  body.replaceChildren(fragment);
+ if(/^\/Search\/?$/i.test(path)){const url=new URL(data.officialUrl),form=node('form'),input=node('input'),select=node('select'),button=node('button','Search');form.className='archive-controls';input.type='search';input.value=url.searchParams.get('q')||'';input.required=true;input.setAttribute('aria-label','Search historical records');for(const [value,label] of [['Legis','Bills & Resolutions'],['PublicActs','Public Acts'],['Journals','Journals'],['Transcripts','Transcripts']]){const option=node('option',label);option.value=value;select.append(option);}select.value=url.searchParams.get('base')||'Legis';select.setAttribute('aria-label','Record type');button.type='submit';form.append(input,select,button);form.onsubmit=e=>{e.preventDefault();location.assign(archiveHref(ga,'/Search?'+new URLSearchParams({q:input.value,base:select.value})));};body.prepend(form);}
+ enhanceDirectory(body,path);
+ if(/\/(House|Senate)\/Committees\/?$/i.test(path))collapseSubcommittees(body);
  for(const table of [...body.querySelectorAll('table')].filter(t=>!t.parentElement.closest('table'))){const wrap=node('div');wrap.className='table-scroll';table.replaceWith(wrap);wrap.append(table);}
  if(!body.querySelector('table,a,li')&&clean(body.textContent).length<100)body.append(node('p','ILGA does not list electronic records on this page for this assembly.'));
  const tools=node('p');tools.className='archive-tools';const print=node('button','Print');print.type='button';print.onclick=()=>window.print();tools.append(print,' · ',link('Official source',data.officialUrl));body.append(tools);
