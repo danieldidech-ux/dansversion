@@ -76,12 +76,12 @@ function legislation(body,doc,base,ga){
 function enhanceDirectory(body,path){
  if(!/\/(House|Senate)\/Members(?:\/List)?\/?$/i.test(path))return;
  const table=body.querySelector('#myTable');if(!table?.tBodies[0])return;
- const rows=[...table.tBodies[0].rows],controls=node('div');controls.className='archive-controls';
+ const groups=[...body.querySelectorAll('table#myTable')].filter(t=>t.tBodies[0]).map(t=>({table:t,rows:[...t.tBodies[0].rows]})),controls=node('div');controls.className='archive-controls';
  const filter=node('input');filter.type='search';filter.placeholder='Filter members';filter.setAttribute('aria-label','Filter members');
  const select=node('select');select.setAttribute('aria-label','Sort members');
  for(const [value,label] of [['name','Last name'],['district','District']]){const o=node('option',label);o.value=value;select.append(o);}
  const state=history.state?.archiveDirectory||{};filter.value=state.filter||'';select.value=state.sort||'name';
- function draw(){const sorted=select.value==='district'?[...rows].sort((a,b)=>Number(a.cells[1].textContent)-Number(b.cells[1].textContent)):rows;table.tBodies[0].replaceChildren(...sorted.filter(row=>row.textContent.toLowerCase().includes(filter.value.toLowerCase())));history.replaceState({...history.state,archiveDirectory:{filter:filter.value,sort:select.value}},'');}
+ function draw(){for(const {table,rows} of groups){const sorted=select.value==='district'?[...rows].sort((a,b)=>Number(a.cells[1].textContent)-Number(b.cells[1].textContent)):rows;table.tBodies[0].replaceChildren(...sorted.filter(row=>row.textContent.toLowerCase().includes(filter.value.toLowerCase())));}history.replaceState({...history.state,archiveDirectory:{filter:filter.value,sort:select.value}},'');}
  filter.oninput=select.onchange=draw;controls.append(filter,node('span','Sort by '),select);table.before(controls);draw();
 }
 function collapseSubcommittees(body){
