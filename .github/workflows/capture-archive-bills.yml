@@ -2,7 +2,7 @@ name: Save complete historical bill records
 on:
   push:
     branches: ['build/archive-bill-snapshots']
-    paths: ['scripts/capture-archive-bills.mjs','.github/workflows/capture-archive-bills.yml']
+    paths: ['scripts/repair-archive-bills.mjs','scripts/capture-archive-bills.mjs','.github/workflows/capture-archive-bills.yml']
 permissions:
   contents: write
 jobs:
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node scripts/capture-archive-bills.mjs
+      - run: node scripts/repair-archive-bills.mjs
       - name: Save snapshots
         if: always()
         run: |
