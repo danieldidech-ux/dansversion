@@ -56,7 +56,7 @@ async function fetchUpstream(value, assembly) {
   return limited(async (signal) => {
     let url = officialUrl(value);
     for (let i = 0; i < 5; i++) {
-      const response = await fetch(url, { redirect: 'manual', signal, headers: { accept: 'text/html', 'user-agent': 'DansVersion-ILGA-Feed/1.0', 'cache-control': 'no-cache', ...(assembly?{cookie:archiveCookie(assembly)}:{}), ...(assembly&&url.pathname==='/API/Search/Results'?{'X-Requested-With':'XMLHttpRequest',referer:'https://www.ilga.gov/Search'}:{}) } });
+      const response = await fetch(url, { redirect: 'manual', signal, headers: { accept: 'text/html', 'user-agent': 'DansVersion-ILGA-Feed/1.0', 'cache-control': 'no-cache', ...{cookie:archiveCookie(assembly||104)}, ...(assembly&&url.pathname==='/API/Search/Results'?{'X-Requested-With':'XMLHttpRequest',referer:'https://www.ilga.gov/Search'}:{}) } });
       if ([301,302,303,307,308].includes(response.status)) {
         const location = response.headers.get('location');
         await response.body?.cancel();
