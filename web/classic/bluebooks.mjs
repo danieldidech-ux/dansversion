@@ -1,3 +1,4 @@
+import {assemblyFor} from './assemblies.mjs';
 import {preservedImage,preservedBook,appendPreservedPage} from './bluebook-library.mjs';
 // Factual rosters transcribed from the State Library's historical Blue Books.
 // A Blue Book is a dated publication, not a claim to capture every later vacancy.
@@ -13,7 +14,7 @@ export async function showBlueBook(body,title,ga,path,href){
  const citation=node('p');citation.className='notes';citation.append('Source: ',link('Illinois Blue Book, '+data.edition,source(data.bookId)),'. Illinois Secretary of State; digitized by the Illinois State Library.');
  if(id){
   const member=members.find(m=>m.id===id);if(!member)throw Error('Unknown historical member');
-  title.textContent=member.name+' · '+ga+'th General Assembly';
+  title.textContent=member.name+' · '+assemblyFor(ga).label;
   const back=link('Back to '+chamber+' members',href(ga,'/'+chamber+'/Members/List'));body.append(back);
   body.append(node('p',(chamber==='Senate'?'Senator':'Representative')+' · District '+member.district+' · '+member.party));
   if(member.note)body.append(node('p',member.note));
@@ -25,7 +26,7 @@ export async function showBlueBook(body,title,ga,path,href){
    const img=node('img');img.className='bluebook-page';img.alt='Original Blue Book biography page '+member.bioPage+' including '+member.name;img.src=preservedImage(ga,member.bioId);img.width=682;img.height=1024;img.onerror=()=>{attribution.prepend('The saved scan could not be loaded. ');};body.append(img);
   }
  }else{
-  title.textContent=chamber+' Members · '+ga+'th General Assembly ('+data.edition+')';
+  title.textContent=chamber+' Members · '+assemblyFor(ga).label;
   const note=node('p',data.coverage);note.className='notes';body.append(note);
   const controls=node('div');controls.className='archive-controls';
   const filter=node('input');filter.type='search';filter.placeholder='Filter members';filter.setAttribute('aria-label','Filter members');
