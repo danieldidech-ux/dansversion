@@ -66,10 +66,10 @@ function legislation(body,doc,base,ga){
  const type=u.pathname.match(/^\/Legislation\/(?:RegularSession|SpecialSession)\/([A-Z]+)$/i)?.[1].toUpperCase();if(!type)continue;
  const first=Number(u.searchParams.get('num1')),last=Number(u.searchParams.get('num2'));if(!first||!last)continue;
  const session=u.searchParams.get('SessionId')||u.searchParams.get('SessionID')||'',key=type+'|'+session;
- if(!groups.has(key))groups.set(key,{type,label:type+(u.pathname.includes('/SpecialSession/')?' · Special session '+session:''),url:u,max:last});else groups.get(key).max=Math.max(groups.get(key).max,last);
+ if(!groups.has(key))groups.set(key,{type,label:type+(u.pathname.includes('/SpecialSession/')?' · Special session '+session:''),url:u,links:new Map()});groups.get(key).links.set(u.href,{u,first,last});
  }
  for(const g of groups.values()){const h=node('h2',g.label);h.className='bar';const grid=node('nav');grid.className='range-grid';
- for(let n=1;n<=g.max;n+=100){const target=new URL(g.url);target.searchParams.set('num1',String(n).padStart(4,'0'));target.searchParams.set('num2',String(n+99).padStart(4,'0'));grid.append(link(g.type+' '+String(n).padStart(4,'0')+'–'+String(n+99).padStart(4,'0'),destination(target.href,base,ga)));}body.append(h,grid);}
+ for(const {u,first,last} of g.links.values())grid.append(link(g.type+' '+String(first).padStart(4,'0')+'–'+String(last).padStart(4,'0'),destination(u.href,base,ga)));body.append(h,grid);}
  return groups.size>0;
 }
 

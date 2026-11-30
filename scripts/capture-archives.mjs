@@ -14,7 +14,7 @@ await mkdir(folder,{recursive:true});
 try{
  for(let i=0;i<25;i++){try{if((await fetch(origin+'/health')).ok)break;}catch{}await pause(500);}
  for(const a of assemblies.filter(a=>a.number<104))for(const source of ['/Legislation','/Legislation/PublicActs','/House/Members/List','/Senate/Members/List','/House/Committees','/Senate/Committees','/House/Journals','/Senate/Journals','/House/Transcripts','/Senate/Transcripts'])add(a.number,source);
- for(const source of ['/Legislation/RegularSession/SB?num1=1901&num2=2000&DocTypeID=SB&GaId=17&SessionId=112','/House/Members/Details/3086','/Legislation/BillStatus?DocNum=1999&GAID=17&DocTypeID=SB&SessionID=112&LegID=146862','/Legislation/BillStatus/FullText?GAID=17&DocNum=1999&DocTypeID=SB&LegId=146862&SessionID=112'])add(103,source);
+ for(const source of ['/Legislation/RegularSession/SB?num1=1902&num2=2001&DocTypeID=SB&GaId=17&SessionId=112','/House/Members/Details/3086','/Legislation/BillStatus?DocNum=1999&GAID=17&DocTypeID=SB&SessionID=112&LegId=146862','/Legislation/BillStatus/FullText?GAID=17&DocNum=1999&DocTypeID=SB&LegId=146862&SessionID=112'])add(103,source);
  let cursor=0;
  while(cursor<queue.length){const wave=queue.slice(cursor,cursor+3);cursor+=wave.length;
   await Promise.all(wave.map(async item=>{try{
