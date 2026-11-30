@@ -15,8 +15,9 @@ export function publicActReferences(text){
 export function linkPublicActSources(root){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];let text='',node;
  while(node=walker.nextNode()){const start=text.length;text+=node.data;nodes.push({node,start,end:text.length});}
+ const at=(offset,inclusive)=>{let low=0,high=nodes.length;while(low<high){const mid=(low+high)>>>1;if(inclusive?nodes[mid].end>=offset:nodes[mid].end>offset)high=mid;else low=mid+1;}return nodes[low];};
  for(const ref of publicActReferences(text).reverse()){
-  const first=nodes.find(n=>n.end>ref.start),last=nodes.find(n=>n.end>=ref.end);if(!first||!last||first.node.parentElement.closest('a'))continue;
+  const first=at(ref.start,false),last=at(ref.end,true);if(!first||!last||first.node.parentElement.closest('a'))continue;
   const range=document.createRange();range.setStart(first.node,ref.start-first.start);range.setEnd(last.node,ref.end-last.start);
   const a=document.createElement('a');a.href='?'+new URLSearchParams({view:'publicact',number:ref.id});a.title='Public Act '+ref.id;a.append(range.extractContents());range.insertNode(a);
  }

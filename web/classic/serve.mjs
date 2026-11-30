@@ -1,3 +1,4 @@
+import {sourceLinks} from '../../source-links.mjs';
 import {assemblyContext} from './assembly-context.mjs';
 import {archiveRecord} from './archive-source.mjs';
 import {createSponsorBatches,savedSponsorRange} from './sponsor-batches.mjs';
@@ -118,6 +119,14 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       const markup=official.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
       if(!markup||!new RegExp('Public Act\\s*'+id).test(markup)||!markup.includes('billtextanchor'))return answer(502,'Public Act text unavailable');
       result={markup:markup.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),officialUrl:official.officialUrl,retrievedAt:official.retrievedAt};
+      if(/too large for display/i.test(markup)){
+        const path=new RegExp('^/documents/legislation/PublicActs/0*'+Number(id.slice(0,3))+'/'+id+'\\.html?$','i');
+        const source=sourceLinks(markup,official.officialUrl).find(u=>['www.ilga.gov','ilga.gov'].includes(u.hostname)&&path.test(u.pathname)&&!u.search&&!u.hash);
+        if(!source)return answer(502,'Public Act full text unavailable');
+        const full=await loadPage(source.href),text=full.html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
+        if(!text||!new RegExp('Public Act\\s*'+id).test(text))return answer(502,'Public Act full text identity mismatch');
+        result.textMarkup=text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'');result.textUrl=full.officialUrl;
+      }
     } else if (route === '/api/acts') {
       const first = numeric(p.get('first'),99999);
       if (p.has('first') && (!first || first % 100 !== 1)) return answer(400,'Invalid public act range');

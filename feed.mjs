@@ -20,6 +20,7 @@ const pages = new Map();
 const inflight = new Map();
 const queue = [];
 const PAGE_BYTES = 24 * 1024 * 1024;
+const largeLegalText=path=>/^\/Legislation\/ILCS\//i.test(path)||/^\/Documents\/Legislation\/PublicActs\/\d+\/\d+-\d+\.html?$/i.test(path);
 const telemetry = {upstream: 0, maxQueueWaitMs: 0, lastUpstreamMs: null};
 let bytes = 0, active = 0;
 async function limited(work) {
@@ -66,7 +67,7 @@ async function fetchUpstream(value, assembly) {
       if (!response.ok) { await response.body?.cancel(); throw new Error(`ILGA HTTP ${response.status}`); }
       if (!(response.headers.get('content-type')?.includes('text/html')||(assembly&&url.pathname==='/API/Search/Results'&&response.headers.get('content-type')?.includes('json')))) { await response.body?.cancel(); throw new Error('ILGA did not return HTML'); }
       const html = decodeHtml(await response.arrayBuffer(),response.headers.get('content-type'));
-      if (html.length > (url.pathname.startsWith('/Legislation/ILCS/')?64*1024*1024:6000000) || /<title>[^<]* - Error<\/title>/i.test(html)) throw new Error('Invalid ILGA page');
+      if (html.length > (largeLegalText(url.pathname)?64*1024*1024:6000000) || /<title>[^<]* - Error<\/title>/i.test(html)) throw new Error('Invalid ILGA page');
       return { html, officialUrl: url.href, retrievedAt: new Date().toISOString() };
     }
     throw new Error('Too many ILGA redirects');
@@ -75,7 +76,7 @@ async function fetchUpstream(value, assembly) {
 // Large statute documents are serialized to bound memory while other records remain responsive.
 let statuteTail=Promise.resolve(),statutePending=0;
 async function upstream(value,assembly){
-  if(!officialUrl(value).pathname.startsWith('/Legislation/ILCS/'))return fetchUpstream(value,assembly);
+  if(!largeLegalText(officialUrl(value).pathname))return fetchUpstream(value,assembly);
   if(statutePending>=8)throw Error('Statute refresh queue full');
   statutePending++;
   const task=statuteTail.then(()=>fetchUpstream(value,assembly));statuteTail=task.catch(()=>{});

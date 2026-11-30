@@ -10,7 +10,8 @@ export async function mountPublicAct(root,params){
  await showSavedPage({params,url:apiBase+'public-act?'+new URLSearchParams({number:id}),root:body,render(data){
   if(!new URL(data.officialUrl).pathname.endsWith('/'+id))throw Error('Act identity mismatch');
   const template=document.createElement('template');template.innerHTML=data.markup;
-  const original=template.content.querySelector('#billtextanchor');if(!original)throw Error('Act text unavailable');
+  const full=document.createElement('template');if(data.textMarkup)full.innerHTML=data.textMarkup;
+  const original=data.textMarkup?full.content:template.content.querySelector('#billtextanchor');if(!original||/too large for display/i.test(original.textContent))throw Error('Act text unavailable');
   const text=node('div');text.className='bill-content bill-document';for(const child of original.childNodes)text.append(copyText(child));
   const tools=node('p'),print=node('button','Print');print.onclick=()=>window.print();tools.append(print,' · ',link('Official source',data.officialUrl));
   const bill=template.content.querySelector('a[href*="/Legislation/BillStatus?"]');if(bill){const u=new URL(bill.getAttribute('href'),data.officialUrl),ga=Number(id.slice(0,3));let href='?'+new URLSearchParams({view:'archive',ga,source:u.pathname+u.search});if(ga===104&&Date.now()<Date.parse('2027-01-13T18:00:00Z'))href='?'+new URLSearchParams({view:'bill',type:u.searchParams.get('DocTypeID'),number:u.searchParams.get('DocNum')});tools.prepend(link('Bill history',href),' · ');}
