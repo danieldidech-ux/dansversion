@@ -8,9 +8,15 @@ Historical pages are isolated by General Assembly and official source URL. Close
 
 The native directory and profile facts are bundled JSON; scanned biographies are displayed from the State Library's public image download endpoint, with a source/transcript link retained if the image cannot load. Other missing editions still need source extraction and verification; do not silently substitute a different edition.
 
+## Statute source links
+
+Source-note Public Act identifiers open native act text. The three Township Code examples are bundled. For large acts, use the official printer-friendly full text instead of the truncated View page; 101-0081 is seeded from the identical official FTP text. Preserve underlining, strikeouts and all text. Full documents use the same serialized 64 MiB legal-document fetch budget as large statutes.
+
 ## Bill colors
 
 `scripts/capture-archive-bills.mjs` captures official static XML histories from `https://ftp.ilga.gov/Legislation/<GA>/BillStatus/XML/`. Every identity includes assembly, special session number, type, and bill number. `archive-sessions.mjs` maps ILGA's session IDs to the corresponding numbered special sessions, sourced from each assembly's special-session index. An unknown session gets no guessed color. The action classifier follows the current site's precedence: signed, vetoed, passed both/pending Governor, active substantive committee assignment, then opposite-chamber activity. A veto override is not mislabeled as a Governor signature.
+
+The initial complete capture contains 150,215 official XML records across assemblies 93–103 with zero failed records in the manifest. Abbreviated XML filename types and explicit special-session title prefixes are normalized and validated.
 
 Use `ARCHIVE_GAS=104 node scripts/capture-archive-bills.mjs` after the 104th has closed to capture its final bill pack and color index. Check `archive-bills/manifest.json` for failures before deploying. The capture is deliberately bounded to eight concurrent static-file requests.
 
