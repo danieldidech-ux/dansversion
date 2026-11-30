@@ -1,3 +1,4 @@
+import {sourceLinks} from '../../source-links.mjs';
 import {assemblyFor} from './assemblies.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -26,6 +27,8 @@ export function parseArchivePage(page,number) {
   const headings=[...main.matchAll(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/gi)].map(m=>m[1]).join(' ');
   const labels=[...headings.matchAll(/\b(\d{2,3})(?:st|nd|rd|th)\s+General Assembly/gi)].map(m=>Number(m[1]));
   if(labels.length&&labels.some(n=>n!==a.number))throw Error('Historical assembly mismatch');
+  const source=new URL(page.officialUrl);
+  if(/^\/Legislation\/(RegularSession|SpecialSession)\/[A-Z]+$/i.test(source.pathname)){const first=Number(source.searchParams.get('num1')),last=Number(source.searchParams.get('num2'));if(first&&last)for(const u of sourceLinks(main,source))if(/^\/Legislation\/BillStatus$/i.test(u.pathname)){const number=Number(u.searchParams.get('DocNum'));if(number&&(number<first||number>last))throw Error('Historical bill range mismatch');}}
   const witnesses={};
   for(const m of page.html.matchAll(/<script\b[^>]*id=["']witness-(proponent|opponent|nopos)-data["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     const data=JSON.parse(m[2]);if(Array.isArray(data))witnesses[m[1]]=data;

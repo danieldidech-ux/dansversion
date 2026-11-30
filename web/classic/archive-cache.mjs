@@ -3,13 +3,14 @@ import {apiBase} from './api-url.mjs';
 const memory=new Map(),pending=new Map(),cacheName='ogilga-archives-v1';
 export function archiveKey(ga,source){const u=new URL(source,'https://www.ilga.gov');u.hash='';u.searchParams.sort();return ga+'|'+u.pathname+u.search;}
 const storageKey=key=>new URL('./archive-cache/'+encodeURIComponent(key),import.meta.url).href;
+function keep(key,data){memory.delete(key);memory.set(key,data);while(memory.size>20)memory.delete(memory.keys().next().value);return data;}
 function valid(ga,data){return data?.ga===Number(ga)&&typeof data.markup==='string'&&Number.isFinite(Date.parse(data.retrievedAt));}
-async function remember(key,data){memory.delete(key);memory.set(key,data);while(memory.size>20)memory.delete(memory.keys().next().value);try{const cache=await caches.open(cacheName);await cache.put(storageKey(key),new Response(JSON.stringify(data)));const keys=await cache.keys();for(const old of keys.slice(0,Math.max(0,keys.length-80)))await cache.delete(old);}catch{}}
+async function remember(key,data){keep(key,data);try{const cache=await caches.open(cacheName);await cache.put(storageKey(key),new Response(JSON.stringify(data)));const keys=await cache.keys();for(const old of keys.slice(0,Math.max(0,keys.length-80)))await cache.delete(old);}catch{}}
 export async function savedArchive(ga,source){
  const key=archiveKey(ga,source);if(memory.has(key))return memory.get(key);
- try{const r=await(await caches.open(cacheName)).match(storageKey(key));if(r){const data=await r.json();if(valid(ga,data)){memory.set(key,data);return data;}}}catch{}
+ try{const r=await(await caches.open(cacheName)).match(storageKey(key));if(r){const data=await r.json();if(valid(ga,data)&&Date.parse(data.retrievedAt)>=Date.parse(index[key]?.retrievedAt||'1970-01-01'))return keep(key,data);}}catch{}
  const file=index[key]?.file;if(!file)return null;
- try{const r=await fetch(new URL('./archive-snapshots/'+file,import.meta.url));if(!r.ok)throw Error();const data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();if(!valid(ga,data))throw Error();memory.set(key,data);return data;}catch{return null;}
+ try{const r=await fetch(new URL('./archive-snapshots/'+file,import.meta.url));if(!r.ok)throw Error();const data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();if(!valid(ga,data))throw Error();return keep(key,data);}catch{return null;}
 }
 export function refreshArchive(ga,source){
  const key=archiveKey(ga,source);if(pending.has(key))return pending.get(key);

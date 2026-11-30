@@ -13,3 +13,5 @@ test('a current-assembly fallback cannot become a historical snapshot',()=>{
  const correct=parseArchivePage({...page,html:'<main><h2>103rd General Assembly</h2><p>Historical text</p><script>alert(1)</script></main>'},103);
  assert.equal(correct.ga,103);assert.match(correct.markup,/Historical text/);assert.doesNotMatch(correct.markup,/<script/);
 });
+
+test('a fallback to the first bill range is rejected',()=>{assert.throws(()=>parseArchivePage({html:'<main><h2>103rd General Assembly</h2><a href="/Legislation/BillStatus?DocNum=1">SB0001</a></main>',officialUrl:'https://www.ilga.gov/Legislation/RegularSession/SB?num1=1902&num2=2001',retrievedAt:new Date().toISOString()},103),/range mismatch/);});
