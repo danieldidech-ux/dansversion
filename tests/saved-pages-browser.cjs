@@ -3,6 +3,27 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
 (async()=>{const browser=await chromium.launch();try{
  for(const [name,options] of [['phone',devices['Pixel 7']],['desktop',{viewport:{width:1440,height:900}}]]){
   const page=await browser.newPage(options),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/api/**',route=>route.abort());
+  for(const [chamber,count,firstName] of [['House',118,'Carol Ammons'],['Senate',59,'Neil Anderson']]) {
+   await page.goto(base);
+   const started=Date.now();
+   await page.locator('#'+chamber.toLowerCase()).getByRole('link',{name:'Members',exact:true}).click();
+   const rows=page.locator('#memberRows tr');
+   await rows.nth(count-1).waitFor({timeout:2000});
+   assert.equal(await rows.count(),count);
+   assert.equal(await rows.first().locator('a').first().innerText(),firstName);
+   assert.doesNotMatch(await page.locator('#members').innerText(),/Checking ILGA|Could not load/);
+   await page.locator('#sort').selectOption('District');
+   assert.equal(await rows.first().locator('td').nth(1).innerText(),'1');
+   await page.locator('#filterMembers').fill(chamber==='House'?'Didech':'Harmon');
+   assert.equal(await rows.count(),1);
+   await rows.first().locator('a').click();
+   await page.locator('#chamberPage details').first().waitFor({timeout:3000});
+   await page.goBack();await page.locator('#memberRows tr').first().waitFor();
+   assert.equal(await page.locator('#filterMembers').inputValue(),chamber==='House'?'Didech':'Harmon');
+   assert.equal(await page.locator('#sort').inputValue(),'District');
+   assert.equal(await page.locator('#memberRows tr').count(),1);
+   console.log(name,chamber,'complete directory usable with all APIs blocked; filter, district order and Back passed in',Date.now()-started,'ms');
+  }
   for(const query of ['view=profile&chamber=House&id=3400','view=profile&chamber=House&id=3347&primary=1']){
    await page.goto(base+'?'+query);await page.locator('#chamberPage details').first().waitFor({timeout:3000});
    assert.equal(await page.locator('#chamberPage details').count(),2);assert.doesNotMatch(await page.locator('#chamberPage').innerText(),/Loading|Checking ILGA|Could not load/);
