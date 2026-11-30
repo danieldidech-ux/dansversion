@@ -1,3 +1,4 @@
+import {hasBlueBook,blueBookLibraryRoute,showPreservedBook} from './bluebook-library.mjs';
 import {currentAssembly,historicalAssembly} from './assembly-lifecycle.mjs';
 import {archiveStatuses,colorArchiveBills} from './archive-colors.mjs';
 import {blueBookRoute,showBlueBook} from './bluebooks.mjs';
@@ -61,7 +62,7 @@ const topics=[['Legislation & Laws',[['Bills & Resolutions','/Legislation'],['Pu
 function archiveHome(body,ga){
  const grid=node('div');grid.className='home archive-home';
  for(const [label,items] of topics){const section=node('section');section.className='group';section.append(node('h2',label));const links=node('div');links.className='links';for(const [label,source] of items)links.append(link(label,archiveHref(ga,source)));section.append(links);grid.append(section);}
- body.append(grid);if(historicalAssembly(ga))body.append(node('p','Historical coverage varies by assembly. Some older records are available only as scanned documents.'));
+ body.append(grid);if(hasBlueBook(ga)){const book=node('p');book.append(link('Illinois Blue Book · biographies, rosters and legislative records',archiveHref(ga,'/Reports/BlueBook')));body.append(book);}if(historicalAssembly(ga))body.append(node('p','Historical coverage varies by assembly. Some older records are available only as scanned documents.'));
 }
 function legislation(body,doc,base,ga){
  const groups=new Map();
@@ -154,6 +155,7 @@ export async function mountArchives(root,params){
  const back=link('Back to previous page',archiveHref(ga));
  if(document.referrer&&new URL(document.referrer).origin===location.origin)back.onclick=e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();history.back();}};
  nav.prepend(back,' / ');
+ if(blueBookLibraryRoute(ga,official.pathname)){await showPreservedBook(body,title,ga,official.pathname,archiveHref);return;}
  if(blueBookRoute(ga,official.pathname)){await showBlueBook(body,title,ga,official.pathname,archiveHref);return;}
  if(/\.pdf$/i.test(official.pathname)){
   title.textContent='Document · '+assembly.label;const frame=node('iframe');frame.className='archive-document';frame.title='Historical legislative document';frame.src=official.href;body.append(link('Open PDF',official.href),frame);return;

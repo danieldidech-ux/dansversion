@@ -1,0 +1,17 @@
+name: Verify Blue Book source access
+on:
+  push:
+    branches: ['feature/bluebook-reader']
+    paths: ['.github/workflows/verify-bluebook-source.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Check original scan and transcript reachability
+        run: |
+          curl -fLsS --max-time 40 -w 'Transcript: %{http_code}, %{size_download} bytes, %{time_total}s\n' 'https://www.idaillinois.org/digital/api/singleitem/collection/bb/id/33569' -o /tmp/page.json
+          curl -fLsS --max-time 40 -w 'Scan: %{http_code}, %{size_download} bytes, %{time_total}s\n' 'https://www.idaillinois.org/digital/api/collection/bb/id/33569/download' -o /tmp/page.jpg
+          python3 -c "import json; assert len(json.load(open('/tmp/page.json'))['text'])>100; assert open('/tmp/page.jpg','rb').read(2)==b'\xff\xd8'; print('Original source reachable and valid')"
