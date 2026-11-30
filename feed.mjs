@@ -1,3 +1,4 @@
+import {archiveCookie} from './web/classic/archive-source.mjs';
 import {decodeHtml} from './html-decoder.mjs';
 import { serveClassic } from './web/classic/serve.mjs';
 import { createReader, officialUrl } from './reader.mjs';
@@ -51,11 +52,11 @@ async function limited(work) {
     else active--;
   }
 }
-async function fetchUpstream(value) {
+async function fetchUpstream(value, assembly) {
   return limited(async (signal) => {
     let url = officialUrl(value);
     for (let i = 0; i < 5; i++) {
-      const response = await fetch(url, { redirect: 'manual', signal, headers: { accept: 'text/html', 'user-agent': 'DansVersion-ILGA-Feed/1.0', 'cache-control': 'no-cache' } });
+      const response = await fetch(url, { redirect: 'manual', signal, headers: { accept: 'text/html', 'user-agent': 'DansVersion-ILGA-Feed/1.0', 'cache-control': 'no-cache', ...(assembly?{cookie:archiveCookie(assembly)}:{}) } });
       if ([301,302,303,307,308].includes(response.status)) {
         const location = response.headers.get('location');
         await response.body?.cancel();
@@ -73,24 +74,25 @@ async function fetchUpstream(value) {
 }
 // Large statute documents are serialized to bound memory while other records remain responsive.
 let statuteTail=Promise.resolve(),statutePending=0;
-async function upstream(value){
-  if(!officialUrl(value).pathname.startsWith('/Legislation/ILCS/'))return fetchUpstream(value);
+async function upstream(value,assembly){
+  if(!officialUrl(value).pathname.startsWith('/Legislation/ILCS/'))return fetchUpstream(value,assembly);
   if(statutePending>=8)throw Error('Statute refresh queue full');
   statutePending++;
-  const task=statuteTail.then(()=>fetchUpstream(value));statuteTail=task.catch(()=>{});
+  const task=statuteTail.then(()=>fetchUpstream(value,assembly));statuteTail=task.catch(()=>{});
   return task.finally(()=>statutePending--);
 }
-async function page(url, fresh = false) {
+async function page(url, fresh = false, assembly = null) {
   url = officialUrl(url).href;
-  const cached = pages.get(url)?.result;
-  if (!fresh && cached && Date.now() - Date.parse(cached.retrievedAt) < 60000) return cached;
-  const key = `page:${url}`;
+  const cacheKey=(assembly||104)+'|'+url;
+  const cached = pages.get(cacheKey)?.result;
+  if (!fresh && cached && Date.now() - Date.parse(cached.retrievedAt) < (assembly?86400000:60000)) return cached;
+  const key = `page:${cacheKey}`;
   if (inflight.has(key)) return inflight.get(key);
-  const pending = upstream(url).then((result) => {
-    bytes -= pages.get(url)?.size || 0;
-    pages.delete(url);
+  const pending = upstream(url,assembly).then((result) => {
+    bytes -= pages.get(cacheKey)?.size || 0;
+    pages.delete(cacheKey);
     const size = Buffer.byteLength(result.html);
-    pages.set(url, {result,size});
+    pages.set(cacheKey, {result,size});
     bytes += size;
     while (bytes > PAGE_BYTES || pages.size > 500) {
       const key = pages.keys().next().value;

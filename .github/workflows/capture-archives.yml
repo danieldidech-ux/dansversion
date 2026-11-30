@@ -1,0 +1,26 @@
+name: Capture historical assembly snapshots
+on:
+  push:
+    branches: ['build/native-assembly-archives']
+    paths: ['scripts/capture-archives.mjs','.github/workflows/capture-archives.yml']
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: build/native-assembly-archives
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/capture-archives.mjs
+      - name: Save verified snapshots
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/classic/archive-index.mjs web/classic/archive-snapshots
+          git diff --cached --quiet || git commit -m 'Save verified historical assembly directory snapshots'
+          git push origin HEAD:build/native-assembly-archives
