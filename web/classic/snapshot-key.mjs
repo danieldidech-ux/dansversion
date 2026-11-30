@@ -1,5 +1,6 @@
 export function snapshotKey(params){
   const p=params instanceof URLSearchParams?params:new URLSearchParams(params),view=p.get('view');
+  if(view==='publicact'&&/^\d{3}-\d{4}$/.test(p.get('number')||''))return 'publicact-'+p.get('number');
   const number=key=>/^\d{1,16}$/.test(p.get(key)||'')?String(Number(p.get(key))):null;
   if(view==='profile'&&['House','Senate'].includes(p.get('chamber'))&&number('id'))return 'profile-'+p.get('chamber')+'-'+number('id')+(p.get('primary')==='1'?'-primary':'');
   if(view==='committees'&&!p.has('id')&&['House','Senate'].includes(p.get('chamber')))return 'committees-'+p.get('chamber');

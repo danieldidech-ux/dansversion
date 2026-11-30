@@ -286,7 +286,8 @@ function profile(body,doc,base,chamber,id,primary) {
   const photo=official(card.querySelector('img')?.getAttribute('src'),base);
   if (photo) {const img=document.createElement('img');img.src=photo.href;img.alt='';body.append(img);}
   for (const p of card.querySelectorAll('p')) body.append(node('p',clean(p.textContent)));
-  const contact=[...doc.querySelectorAll('h3')].find(h=>clean(h.textContent)==='Member Details')?.parentElement;
+  // Leadership titles replace 'Member Details' in ILGA's card heading.
+  const contact=doc.querySelector('.member-info-col') || [...doc.querySelectorAll('h3')].find(h=>clean(h.textContent)==='Member Details')?.parentElement;
   for (const row of contact?.querySelectorAll('.card-body > .row') || []) {
     const heading=row.querySelector('.fw-bold,h3'),details=row.querySelector('.col-sm-8,p');
     if (!heading || !details) continue;

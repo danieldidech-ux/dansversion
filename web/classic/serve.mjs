@@ -15,7 +15,7 @@ const assets = new Map([
   ...['House','Senate'].map(chamber=>['/service-'+chamber+'.json',['service-'+chamber+'.json','application/json']]),
   ['/service-time.mjs',['service-time.mjs','text/javascript']],
   ['/public-acts.mjs', ['public-acts.mjs', 'text/javascript']],
-  ...['bootstrap.mjs','assembly-lifecycle.mjs','archive-sessions.mjs','bluebooks.mjs','archive-bill-data.mjs','archive-colors.mjs','assemblies.mjs','archives.mjs','archive-cache.mjs','archive-index.mjs','member-roster.mjs','snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
+  ...['statute-citations.mjs','public-act.mjs','bootstrap.mjs','assembly-lifecycle.mjs','archive-sessions.mjs','bluebooks.mjs','archive-bill-data.mjs','archive-colors.mjs','assemblies.mjs','archives.mjs','archive-cache.mjs','archive-index.mjs','member-roster.mjs','snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
   ['/bill-rows.mjs', ['bill-rows.mjs', 'text/javascript']],
   ['/classic.mjs', ['classic.mjs', 'text/javascript']],
   ['/reader-panels.mjs', ['../reader-panels.mjs', 'text/javascript']]
@@ -111,6 +111,12 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       const official=await loadPage('https://'+(page==='conmain.htm'?'www.ilga.gov':'lrb.ilga.gov')+'/Commission/lrb/'+page);
       const markup=official.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||official.html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
       if(!markup)throw Error('Constitution text unavailable');
+      result={markup:markup.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),officialUrl:official.officialUrl,retrievedAt:official.retrievedAt};
+    } else if (route === '/api/public-act') {
+      const id=p.get('number');if(!/^\d{3}-\d{4}$/.test(id||'')||!Number(id.slice(0,3))||!Number(id.slice(4)))return answer(400,'Invalid Public Act');
+      const official=await loadPage('https://www.ilga.gov/Legislation/PublicActs/View/'+id);
+      const markup=official.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
+      if(!markup||!new RegExp('Public Act\\s*'+id).test(markup)||!markup.includes('billtextanchor'))return answer(502,'Public Act text unavailable');
       result={markup:markup.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),officialUrl:official.officialUrl,retrievedAt:official.retrievedAt};
     } else if (route === '/api/acts') {
       const first = numeric(p.get('first'),99999);

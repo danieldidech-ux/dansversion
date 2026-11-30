@@ -5,7 +5,7 @@ import index from '../web/classic/archive-index.mjs';import {savedRoster}from'..
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const folder=new URL('../web/classic/',import.meta.url);let count=0;
 async function save(data){const u=new URL(data.officialUrl);u.searchParams.sort();const key='104|'+u.pathname+u.search,file=createHash('sha256').update(key).digest('hex')+'.json.gz';if(index[key]&&Date.parse(index[key].retrievedAt)>=Date.parse(data.retrievedAt))return;await writeFile(new URL('archive-snapshots/'+file,folder),gzipSync(JSON.stringify({...data,ga:104})));index[key]={file,retrievedAt:data.retrievedAt};count++;}
-for(const file of await readdir(new URL('snapshots/',folder))){if(!/^(?:profile|committees)-/.test(file))continue;const data=JSON.parse(gunzipSync(await readFile(new URL('snapshots/'+file,folder))));if(data.markup&&data.officialUrl)await save(data);}
+for(const file of await readdir(new URL('snapshots/',folder))){if(!/^(?:profile|committees|rules)-/.test(file))continue;const data=JSON.parse(gunzipSync(await readFile(new URL('snapshots/'+file,folder))));if(data.markup&&data.officialUrl)await save(data);}
 for(const chamber of ['House','Senate']){const roster=savedRoster(chamber);await save({...roster,markup:`<h2>${chamber} Members - 104th General Assembly (2025-2026)</h2><table id="myTable"><thead><tr><th>Member</th><th>District</th><th>Party</th></tr></thead><tbody>`+roster.members.map(m=>`<tr><td><a href="${escape(m.url)}">${escape(m.name)}</a></td><td>${m.district}</td><td>${m.party}</td></tr>`).join('')+'</tbody></table>'});}
 let markup='<h2>Bills and Resolutions - 104th General Assembly (2025-2026)</h2>',latest=0;
 for(const range of catalog.ranges){const p=new URLSearchParams({DocTypeID:range.type,GaId:'18',SessionId:'114',num1:String(range.first).padStart(4,'0'),num2:String(range.last||range.first+99).padStart(4,'0')}),url='https://www.ilga.gov/Legislation/RegularSession/'+range.type+'?'+p;markup+='<a href="'+escape(url)+'">'+range.first+'–'+(range.last||range.first+99)+'</a>';latest=Math.max(latest,Date.parse(range.retrievedAt));
@@ -13,4 +13,8 @@ for(const range of catalog.ranges){const p=new URLSearchParams({DocTypeID:range.
  await save({officialUrl:url,retrievedAt:range.retrievedAt,markup:`<h2>${range.type} ${range.first}–${range.last||range.first+99} - 104th General Assembly (2025-2026)</h2><table><thead><tr><th>Bill</th><th>Title</th><th>Sponsors</th></tr></thead><tbody>${rows}</tbody></table>`});
 }
 await save({officialUrl:'https://www.ilga.gov/Legislation',retrievedAt:new Date(latest).toISOString(),markup});
+const actsIndex=JSON.parse(gunzipSync(await readFile(new URL('snapshots/acts.json.gz',folder))));
+let actsMarkup='<h2>Public Acts - 104th General Assembly (2025-2026)</h2>';
+for(const range of actsIndex.ranges){const data=JSON.parse(gunzipSync(await readFile(new URL('snapshots/acts-'+range.first+'.json.gz',folder))));actsMarkup+='<div id="div_'+String(range.first).padStart(4,'0')+'"><table><tbody>'+data.acts.map(a=>'<tr><td><a href="'+escape(a.actUrl)+'">'+escape(a.act)+'</a></td><td>'+escape(a.number)+'</td></tr>').join('')+'</tbody></table></div>';}
+await save({officialUrl:'https://www.ilga.gov/Legislation/PublicActs',retrievedAt:actsIndex.retrievedAt,markup:actsMarkup});
 await writeFile(new URL('archive-index.mjs',folder),'export default '+JSON.stringify(index)+';\n');console.log('Seeded',count,'closing-assembly snapshots');
