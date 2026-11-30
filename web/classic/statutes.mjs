@@ -128,6 +128,15 @@ export async function mountStatutes(root, params) {
       document.title=h1.textContent+' · OGILGA';
       const content=document.createDocumentFragment();
       if (part==='Chapters') content.append(element('p','Information maintained by the Legislative Reference Bureau'));
+      if(part==='Articles'){
+        const entire=[...doc.querySelectorAll('a[href]')].find(a=>/^View Entire Act$/i.test(clean(a.textContent)));
+        if(entire){
+          const url=new URL(entire.getAttribute('href'),data.officialUrl);
+          if(url.protocol==='https:'&&['ilga.gov','www.ilga.gov'].includes(url.hostname)&&/^\/legislation\/ILCS\/details$/i.test(url.pathname)&&url.searchParams.get('ActID')===params.get('ActID')&&url.searchParams.get('ChapterID')===params.get('ChapterID')){
+            const all=link('View Entire Act',local('details',url.searchParams));all.className='statute-entire-act';content.append(all);
+          }
+        }
+      }
       const entries=directory(content,doc,part,data.officialUrl);
       const original=doc.querySelector('#billtextanchor');
       if (original && clean(original.textContent)) statuteText(content,original);
