@@ -1,3 +1,4 @@
+// Supports explicit special-session prefixes in official XML titles.
 import{readFileSync}from'node:fs';import{X509Certificate}from'node:crypto';import{rootCertificates,setDefaultCACertificates}from'node:tls';
 import{readFile,writeFile,readdir,unlink}from'node:fs/promises';import{gzipSync,gunzipSync}from'node:zlib';
 import{parseArchiveXML,billPackName,canonicalBillType,actionStatus}from'../web/classic/archive-bill-data.mjs';

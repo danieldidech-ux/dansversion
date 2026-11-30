@@ -11,8 +11,8 @@ export const canonicalBillType=type=>({HJ:'HJR',SJ:'SJR',JS:'JSR',HC:'HJRCA',SC:
 export function parseArchiveXML(xml,filename){
  const match=filename.match(/(?:^|\/)(\d{2,3})(\d{2})([A-Z]+)(\d+)\.xml$/i);if(!match)throw Error('Invalid archive bill filename');
  const [,ga,session,rawType,number]=match,type=canonicalBillType(rawType),get=tag=>decode(xml.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>','i'))?.[1]).trim();
- const title=get('title'),identity=title.match(/Bill Status for ([A-Z]+)\s+0*(\d+)\s*$/i);if(!identity||identity[1]!==type||Number(identity[2])!==Number(number))throw Error('Archive bill identity mismatch');
- const block=xml.match(/<actions>([\s\S]*?)<\/actions>/i)?.[1];if(!block)throw Error('Missing actions');
+ const title=get('title'),identity=title.match(/Bill Status for (?:(\d+)-)?([A-Z]+)\s+0*(\d+)\s*$/i);if(!identity||(identity[1]!==undefined&&Number(identity[1])!==Number(session))||identity[2]!==type||Number(identity[3])!==Number(number))throw Error('Archive bill identity mismatch');
+ const block=xml.match(/<actions>([\s\S]*?)<\/actions>/i)?.[1];if(block===undefined)throw Error('Missing actions');
  const parseActions=block=>[...block.matchAll(/<statusdate>([^<]*)<\/statusdate>\s*<chamber>([^<]*)<\/chamber>\s*<action>([\s\S]*?)<\/action>/gi)].map(m=>m.slice(1).map(decode));
  const actions=parseActions(block);if(!actions.length)actions.push(...parseActions(xml.match(/<lastaction>([\s\S]*?)<\/lastaction>/i)?.[1]||''));
  if(!actions.length)throw Error('Missing action history');
