@@ -20,7 +20,7 @@ const pages = new Map();
 const inflight = new Map();
 const queue = [];
 const PAGE_BYTES = 24 * 1024 * 1024;
-const largeLegalText=path=>/^\/Legislation\/ILCS\//i.test(path)||/^\/Documents\/Legislation\/PublicActs\/\d+\/\d+-\d+\.html?$/i.test(path);
+const largeLegalText=path=>/^\/Legislation\/PublicActs\/PrinterFriendly\/\d+-\d+$/i.test(path)||/^\/Legislation\/ILCS\//i.test(path)||/^\/Documents\/Legislation\/PublicActs\/\d+\/\d+-\d+\.html?$/i.test(path);
 const telemetry = {upstream: 0, maxQueueWaitMs: 0, lastUpstreamMs: null};
 let bytes = 0, active = 0;
 async function limited(work) {
