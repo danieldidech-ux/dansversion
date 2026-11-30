@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');const {chromium,devices}=require('pla
 const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
 const path=(ga,source,extra={})=>base+'?'+new URLSearchParams({view:'archive',ga,...(source?{source}:{}),...extra});
 (async()=>{const browser=await chromium.launch();try{
+ const initial=await browser.newPage();await initial.route('**/classic.mjs*',route=>route.abort());for(const query of ['view=assemblies','view=archive&ga=103']){await initial.goto(base+'?'+query);assert.equal(await initial.locator('#chamberPage .chamber-content').isVisible(),false,'current bill placeholder stays hidden before archive initialization');}await initial.close();
  for(const [name,options] of [['phone',devices['Pixel 7']],['desktop',{viewport:{width:1440,height:900}}]]){
   const page=await browser.newPage(options),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/api/**',route=>route.abort());
   await page.goto(base+'?view=assemblies');await page.locator('.assembly-grid a').nth(27).waitFor();assert.equal(await page.locator('.assembly-grid a').count(),28);
