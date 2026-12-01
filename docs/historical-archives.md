@@ -49,3 +49,11 @@ The current 104th GA bill reader serves a complete saved overview before checkin
 After a successful live read, the browser retains the full overview or selected document in persistent Cache Storage, scoped to the 104th. Old records remain readable while a single shared background request checks for changes; age controls refresh timing, not whether a snapshot may be displayed. Storage is bounded (200 entries / approximately 32 MiB), with a small recent-record fallback when Cache Storage is unavailable. An evicted overview falls back to the site's snapshot. Background failures never clear a displayed record. Updates preserve reading position, expanded sections and witness filtering, and responses for a previous tab or bill cannot replace the active view.
 
 Bills newly added after the capture may still need their first live read; subsequent successful reads are saved immediately. The capture workflow can add newly listed records when the catalog is updated. Do not reuse these 104th records as 105th data.
+
+## Live audio and video
+
+`?view=media&chamber=House` and `?view=media&chamber=Senate` show a native live-room directory. Each room opens the official ILGA AudioVideo page in a separate tab, with the room's `video` parameter (also used by ILGA for audio-only rooms). Virtual rooms link to their section on ILGA. OGILGA does not embed, proxy, or record broadcasts.
+
+The public `/classic/api/media` endpoint accepts only House and Senate and reads fixed ILGA status endpoints. Requests are coalesced and cached for 15 seconds; failures clear Live indicators rather than displaying stale status as current. Bundled room links remain usable during outages. Polling pauses when the tab is hidden. Live media stays current across the assembly handover.
+
+Tests cover metadata validation, request coalescing, stale-status handling, phone/desktop navigation, separate-tab links, audio/video destinations, absence of embedded players, and the 105th assembly transition.
