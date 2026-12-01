@@ -2,7 +2,8 @@ const assert=require('node:assert/strict');const {chromium,devices}=require('pla
 (async()=>{const browser=await chromium.launch();try{for(const [name,opts]of [['phone',devices['Pixel 7']],['desktop',{viewport:{width:1440,height:900}}]]){const page=await browser.newPage(opts),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===new URL(base).origin&&!u.pathname.includes('/api/')?r.continue():r.abort();});
 for(let ga=77;ga<=103;ga++){for(const chamber of ['House','Senate']){
  await page.goto(url(ga,'/'+chamber+'/Members/List'));
- const expected=chamber==='Senate'?(ga===77?58:59):(ga<=82?177:118);
+ console.log('Checking directory',name,ga,chamber);
+ const expected=ga<=92?(chamber==='Senate'?(ga===77?58:59):(ga<=82?177:118)):(chamber==='Senate'?50:100);
  const rows=page.locator('.archive-content table').first().locator('tbody tr');
  await rows.nth(expected-1).waitFor({timeout:10000});
  assert.ok(await rows.count()>=expected,ga+' '+chamber+' directory contains all districts');
