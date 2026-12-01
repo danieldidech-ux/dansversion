@@ -3,12 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       assemblies:
-        description: Comma-separated assemblies to preserve
-        default: '104'
+        description: Comma-separated assemblies (blank means current)
+        default: ''
         type: string
-  push:
-    branches: ['fix/archive-chamber-layout']
-    paths: ['scripts/capture-records.mjs']
 permissions:
   contents: write
 concurrency:
@@ -27,7 +24,7 @@ jobs:
           node-version: 24
       - run: node scripts/capture-records.mjs
         env:
-          RECORD_ASSEMBLIES: ${{ inputs.assemblies || '104' }}
+          RECORD_ASSEMBLIES: ${{ inputs.assemblies || '' }}
       - name: Save preserved records
         run: |
           git config user.name 'github-actions[bot]'

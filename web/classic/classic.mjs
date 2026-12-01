@@ -19,7 +19,7 @@ const first = Number.isInteger(input) && input>0 && input<=9999999 ? input : 301
 const limit = Number(params.get('last'));
 const last = Number.isInteger(limit) && limit>=first && limit-first<100 ? limit : first+99;
 const chamber = params.get('chamber') === 'Senate' ? 'Senate' : 'House';
-const chamberViews=['publicact','assemblies','archive','legislation','committees','rules','profile'];
+const chamberViews=['journals','transcripts','publicact','assemblies','archive','legislation','committees','rules','profile'];
 const view = ['bill','bills','members','statutes','acts','constitution',...chamberViews].includes(params.get('view')) ? params.get('view') : 'home';
 const billView = view === 'bills';
 const rangeCacheTask=billView?import('./bill-range-cache.mjs').catch(()=>null):null;
@@ -262,6 +262,8 @@ if(view==='assemblies'||view==='archive'){
   await mountBill($('bill'),params);
 } else if (view==='publicact') {
   const {mountPublicAct}=await import('./public-act.mjs');await mountPublicAct($('chamberPage'),params);
+} else if (['journals','transcripts'].includes(view)) {
+  const {mountRecords}=await import('./records.mjs');await mountRecords($('chamberPage'),params);
 } else if (chamberViews.includes(view)) {
   const {mountChamber}=await import('./chambers.mjs');
   await mountChamber($('chamberPage'),params);

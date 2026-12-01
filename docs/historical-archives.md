@@ -31,3 +31,13 @@ The effective instant is `2027-01-13T18:00:00Z` (noon America/Chicago), as speci
 The legacy reader is pinned by cookie to the 104th, including after the handover, so a cache miss cannot pollute its 104th snapshots with 105th data. New-assembly browser caches have separate assembly keys. Tabs left open across the boundary reload when they become visible or within 30 seconds. Statutes and the Constitution remain shared legal-reference pages.
 
 `scripts/seed-closing-assembly.mjs` preserves existing member, profile, committee, and bill-range snapshots as 104th archive baselines. A closing-assembly snapshot captured before the handover renders immediately and receives one post-handover refresh before becoming frozen. Commit final captures after the transition to retain them across server restarts and browser eviction. Preflight the official selector and all new-assembly routes before the handover; test the actual source once the 105th is published. Fixture tests cannot guarantee ILGA's future publishing time or URL behavior.
+
+## Native journals and transcripts
+
+The 104th General Assembly now has native House and Senate journal/transcript directories and document readers. The initial capture preserves 440 PDFs (116 House journals, 113 House transcripts, 96 Senate journals, 115 Senate transcripts) in `web/classic/records/files/`, with source URLs, byte counts, SHA-256 checksums and capture dates in four manifests. Files are hosted with the site, so viewing them does not depend on ILGA being online.
+
+`?view=journals&chamber=House` and `?view=transcripts&chamber=House` default to the current assembly. An explicit `ga=104` retains the closed assembly after the handover. The existing historical archive directories remain frozen; their older PDFs have not been bulk-copied by this change.
+
+There is no browser polling or automatic refresh of saved documents. To add newly published records, run the **Preserve journals and transcripts** workflow (blank assembly input uses the current assembly), review the resulting manifest additions, and deploy the static site. The capture checks the four directory pages and downloads only previously unseen documents. Existing files are checksum-verified and retained, including records later removed from the official list. Closed captured directories are frozen. The 104th gets a final post-transition index capture before freezing; the default capture then also handles the 105th.
+
+To preserve another historical assembly, supply its number to the workflow. Source coverage before the 93rd is not available in the currently saved electronic journal/transcript directories. Do not interpret an empty directory as proof no paper records exist.

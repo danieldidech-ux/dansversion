@@ -3,7 +3,7 @@ import {createHash,X509Certificate} from 'node:crypto';
 import {rootCertificates,setDefaultCACertificates} from 'node:tls';
 import {gunzipSync,gzipSync} from 'node:zlib';
 import {archiveCookie,parseArchivePage} from '../web/classic/archive-source.mjs';
-import {currentAssembly,readAssemblyIdentity} from '../web/classic/assembly-lifecycle.mjs';
+import {currentAssembly,readAssemblyIdentity,frozenSnapshot} from '../web/classic/assembly-lifecycle.mjs';
 import {registerAssembly} from '../web/classic/assemblies.mjs';
 import archiveIndex from '../web/classic/archive-index.mjs';
 const pem=await readFile('sectigo-ovr40.pem','utf8'),issuer=new X509Certificate(pem);
@@ -35,7 +35,7 @@ if(current>104){
  const r=await fetch('https://www.ilga.gov/ga',{signal:AbortSignal.timeout(30000)});
  const identity=readAssemblyIdentity(await r.text(),current);if(!identity)throw Error('Assembly not published');registerAssembly(identity);
 }
-const requested=(process.env.RECORD_ASSEMBLIES||String(current)).split(',').map(Number);
+const requested=(process.env.RECORD_ASSEMBLIES||(current>104?'104,'+current:String(current))).split(',').map(Number);
 const inventory=[];
 for(let ga=77;ga<=Math.min(current,104);ga++)for(const chamber of ['House','Senate'])for(const kind of ['Journals','Transcripts']){
  const item=archiveIndex[ga+'|/'+chamber+'/'+kind];if(!item)continue;
@@ -49,7 +49,8 @@ function parse(data,ga,chamber,kind){
   let u;try{u=new URL(m[2].replace(/&amp;/gi,'&'),data.officialUrl);}catch{continue;}
   if(u.protocol!=='https:'||!['www.ilga.gov','ilga.gov','lrb.ilga.gov'].includes(u.hostname)||!/\.(pdf|html?)$/i.test(u.pathname))continue;
   if(!/^\/Documents\/(?:House|Senate)\//i.test(u.pathname))continue;
-  const pathGa=u.pathname.match(/\/(?:journals|transcripts)\/0*(\d+)\//i)?.[1];if(pathGa&&Number(pathGa)!==ga)throw Error('Document assembly mismatch');
+  const pathGa=u.pathname.match(/\/(?:journals|transcripts)\/0*(\d+)\//i)?.[1];const transcriptGa=u.pathname.match(/\/[HS]trans(\d+)\//i)?.[1];if(transcriptGa&&Number(transcriptGa)!==ga)throw Error('Transcript assembly mismatch');
+  if(pathGa&&Number(pathGa)!==ga)throw Error('Document assembly mismatch');
   u.hostname='www.ilga.gov';u.hash='';
   if(!found.has(u.href))found.set(u.href,{id:hash(u.href),source:u.href,label:clean(m[3])||u.pathname.split('/').at(-1)});
  }
@@ -59,10 +60,10 @@ let savedCount=0,totalBytes=0;
 for(const ga of requested)for(const chamber of ['House','Senate'])for(const kind of ['Journals','Transcripts']){
  const path=folder+ga+'-'+chamber+'-'+kind+'.json';
  let previous;try{previous=JSON.parse(await readFile(path));}catch{}
- if(previous&&ga<current){console.log('Frozen',ga,chamber,kind,previous.documents.length);continue;}
+ if(previous&&frozenSnapshot(ga,previous.retrievedAt)){console.log('Frozen',ga,chamber,kind,previous.documents.length);continue;}
  const source='https://www.ilga.gov/'+chamber+'/'+kind;
  let data;
- if(ga<current&&archiveIndex[ga+'|/'+chamber+'/'+kind])data=JSON.parse(gunzipSync(await readFile('web/classic/archive-snapshots/'+archiveIndex[ga+'|/'+chamber+'/'+kind].file)));
+ if(ga<current&&ga!==104&&archiveIndex[ga+'|/'+chamber+'/'+kind])data=JSON.parse(gunzipSync(await readFile('web/classic/archive-snapshots/'+archiveIndex[ga+'|/'+chamber+'/'+kind].file)));
  else {const page=await get(source,ga);data=parseArchivePage({html:page.bytes.toString('utf8'),officialUrl:page.url,retrievedAt:new Date().toISOString()},ga);}
  const documents=parse(data,ga,chamber,kind),old=new Map((previous?.documents||[]).map(d=>[d.id,d]));
  if(ga>=103&&!documents.length)throw Error('No documents parsed for '+source);
@@ -85,7 +86,7 @@ for(const ga of requested)for(const chamber of ['House','Senate'])for(const kind
  await Promise.all([worker(),worker(),worker()]);
  const manifest={ga,chamber,kind,source,retrievedAt:data.retrievedAt,documents};
  // Preserve the timestamp when no records have been added.
- if(previous&&JSON.stringify(previous.documents)===JSON.stringify(documents))manifest.retrievedAt=previous.retrievedAt;
+ if(previous&&ga===current&&JSON.stringify(previous.documents)===JSON.stringify(documents))manifest.retrievedAt=previous.retrievedAt;
  await writeFile(path,JSON.stringify(manifest)+'\n');
  console.log('Directory saved',ga,chamber,kind,documents.length);
 }

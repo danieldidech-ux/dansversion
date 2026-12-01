@@ -155,6 +155,8 @@ export async function mountArchives(root,params){
  const back=link('Back to previous page',archiveHref(ga));
  if(document.referrer&&new URL(document.referrer).origin===location.origin)back.onclick=e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();history.back();}};
  nav.prepend(back,' / ');
+ const recordList=official.pathname.match(/^\/(House|Senate)\/(Journals|Transcripts)\/?$/i);
+ if(ga>=104&&recordList){const {mountRecords}=await import('./records.mjs');await mountRecords(root,new URLSearchParams({view:recordList[2].toLowerCase(),ga,chamber:recordList[1]}));return;}
  if(blueBookLibraryRoute(ga,official.pathname)){await showPreservedBook(body,title,ga,official.pathname,archiveHref);return;}
  if(blueBookRoute(ga,official.pathname)){await showBlueBook(body,title,ga,official.pathname,archiveHref);return;}
  if(/\.pdf$/i.test(official.pathname)){

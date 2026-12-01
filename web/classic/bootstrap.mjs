@@ -3,9 +3,9 @@ import {registerAssembly} from './assemblies.mjs';
 import {apiBase} from './api-url.mjs';
 if(currentAssembly()>104){const edition=document.querySelector('.mast-edition');edition.firstElementChild.textContent='105th General Assembly';edition.lastElementChild.textContent='2027–2028';delete document.documentElement.dataset.handover;}
 const p=new URLSearchParams(location.search),current=currentAssembly(),view=p.get('view');
-const generic=['archive','assemblies'].includes(view)||current>104&&!['statutes','constitution','publicact'].includes(view);
+const generic=['archive','assemblies'].includes(view)||current>104&&!['statutes','constitution','publicact','journals','transcripts'].includes(view);
 async function start(){
- if(!generic){await import('./classic.mjs');if(current>104){
+ if(!generic){await import('./classic.mjs');if(current>104&&!['journals','transcripts'].includes(view)){
   const edition=document.querySelector('.mast-edition');edition.firstElementChild.textContent=current+'th General Assembly';edition.lastElementChild.textContent='2027–2028';
   document.querySelector('.searchbox h2').textContent='Search the '+current+'th General Assembly';
   const numberForm=document.getElementById('numberform');numberForm.onsubmit=e=>{e.preventDefault();const m=document.getElementById('number').value.trim().toUpperCase().match(/^(SB|HB|SR|HR|SJR|HJR|SJRCA|HJRCA|EO|JSR|AM)\s*0*(\d+)$/);if(!m){document.getElementById('hint').textContent='Enter a bill number, such as SB 1999.';return;}location.assign('?'+new URLSearchParams({view:'bill',type:m[1],number:Number(m[2])}));};
