@@ -40,6 +40,7 @@ jobs:
           node tests/archives-browser.cjs
           node tests/bluebook-preservation-browser.cjs
           node tests/media-browser.cjs
+          node tests/media-provider-browser.cjs
           node tests/records-browser.cjs
           node tests/bill-snapshot-browser.cjs
           node tests/saved-pages-browser.cjs
