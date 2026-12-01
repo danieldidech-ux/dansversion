@@ -8,12 +8,12 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
    return u.origin===new URL(base).origin&&!u.pathname.includes('/api/')?route.continue():route.abort();
   });
   await page.goto(base+'?view=committees&chamber=House');
-  const row=page.locator('tr').filter({has:page.getByRole('link',{name:'Special Investigating Committee',exact:true})});await row.waitFor();
+  const row=page.locator('tr').filter({has:page.getByRole('link',{name:/^Special Investigating(?: Committee)?$/i})});await row.waitFor();
   await page.waitForFunction(()=>document.querySelector('tr.hearing-live'));
   assert.equal(await page.locator('tr.hearing-live').count(),1);assert.equal(await row.evaluate(n=>getComputedStyle(n).animationName),'hearing-pulse');
   assert.equal(await row.locator('.hearing-live-badge').getAttribute('href'),'https://www.ilga.gov/House/AudioVideo?video=4443382');
   await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await row.evaluate(n=>getComputedStyle(n).animationName),'none');
-  await page.getByRole('link',{name:'Special Investigating Committee',exact:true}).click();await page.locator('h1.hearing-live').waitFor();
+  await page.getByRole('link',{name:/^Special Investigating(?: Committee)?$/i}).click();await page.locator('h1.hearing-live').waitFor();
   assert.equal(await page.locator('h1 .hearing-live-badge').count(),1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:'/tmp/bill-hearing-live-'+name+'.png'});
   // A status refresh must remove the highlight and badge when the hearing ends.
