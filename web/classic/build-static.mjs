@@ -21,3 +21,5 @@ await cp(new URL('./bluebooks/',import.meta.url),resolve(target,'bluebooks'),{re
 await cp(new URL('./archive-bills/',import.meta.url),resolve(target,'archive-bills'),{recursive:true});
 
 await cp(new URL('./records/',import.meta.url),resolve(target,'records'),{recursive:true});
+
+await cp(new URL('./bill-snapshots/',import.meta.url),resolve(target,'bill-snapshots'),{recursive:true});

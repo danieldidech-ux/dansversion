@@ -100,58 +100,91 @@ export async function mountBill(root,params) {
     const path=new URL(url).pathname.toLowerCase();
     return [...doc.querySelectorAll('#menuTabs a[href]')].map(a=>official(a.getAttribute('href'),record.officialUrl)).find(u=>u?.pathname.toLowerCase()===path)?.href || '';
   }
+  function renderHead(target) {
+    root.querySelector('h1').textContent=record.number+' — '+(record.summary?.subject||record.title);
+    document.title=record.number+' · OGILGA';
+    const lead=root.querySelector('.bill-lead');lead.replaceChildren();
+    const sponsor=node('div');sponsor.className='bill-sponsors';lead.append(sponsor);paintBill(lead,record);lead.classList.add('bill-lead');
+    const state=record.summary?.billStatus;if(labels[state]) lead.append(node('strong',labels[state]));
+    const last=[...doc.querySelectorAll('h2')].find(h=>clean(h.textContent)==='Last Action')?.nextElementSibling;
+    if(last){const p=node('p');copy(p,last,record.officialUrl);lead.append(p);}
+    nav.replaceChildren(link('Overview',home));
+    for(const a of doc.querySelectorAll('#menuTabs a[href]')) {
+      const url=official(a.getAttribute('href'),record.officialUrl);
+      if(url && /\/(FullText|VoteHistory|WitnessSlips)$/i.test(url.pathname)) nav.append(documentLink(url,clean(a.textContent)));
+    }
+    const print=node('button','Print');print.type='button';print.onclick=()=>window.print();nav.append(print);
+    for(const a of nav.querySelectorAll('a')) if((new URL(a.href).searchParams.get('document')||'')===(target||'')) a.setAttribute('aria-current','page');
+  }
+  function renderDocument(data,target) {
+      const source=parse(data.markup),main=source.querySelector('.tab-content')||source.querySelector('#copyable-content')||source;
+      source.querySelector('#witness-slips-container')?.remove();
+      const content=node('div');
+      const fulltext=source.querySelector('#billtextanchor');
+      // The official desktop link group contains every version; omit its duplicate mobile group.
+      copy(content,main,data.officialUrl,parentFor(target));
+      if(fulltext) content.classList.add('bill-document');
+      if(data.witnessMarkup!==undefined) {
+        const table=node('table');table.innerHTML='<thead><tr><th>Name</th><th>Firm, Business or Agency</th><th>Representing</th></tr></thead>';
+        const rows=node('tbody');
+        const streamed=parse(data.witnessMarkup);
+        for(const row of streamed.querySelectorAll('tr')) if(row.cells.length)copy(rows,{childNodes:[row]},data.officialUrl);
+        table.append(rows);
+        const label=node('label','Find a witness '),input=node('input');input.type='search';label.append(input);
+        input.oninput=()=>{for(const r of rows.rows)r.hidden=!r.textContent.toLowerCase().includes(input.value.toLowerCase());};
+        content.append(label,table);if(!rows.rows.length)content.append(node('p','No witness slips listed for this position.'));
+      }
+      for(const table of [...content.querySelectorAll('table')].filter(t=>!t.parentElement.closest('table'))) {const wrap=node('div');wrap.className='table-scroll';table.replaceWith(wrap);wrap.append(table);}
+      body.replaceChildren(content);
+  }
+  const fingerprint=data=>JSON.stringify([data.title,data.summary,data.markup.replace(/<input\b(?=[^>]*\btype=["']hidden["'])[^>]*>/gi,''),data.witnessMarkup]);
   async function show(query,restore=false) {
-    const current=++version;status.replaceChildren();body.setAttribute('aria-busy','true');
-    const waiting=setTimeout(()=>{if(!disposed&&current===version)status.textContent='Loading bill record…';},400);
+    const current=++version,target=query.get('document');
+    const active=()=>!disposed&&current===version;
+    status.replaceChildren();body.setAttribute('aria-busy','true');
+    let displayed=false,shownDocument;
+    const waiting=setTimeout(()=>{if(active()&&!displayed)status.textContent='Loading bill record…';},400);
+    function ready(){displayed=true;clearTimeout(waiting);status.replaceChildren();body.removeAttribute('aria-busy');}
+    function preserve(draw){
+      const top=scrollY,details=new Map([...body.querySelectorAll('details')].map(d=>[clean(d.querySelector('summary')?.textContent),d.open]));
+      const inputs=[...body.querySelectorAll('input')].map(i=>({value:i.value,start:i.selectionStart,end:i.selectionEnd,focused:i===document.activeElement}));
+      const focused=root.contains(document.activeElement)?document.activeElement?.getAttribute('href'):null;
+      draw();
+      for(const d of body.querySelectorAll('details')){const key=clean(d.querySelector('summary')?.textContent);if(details.has(key))d.open=details.get(key);}
+      [...body.querySelectorAll('input')].forEach((input,i)=>{const saved=inputs[i];if(!saved)return;input.value=saved.value;input.dispatchEvent(new Event('input'));if(saved.focused){input.focus({preventScroll:true});input.setSelectionRange(saved.start,saved.end);}});
+      if(focused)[...root.querySelectorAll('a')].find(a=>a.getAttribute('href')===focused)?.focus({preventScroll:true});
+      scrollTo(0,top);requestAnimationFrame(()=>{if(active())scrollTo(0,top);});
+    }
+    function selecting(){const selection=getSelection();return selection&&!selection.isCollapsed&&body.contains(selection.anchorNode);}
+    function applyBase(data,background=false){
+      if(!active()||background&&selecting()||record&&Date.parse(record.retrievedAt)>Date.parse(data.retrievedAt))return;
+      if(background&&record&&fingerprint(record)===fingerprint(data)){record=data;return;}
+      record=data;doc=parse(record.markup);
+      const draw=()=>{renderHead(target);if(!target)overview();};
+      if(background)preserve(draw);else draw();
+      if(!target)ready();
+    }
+    function applyDocument(data,background=false){
+      if(!active()||background&&selecting()||shownDocument&&Date.parse(shownDocument.retrievedAt)>Date.parse(data.retrievedAt))return;
+      if(background&&shownDocument&&fingerprint(shownDocument)===fingerprint(data))return;
+      shownDocument=data;
+      if(background)preserve(()=>renderDocument(data,target));else renderDocument(data,target);
+      ready();
+    }
     try {
-      record ||= await request(new URLSearchParams({type,number}));doc ||= parse(record.markup);
-      if(disposed||current!==version)return;
-      root.querySelector('h1').textContent=record.number+' — '+(record.summary?.subject||record.title);
-      document.title=record.number+' · OGILGA';
-      const lead=root.querySelector('.bill-lead');lead.replaceChildren();
-      const sponsor=node('div');sponsor.className='bill-sponsors';lead.append(sponsor);paintBill(lead,record);lead.classList.add('bill-lead');
-      const state=record.summary?.billStatus;if(labels[state]) lead.append(node('strong',labels[state]));
-      const last=[...doc.querySelectorAll('h2')].find(h=>clean(h.textContent)==='Last Action')?.nextElementSibling;
-      if(last){const p=node('p');copy(p,last,record.officialUrl);lead.append(p);}
-      nav.replaceChildren(link('Overview',home));
-      for(const a of doc.querySelectorAll('#menuTabs a[href]')) {
-        const url=official(a.getAttribute('href'),record.officialUrl);
-        if(url && /\/(FullText|VoteHistory|WitnessSlips)$/i.test(url.pathname)) nav.append(documentLink(url,clean(a.textContent)));
-      }
-      const print=node('button','Print');print.type='button';print.onclick=()=>window.print();nav.append(print);
-      const target=query.get('document');
-      for(const a of nav.querySelectorAll('a')) if((new URL(a.href).searchParams.get('document')||'')===(target||'')) a.setAttribute('aria-current','page');
-      if(!target) overview();
-      else {
+      const base=new URLSearchParams({type,number});
+      applyBase(await request(base,{signal:controller.signal,onUpdate:data=>applyBase(data,true)}));
+      if(!active())return;
+      if(target){
         const q=new URLSearchParams({type,number,document:target});const parent=query.get('parent');if(parent)q.set('parent',parent);
-        const data=await request(q);if(disposed||current!==version)return;
-        const source=parse(data.markup),main=source.querySelector('.tab-content')||source.querySelector('#copyable-content')||source;
-        source.querySelector('#witness-slips-container')?.remove();
-        const content=node('div');
-        const fulltext=source.querySelector('#billtextanchor');
-        // The official desktop link group contains every version; omit its duplicate mobile group.
-        copy(content,main,data.officialUrl,parentFor(target));
-        if(fulltext) content.classList.add('bill-document');
-        if(data.witnessMarkup!==undefined) {
-          const table=node('table');table.innerHTML='<thead><tr><th>Name</th><th>Firm, Business or Agency</th><th>Representing</th></tr></thead>';
-          const rows=node('tbody');
-          const streamed=parse(data.witnessMarkup);
-          for(const row of streamed.querySelectorAll('tr')) if(row.cells.length)copy(rows,{childNodes:[row]},data.officialUrl);
-          table.append(rows);
-          const label=node('label','Find a witness '),input=node('input');input.type='search';label.append(input);
-          input.oninput=()=>{for(const r of rows.rows)r.hidden=!r.textContent.toLowerCase().includes(input.value.toLowerCase());};
-          content.append(label,table);if(!rows.rows.length)content.append(node('p','No witness slips listed for this position.'));
-        }
-        for(const table of [...content.querySelectorAll('table')].filter(t=>!t.parentElement.closest('table'))) {const wrap=node('div');wrap.className='table-scroll';table.replaceWith(wrap);wrap.append(table);}
-        body.replaceChildren(content);
+        applyDocument(await request(q,{signal:controller.signal,onUpdate:data=>applyDocument(data,true)}));
       }
-      clearTimeout(waiting);status.replaceChildren();body.removeAttribute('aria-busy');
-      if(restore && history.state?.billPlace) requestAnimationFrame(()=>scrollTo(0,history.state.billPlace.top));
-    } catch {
-      if(disposed||current!==version)return;
+      if(restore&&history.state?.billPlace)requestAnimationFrame(()=>{if(active())scrollTo(0,history.state.billPlace.top);});
+    }catch{
+      if(!active()||displayed)return;
       body.replaceChildren();body.removeAttribute('aria-busy');const retry=node('button','Retry');retry.onclick=()=>show(query);
       status.replaceChildren('The bill record could not be loaded. ',retry);
-    } finally {clearTimeout(waiting);}
+    }finally{clearTimeout(waiting);}
   }
   root.addEventListener('click',e=>{
     const a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return;

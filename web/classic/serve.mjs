@@ -91,6 +91,9 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   if(/^\/archive-snapshots\/[a-f0-9]{64}\.json\.gz$/.test(route)){
     try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),'application/octet-stream',{'cache-control':'public, max-age=86400'});}catch{return answer(404);}
   }
+  if(/^\/bill-snapshots\/104-(?:SB|HB|SR|HR|SJR|HJR|SJRCA|HJRCA|EO|JSR|AM)\d{4,7}\.json\.gz$/.test(route)){
+    try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),'application/octet-stream',{'cache-control':'public, max-age=300'});}catch{return answer(404);}
+  }
   if(/^\/snapshots\/[A-Za-z0-9-]+\.json\.gz$/.test(route)){
     try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),'application/octet-stream',{'cache-control':'public, max-age=300'});}catch{return answer(404);}
   }
