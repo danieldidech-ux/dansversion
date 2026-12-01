@@ -19,7 +19,7 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
   // A status refresh must remove the highlight and badge when the hearing ends.
   mode='ended';await page.clock.fastForward(21000);await page.waitForFunction(()=>!document.querySelector('.hearing-live'));
   assert.equal(await page.locator('.hearing-live-badge').count(),0);
-  mode='failed';await page.reload();await page.locator('.chamber-content table').first().waitFor();assert.equal(await page.locator('.hearing-live').count(),0);
+  mode='failed';const checked=page.waitForResponse(r=>r.url().includes('/api/live-hearings'));await page.goto(base+'?view=committees&chamber=House');await checked;await page.locator('.chamber-content table').first().waitFor();assert.equal(await page.locator('.hearing-live').count(),0);
   assert.deepEqual(errors,[]);await page.close();console.log(name,'live committee row, detail heading, reduced motion and end/error clearing passed');
  }
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
