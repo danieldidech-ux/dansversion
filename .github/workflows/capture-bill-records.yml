@@ -1,0 +1,34 @@
+name: Capture bill overview snapshots
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/bill-snapshot-first']
+    paths: ['scripts/capture-bill-records.mjs']
+permissions:
+  contents: write
+concurrency:
+  group: capture-bill-records
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/capture-bill-records.mjs
+      - name: Preserve successful snapshots
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/classic/bill-snapshots
+          if ! git diff --cached --quiet; then
+            git commit -m 'Save complete current bill overview snapshots'
+            git pull --rebase
+            git push
+          fi
