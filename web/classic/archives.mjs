@@ -1,3 +1,7 @@
+import {hasBlueBook,blueBookLibraryRoute,showPreservedBook} from './bluebook-library.mjs';
+import {currentAssembly,historicalAssembly} from './assembly-lifecycle.mjs';
+import {archiveStatuses,colorArchiveBills} from './archive-colors.mjs';
+import {blueBookRoute,showBlueBook} from './bluebooks.mjs';
 import {assemblies,assemblyFor} from './assemblies.mjs';
 import {showArchive,savedArchive,refreshArchive,prefetchArchives} from './archive-cache.mjs';
 const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
@@ -19,7 +23,7 @@ function destination(raw,base,ga){
  if(supported.test(u.pathname)) {
    const id=[...u.searchParams].find(([k])=>k.toLowerCase()==='gaid')?.[1];
    const target=id===undefined?assemblyFor(ga):assemblies.find(a=>a.id===Number(id));
-   if(!target||target.number===104){const member=u.pathname.match(/^\/(House|Senate)\/Members\/Details\/(\d+)$/i);return member?'?'+new URLSearchParams({view:'profile',chamber:member[1],id:member[2]}):u.href;}
+   if(!target||target.number===currentAssembly()&&currentAssembly()===104){const member=u.pathname.match(/^\/(House|Senate)\/Members\/Details\/(\d+)$/i);return member?'?'+new URLSearchParams({view:'profile',chamber:member[1],id:member[2]}):u.href;}
    return archiveHref(target.number,u.pathname+u.search+u.hash);
  }
  return u.href;
@@ -27,7 +31,7 @@ function destination(raw,base,ga){
 function copy(out,source,base,ga){
  for(const child of source.childNodes){
   if(child.nodeType===Node.TEXT_NODE){out.append(child.textContent);continue;}
-  if(child.nodeType!==Node.ELEMENT_NODE||child.matches('script,style,iframe,object,embed,input,svg,.d-md-none,.d-lg-none,.read-more,.sr-only,.sort-indicator,[hidden]'))continue;
+  if(child.nodeType!==Node.ELEMENT_NODE||child.matches('script,style,iframe,object,embed,input,svg,.d-sm-none,.d-md-none,.d-lg-none,.read-more,.sr-only,.sort-indicator,[hidden]'))continue;
   if(child.tagName==='BUTTON'){
    const raw=child.getAttribute('onclick')?.match(/location\.href\s*=\s*['"]([^'"]+)['"]/i)?.[1],target=raw&&destination(raw,base,ga);
    if(target)out.append(link(clean(child.textContent)||child.title,target));continue;
@@ -54,11 +58,11 @@ function copy(out,source,base,ga){
   copy(el,child,base,ga);out.append(el);
  }
 }
-const topics=[['Legislation & Laws',[['Bills & Resolutions','/Legislation'],['Public Acts','/Legislation/PublicActs']]],['Senate',[['Members','/Senate/Members/List'],['Committees','/Senate/Committees'],['Schedules','/Senate/Schedules'],['Rules','/Senate/Rules'],['Journals','/Senate/Journals'],['Transcripts','/Senate/Transcripts']]],['House',[['Members','/House/Members/List'],['Committees','/House/Committees'],['Schedules','/House/Schedules'],['Rules','/House/Rules'],['Journals','/House/Journals'],['Transcripts','/House/Transcripts']]],['Reports',[['Legislative Reports','/Reports']]]];
+const topics=[["Senate",[["Members","/Senate/Members/List"],["Committees","/Senate/Committees"],["Schedules","/Senate/Schedules"],["Rules","/Senate/Rules"],["Journals","/Senate/Journals"],["Transcripts","/Senate/Transcripts"]]],["House",[["Members","/House/Members/List"],["Committees","/House/Committees"],["Schedules","/House/Schedules"],["Rules","/House/Rules"],["Journals","/House/Journals"],["Transcripts","/House/Transcripts"]]],["Legislation & Laws",[["Bills & Resolutions","/Legislation"],["Public Acts","/Legislation/PublicActs"]]],["Reports",[["Legislative Reports","/Reports"]]]];
 function archiveHome(body,ga){
  const grid=node('div');grid.className='home archive-home';
  for(const [label,items] of topics){const section=node('section');section.className='group';section.append(node('h2',label));const links=node('div');links.className='links';for(const [label,source] of items)links.append(link(label,archiveHref(ga,source)));section.append(links);grid.append(section);}
- body.append(grid,node('p','Historical coverage varies by assembly. Some older records are available only as scanned documents.'));
+ body.append(grid);if(hasBlueBook(ga)){const book=node('p');book.append(link('Illinois Blue Book · biographies, rosters and legislative records',archiveHref(ga,'/Reports/BlueBook')));body.append(book);}if(historicalAssembly(ga))body.append(node('p','Historical coverage varies by assembly. Some older records are available only as scanned documents.'));
 }
 function legislation(body,doc,base,ga){
  const groups=new Map();
@@ -68,6 +72,7 @@ function legislation(body,doc,base,ga){
  const session=u.searchParams.get('SessionId')||u.searchParams.get('SessionID')||'',key=type+'|'+session;
  if(!groups.has(key))groups.set(key,{type,label:type+(u.pathname.includes('/SpecialSession/')?' · Special session '+session:''),url:u,links:new Map()});groups.get(key).links.set(u.href,{u,first,last});
  }
+ const special=doc.querySelector('a[href="/Legislation/SpecialSession"]');if(special)body.append(link('Special sessions',archiveHref(ga,'/Legislation/SpecialSession')));
  for(const g of groups.values()){const h=node('h2',g.label);h.className='bar';const grid=node('nav');grid.className='range-grid';
  for(const {u,first,last} of g.links.values())grid.append(link(g.type+' '+String(first).padStart(4,'0')+'–'+String(last).padStart(4,'0'),destination(u.href,base,ga)));body.append(h,grid);}
  return groups.size>0;
@@ -90,9 +95,9 @@ function collapseSubcommittees(body){
  for(const row of table.tBodies[0]?.rows||[]){if(/^[-–]/.test(clean(row.cells[0]?.textContent))&&parent)children.push(row);else{finish();parent=row;children=[];}}finish();}
 }
 
-function renderRecord(body,title,data,ga){
+async function renderRecord(body,title,data,ga){
  const template=document.createElement('template');template.innerHTML=data.markup;const doc=template.content;
- doc.querySelectorAll('.d-md-none,.d-lg-none,.read-more').forEach(el=>el.remove());
+ doc.querySelectorAll('.d-sm-none,.d-md-none,.d-lg-none,.read-more').forEach(el=>el.remove());
  const heading=[...doc.querySelectorAll('h2')].find(h=>/General Assembly/i.test(h.textContent));
  title.textContent=clean(heading?.textContent)||assemblyFor(ga).label;
  if(heading)heading.remove();
@@ -111,6 +116,7 @@ function renderRecord(body,title,data,ga){
   const table=fragment.querySelector('table#'+key);if(table){const rows=table.tBodies[0]||table.createTBody();rows.replaceChildren();for(const item of data.witnesses[key]){const row=rows.insertRow();for(const field of ['name','firm','representation','testimony'])row.insertCell().textContent=item[field]||'';}if(!rows.rows.length)rows.insertRow().insertCell().textContent='No witness slips listed.';table.before(node('h3',label+' ('+data.witnesses[key].length+')'));}
  }
  if(data.witnessMarkup){const stream=document.createElement('template');stream.innerHTML=data.witnessMarkup;fragment.querySelector('#witness-slips-container')?.remove();copy(fragment,stream.content,data.officialUrl,ga);}
+ await colorArchiveBills(fragment,ga);
  const top=scrollY,focused=body.contains(document.activeElement)?document.activeElement.getAttribute('href'):null;
  body.replaceChildren(fragment);
  if(/^\/Search\/?$/i.test(path)){const url=new URL(data.officialUrl),form=node('form'),input=node('input'),select=node('select'),button=node('button','Search');form.className='archive-controls';input.type='search';input.value=url.searchParams.get('q')||'';input.required=true;input.setAttribute('aria-label','Search historical records');for(const [value,label] of [['Legis','Bills & Resolutions'],['PublicActs','Public Acts'],['Journals','Journals'],['Transcripts','Transcripts']]){const option=node('option',label);option.value=value;select.append(option);}select.value=url.searchParams.get('base')||'Legis';select.setAttribute('aria-label','Record type');button.type='submit';form.append(input,select,button);form.onsubmit=e=>{e.preventDefault();location.assign(archiveHref(ga,'/Search?'+new URLSearchParams({q:input.value,base:select.value})));};body.prepend(form);}
@@ -127,14 +133,16 @@ export async function mountArchives(root,params){
  if(params.get('view')==='assemblies'){
   title.textContent='Previous General Assemblies';document.title=title.textContent+' · OGILGA';nav.append(link('Home','./'));
   const list=node('div');list.className='assembly-grid';
-  for(const a of assemblies){const item=link('',a.number===104?'./':archiveHref(a.number));item.append(node('strong',a.label.replace(/ \(.*/,'')),node('span',a.years+(a.number===104?' · Current':'')));list.append(item);}body.append(list);prefetchArchives(body);return;
+  if(!assemblyFor(currentAssembly())){const item=link('','./');item.append(node('strong',currentAssembly()+'th General Assembly'),node('span','2027–2028 · Current'));list.append(item);}
+  for(const a of assemblies){const item=link('',a.number===currentAssembly()?'./':archiveHref(a.number));item.append(node('strong',a.label.replace(/ \(.*/,'')),node('span',a.years+(a.number===currentAssembly()?' · Current':'')));list.append(item);}body.append(list);prefetchArchives(body);return;
  }
  const ga=Number(params.get('ga')),assembly=assemblyFor(ga);
- if(!assembly||ga===104){status.replaceChildren('Choose a previous General Assembly. ',link('Select assembly','?view=assemblies'));return;}
- const source=params.get('source');title.textContent=assembly.label;
- document.title=assembly.label+' · OGILGA';document.documentElement.dataset.archive=String(ga);
- const edition=document.querySelector('.mast-edition');edition.replaceChildren(node('span',assembly.label.replace(/ \(.*/,'')),node('span',assembly.years+' · Historical'));
+ if(!assembly||ga===currentAssembly()&&currentAssembly()===104){status.replaceChildren('Choose a previous General Assembly. ',link('Select assembly','?view=assemblies'));return;}
+ const source=params.get('source');void archiveStatuses(ga);title.textContent=assembly.label;
+ document.title=assembly.label+' · OGILGA';if(historicalAssembly(ga))document.documentElement.dataset.archive=String(ga);
+ const edition=document.querySelector('.mast-edition');edition.replaceChildren(node('span',assembly.label.replace(/ \(.*/,'')),node('span',assembly.years+(historicalAssembly(ga)?' · Historical':' · Current')));
  document.querySelector('.mast-brand').href=archiveHref(ga);
+ if(historicalAssembly(ga)){const warning=node('div');warning.className='archive-warning';warning.setAttribute('role','note');warning.append(node('strong','Historical archive · '+assembly.label),node('span','You are viewing a previous General Assembly.'),link('Go to the current assembly','./'));document.querySelector('.mast').after(warning);}
  const mainNav=document.querySelector('.nav');mainNav.replaceChildren(link('Assembly home',archiveHref(ga)),link('Bills & Resolutions',archiveHref(ga,'/Legislation')),link('Senate',archiveHref(ga,'/Senate/Members/List')),link('House',archiveHref(ga,'/House/Members/List')),link('Change assembly','?view=assemblies'),link('Current assembly','./'));
  document.querySelector('.searchbox h2').textContent='Search the '+assembly.label.replace(/ \(.*/,'');
  for(const a of document.querySelectorAll('aside a[href]')){const target=destination(a.href,'https://www.ilga.gov',ga);if(target)a.href=target;}
@@ -147,9 +155,13 @@ export async function mountArchives(root,params){
  const back=link('Back to previous page',archiveHref(ga));
  if(document.referrer&&new URL(document.referrer).origin===location.origin)back.onclick=e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();history.back();}};
  nav.prepend(back,' / ');
+ const recordList=official.pathname.match(/^\/(House|Senate)\/(Journals|Transcripts)\/?$/i);
+ if(ga>=104&&recordList&&(await fetch(new URL('./records/'+ga+'-'+recordList[1]+'-'+recordList[2]+'.json',import.meta.url)).then(r=>r.ok).catch(()=>false))){const {mountRecords}=await import('./records.mjs');await mountRecords(root,new URLSearchParams({view:recordList[2].toLowerCase(),ga,chamber:recordList[1]}));return;}
+ if(blueBookLibraryRoute(ga,official.pathname)){await showPreservedBook(body,title,ga,official.pathname,archiveHref);return;}
+ if(blueBookRoute(ga,official.pathname)){await showBlueBook(body,title,ga,official.pathname,archiveHref);return;}
  if(/\.pdf$/i.test(official.pathname)){
   title.textContent='Document · '+assembly.label;const frame=node('iframe');frame.className='archive-document';frame.title='Historical legislative document';frame.src=official.href;body.append(link('Open PDF',official.href),frame);return;
  }
- await showArchive({ga,source,render:data=>{renderRecord(body,title,data,ga);const place=history.state?.archivePlace;if(place)requestAnimationFrame(()=>{scrollTo(0,place.top);[...body.querySelectorAll('a')].find(a=>a.href===place.href)?.focus({preventScroll:true});});},onError:()=>{const retry=node('button','Retry');retry.onclick=()=>location.reload();status.replaceChildren('This historical record is temporarily unavailable. ',retry,' · ',link('Official source',official.href));}});
+ await showArchive({ga,source,render:async data=>{await renderRecord(body,title,data,ga);const place=history.state?.archivePlace;if(place)requestAnimationFrame(()=>{scrollTo(0,place.top);[...body.querySelectorAll('a')].find(a=>a.href===place.href)?.focus({preventScroll:true});});},onError:()=>{const retry=node('button','Retry');retry.onclick=()=>location.reload();status.replaceChildren('This historical record is temporarily unavailable. ',retry,' · ',link('Official source',official.href));}});
  body.addEventListener('click',e=>{const a=e.target.closest('a');if(a)history.replaceState({...history.state,archivePlace:{top:scrollY,href:a.href}},'');});prefetchArchives(body);
 }

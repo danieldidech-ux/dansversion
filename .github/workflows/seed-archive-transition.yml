@@ -1,0 +1,23 @@
+name: Preserve historical archive seeds
+on:
+  push:
+    branches: ['feature/historical-blue-books']
+    paths: ['scripts/seed-public-act-text.mjs','scripts/seed-archive-pages.mjs','scripts/seed-closing-assembly.mjs','.github/workflows/seed-archive-transition.yml']
+permissions:
+  contents: write
+jobs:
+  seed:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/seed-archive-pages.mjs && node scripts/seed-closing-assembly.mjs && node scripts/seed-public-act-text.mjs
+      - name: Save snapshots
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/classic/archive-index.mjs web/classic/archive-snapshots web/classic/snapshots/publicact-101-0081.json.gz
+          git diff --cached --quiet || git commit -m 'Preserve 104th Assembly and historical special-session snapshots'
+          git push origin HEAD:feature/historical-blue-books

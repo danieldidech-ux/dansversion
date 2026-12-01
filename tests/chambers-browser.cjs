@@ -80,6 +80,20 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
         assert.ok(await pageBody.getByText('Committee assignments',{exact:true}).isVisible());
         console.log(device,chamber,'rules, committees, profiles, surname order and tenure passed;',months.filter(v=>v>=0).length,'of',names.length,'dated');
       }
+      // Leadership headers must not hide office details, biographies or paired members.
+      const profileCheck=await browser.newPage(config);await profileCheck.route('**/api/**',r=>r.abort());
+      for(const [chamber,id] of [['House',3273],['Senate',3268],['House',3347]]){
+        await profileCheck.goto(base+'?'+new URLSearchParams({view:'profile',chamber,id}));
+        const content=profileCheck.locator('#chamberPage .chamber-content');
+        await content.getByRole('heading',{name:'Springfield Office',exact:true}).waitFor({timeout:5000});
+        assert.ok(await content.getByRole('heading',{name:'District Office',exact:true}).isVisible());
+        assert.ok(await content.getByRole('heading',{name:'Biography',exact:true}).isVisible());
+        const associated=content.locator('section').filter({has:profileCheck.getByRole('heading',{name:/Associated (Senator|Representatives)/})});
+        assert.ok(await associated.locator('a[href*="view=profile"]').count()>0);
+        if(id===3273){assert.match(await content.innerText(),/6117 West Cermak Road/);assert.match(await content.innerText(),/former Senior Policy Advisor/);assert.equal(await associated.getByRole('link',{name:'Javier L. Cervantes',exact:true}).getAttribute('href'),'?view=profile&chamber=Senate&id=3403');await profileCheck.screenshot({path:'/tmp/bill-profile-details-'+device+'.png'});}
+        assert.ok(await profileCheck.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      }
+      await profileCheck.close();
       const cold=await browser.newPage(config);
       // A slow or unavailable live feed must never block the first ranking.
       await cold.route('**/api/tenure?*',route=>route.abort());

@@ -102,12 +102,14 @@ async function main() {
       await page.locator('#first').selectOption('5501');
       await page.locator('#rangeform button').click();
       await page.waitForURL(/first=5501&last=5600/);
+      await page.locator('#rangeBar').filter({hasText:'HB 5501 through HB 5600'}).waitFor({timeout:3000});
       assert.equal(await page.locator('#rangeBar').textContent(),'HB 5501 through HB 5600');
       await page.waitForFunction(()=>!document.getElementById('type').disabled);
       await page.locator('#type').selectOption('SB');
       await page.locator('#first').selectOption('301');
       await page.locator('#rangeform button').click();
       await page.waitForURL(/type=SB&first=301&last=400/);
+      await page.locator('#rangeBar').filter({hasText:'SB 0301 through SB 0400'}).waitFor({timeout:3000});
       assert.equal(await page.locator('#rangeBar').textContent(),'SB 0301 through SB 0400');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       console.log(name,'fixed range selection and changing bill type passed');

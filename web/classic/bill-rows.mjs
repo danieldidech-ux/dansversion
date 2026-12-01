@@ -3,7 +3,8 @@ import {savedSponsor,newestSponsor} from './sponsor-index.mjs';
 const mk=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 export const labels={committee:'Assigned to substantive committee',both:'Reached both chambers',passed:'Passed both / pending governor',signed:'Signed by governor',vetoed:'Vetoed'};
 export function legend() {
-  const out=mk('div','');out.className='bill-key';out.setAttribute('aria-label','Bill status colors');
+  const out=mk('div','');out.className='bill-key';out.setAttribute('aria-label','Bill status colors');out.setAttribute('role','group');
+  const title=mk('strong','Bill status');title.className='bill-key-title';out.append(title);
   for(const [key,label] of Object.entries(labels)) {const span=mk('span',label);span.className=key;out.append(span);}
   return out;
 }

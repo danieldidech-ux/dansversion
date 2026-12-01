@@ -31,7 +31,7 @@ export async function showSavedPage({params,url,root,render,onError}){
   const saved=await readSavedPage(params);
   if(saved){try{apply(saved);}catch{}}
   const ttl=params.get('view')==='statutes'?300000:60000;
-  if(current&&Date.now()-Date.parse(current.retrievedAt)<ttl)return;
+  if(current&&(params.get('view')==='publicact'||Date.now()-Date.parse(current.retrievedAt)<ttl))return;
   // Rendering is independent of upstream latency, including on a first visit.
   const refresh=(async()=>{try{const response=await fetch(url,{signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Official source unavailable');const data=await response.json();if(!valid(data))throw Error('Invalid official record');apply(data);void rememberPage(params,data);}catch{if(!current)onError();}})();
   if(!current)await refresh;

@@ -1,3 +1,4 @@
+import {currentAssembly,historicalAssembly,frozenSnapshot} from './assembly-lifecycle.mjs';
 import {sourceLinks} from '../../source-links.mjs';
 import {assemblyFor} from './assemblies.mjs';
 import {createHash} from 'node:crypto';
@@ -5,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 
 export function archiveTarget(number,value='/Legislation') {
-  const assembly=assemblyFor(number);if(!assembly||assembly.number===104)throw Error('Invalid historical assembly');
+  const assembly=assemblyFor(number);if(!assembly||!Number.isInteger(assembly.id)||assembly.number>currentAssembly()||(assembly.number===104&&!historicalAssembly(104)))throw Error('Invalid historical assembly');
   const url=new URL(value,'https://www.ilga.gov');
   if(url.protocol!=='https:'||!['www.ilga.gov','ilga.gov','lrb.ilga.gov'].includes(url.hostname)||url.username||url.password||url.port)throw Error('Invalid archive source');
   if(!/^\/(?:Legislation(?:\/|$)|(?:House|Senate)\/(?:Members|Committees|Hearings|Rules|Schedules|Journals|Transcripts|AudioVideo)(?:\/|$)|Reports(?:\/|$)|Search(?:\/|$)|Documents\/|Uploads\/)/i.test(url.pathname))throw Error('Unsupported archive source');
@@ -50,7 +51,9 @@ export async function archiveRecord(number,value,loadPage,{fresh=false}={}) {
       records.delete(key);records.set(key,data);while(records.size>80)records.delete(records.keys().next().value);return data;
     })().finally(()=>pending.delete(key));pending.set(key,task);return task;
   }
-  if(saved&&!fresh){if(Date.now()-Date.parse(saved.retrievedAt)>86400000)void refresh().catch(()=>{});return saved;}
+  // Closed assemblies are immutable snapshots, including explicit client refreshes.
+  if(saved&&frozenSnapshot(number,saved.retrievedAt))return saved;
+  if(saved&&!fresh){if(Date.now()-Date.parse(saved.retrievedAt)>60000)void refresh().catch(()=>{});return saved;}
   return refresh();
 }
 

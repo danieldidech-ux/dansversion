@@ -1,0 +1,25 @@
+name: Save complete historical bill records
+on:
+  push:
+    branches: ['build/archive-bill-snapshots']
+    paths: ['scripts/repair-archive-bills.mjs','scripts/capture-archive-bills.mjs','.github/workflows/capture-archive-bills.yml']
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/repair-archive-bills.mjs
+      - name: Save snapshots
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/classic/archive-bills
+          git diff --cached --quiet || git commit -m 'Save assembly-scoped historical bill snapshots and status indexes'
+          git push origin HEAD:build/archive-bill-snapshots

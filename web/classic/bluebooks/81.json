@@ -1,0 +1,2138 @@
+{
+  "ga": 81,
+  "edition": "1979–1980",
+  "bookId": 38685,
+  "publisher": "Illinois Secretary of State",
+  "repository": "Illinois State Library · Illinois Digital Archives",
+  "coverage": "Roster as published in the 1979–1980 Illinois Blue Book. Later membership changes may not be reflected.",
+  "members": {
+    "Senate": [
+      {
+        "id": "senate-7-becker-leonard-f",
+        "name": "Leonard F. Becker",
+        "sortName": "Becker, Leonard F.",
+        "district": 7,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-11-berman-arthur-l",
+        "name": "Arthur L. Berman",
+        "sortName": "Berman, Arthur L.",
+        "district": 11,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-32-berning-karl",
+        "name": "Karl Berning",
+        "sortName": "Berning, Karl",
+        "district": 32,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-46-bloom-prescott-e",
+        "name": "Prescott E. Bloom",
+        "sortName": "Bloom, Prescott E.",
+        "district": 46,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-41-bowers-jack-e",
+        "name": "Jack E. Bowers",
+        "sortName": "Bowers, Jack E.",
+        "district": 41,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-54-bruce-terry-l",
+        "name": "Terry L. Bruce",
+        "sortName": "Bruce, Terry L.",
+        "district": 54,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-58-buzbee-kenneth-v",
+        "name": "Kenneth V. Buzbee",
+        "sortName": "Buzbee, Kenneth V.",
+        "district": 58,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-15-carroll-howard-w",
+        "name": "Howard W. Carroll",
+        "sortName": "Carroll, Howard W.",
+        "district": 15,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-29-chew-charles-jr",
+        "name": "Charles Chew, Jr.",
+        "sortName": "Chew, Charles, Jr.",
+        "district": 29,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-53-coffey-max-e",
+        "name": "Max E. Coffey",
+        "sortName": "Coffey, Max E.",
+        "district": 53,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-21-collins-grant-earlean",
+        "name": "Earlean Collins-Grant",
+        "sortName": "Collins-Grant, Earlean",
+        "district": 21,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-20-d-arco-john-a-jr",
+        "name": "John A. D'Arco, Jr.",
+        "sortName": "D'Arco, John A., Jr.",
+        "district": 20,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-23-daley-richard-m",
+        "name": "Richard M. Daley",
+        "sortName": "Daley, Richard M.",
+        "district": 23,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-50-davidson-john-a",
+        "name": "John A. Davidson",
+        "sortName": "Davidson, John A.",
+        "district": 50,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-10-deangelis-aldo-a",
+        "name": "Aldo A. DeAngelis",
+        "sortName": "DeAngelis, Aldo A.",
+        "district": 10,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-49-demuzio-vince",
+        "name": "Vince Demuzio",
+        "sortName": "Demuzio, Vince",
+        "district": 49,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-55-donnewald-james-h",
+        "name": "James H. Donnewald",
+        "sortName": "Donnewald, James H.",
+        "district": 55,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-16-egan-robert-j",
+        "name": "Robert J. Egan",
+        "sortName": "Egan, Robert J.",
+        "district": 16,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-2-friedland-john-e",
+        "name": "John E. Friedland",
+        "sortName": "Friedland, John E.",
+        "district": 2,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-31-geo-karis-adeline",
+        "name": "Adeline Geo-Karis",
+        "sortName": "Geo-Karis, Adeline",
+        "district": 31,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-35-gitz-james",
+        "name": "James Gitz",
+        "sortName": "Gitz, James",
+        "district": 35,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-38-grotberg-john-e",
+        "name": "John E. Grotberg",
+        "sortName": "Grotberg, John E.",
+        "district": 38,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-57-hall-kenneth",
+        "name": "Kenneth Hall",
+        "sortName": "Hall, Kenneth",
+        "district": 57,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-59-johns-gene",
+        "name": "Gene Johns",
+        "sortName": "Johns, Gene",
+        "district": 59,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-28-joyce-jeremiah",
+        "name": "Jeremiah Joyce",
+        "sortName": "Joyce, Jeremiah",
+        "district": 28,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-43-joyce-jerome-j",
+        "name": "Jerome J. Joyce",
+        "sortName": "Joyce, Jerome J.",
+        "district": 43,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-1-keats-roger",
+        "name": "Roger Keats",
+        "sortName": "Keats, Roger",
+        "district": 1,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-48-knuppel-john-l",
+        "name": "John L. Knuppel",
+        "sortName": "Knuppel, John L.",
+        "district": 48,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-25-lemke-leroy-walter",
+        "name": "LeRoy Walter Lemke",
+        "sortName": "Lemke, LeRoy Walter",
+        "district": 25,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-44-maitland-john-w-jr",
+        "name": "John W. Maitland, Jr.",
+        "sortName": "Maitland, John W. , Jr.",
+        "district": 44,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-30-maragos-samuel-c",
+        "name": "Samuel C. Maragos",
+        "sortName": "Maragos, Samuel C.",
+        "district": 30,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-34-martin-lynn",
+        "name": "Lynn Martin",
+        "sortName": "Martin, Lynn",
+        "district": 34,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-22-mclendon-james-a",
+        "name": "James A. McLendon",
+        "sortName": "McLendon, James A.",
+        "district": 22,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-47-mcmillan-kenneth-g",
+        "name": "Kenneth G. McMillan",
+        "sortName": "McMillan, Kenneth G.",
+        "district": 47,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-12-merlo-john",
+        "name": "John Merlo",
+        "sortName": "Merlo, John",
+        "district": 12,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-39-mitchler-robert-w",
+        "name": "Robert W. Mitchler",
+        "sortName": "Mitchler, Robert W.",
+        "district": 39,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-9-moore-don-a",
+        "name": "Don A. Moore",
+        "sortName": "Moore, Don A.",
+        "district": 9,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-17-nash-steven-g",
+        "name": "Steven G. Nash",
+        "sortName": "Nash, Steven G.",
+        "district": 17,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-19-nedza-edward-a",
+        "name": "Edward A. Nedza",
+        "sortName": "Nedza, Edward A.",
+        "district": 19,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-14-nega-walter",
+        "name": "Walter Nega",
+        "sortName": "Nega, Walter",
+        "district": 14,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-13-netsch-dawn-clark",
+        "name": "Dawn Clark Netsch",
+        "sortName": "Netsch, Dawn Clark",
+        "district": 13,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-24-newhouse-richard-h-jr",
+        "name": "Richard H. Newhouse, Jr.",
+        "sortName": "Newhouse, Richard H. , Jr.",
+        "district": 24,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-4-nimrod-john-j",
+        "name": "John J. Nimrod",
+        "sortName": "Nimrod, John J.",
+        "district": 4,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-8-ozinga-frank-m",
+        "name": "Frank M. Ozinga",
+        "sortName": "Ozinga, Frank M.",
+        "district": 8,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-40-philip-james-pate",
+        "name": "James \"Pate\" Philip",
+        "sortName": "Philip, James \"Pate\"",
+        "district": 40,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-3-regner-david-j",
+        "name": "David J. Regner",
+        "sortName": "Regner, David J.",
+        "district": 3,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-6-rhoads-mark-q",
+        "name": "Mark Q. Rhoads",
+        "sortName": "Rhoads, Mark Q.",
+        "district": 6,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-18-rock-philip-j",
+        "name": "Philip J. Rock",
+        "sortName": "Rock, Philip J.",
+        "district": 18,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-51-rupp-james-h",
+        "name": "James H. Rupp",
+        "sortName": "Rupp, James H.",
+        "district": 51,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-42-sangmeister-george-e",
+        "name": "George E. Sangmeister",
+        "sortName": "Sangmeister, George E.",
+        "district": 42,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-27-savickas-frank-d",
+        "name": "Frank D. Savickas",
+        "sortName": "Savickas, Frank D.",
+        "district": 27,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-33-schaffer-jack",
+        "name": "Jack Schaffer",
+        "sortName": "Schaffer, Jack",
+        "district": 33,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-37-shapiro-david-c",
+        "name": "David C. Shapiro",
+        "sortName": "Shapiro, David C.",
+        "district": 37,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-45-sommer-roger-a",
+        "name": "Roger A. Sommer",
+        "sortName": "Sommer, Roger A.",
+        "district": 45,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-56-vadalabene-sam-m",
+        "name": "Sam M. Vadalabene",
+        "sortName": "Vadalabene, Sam M.",
+        "district": 56,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-5-walsh-richard-a",
+        "name": "Richard A. Walsh",
+        "sortName": "Walsh, Richard A.",
+        "district": 5,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-26-washington-harold",
+        "name": "Harold Washington",
+        "sortName": "Washington, Harold",
+        "district": 26,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-52-weaver-stanley-b",
+        "name": "Stanley B. Weaver",
+        "sortName": "Weaver, Stanley B.",
+        "district": 52,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "senate-36-wooten-don",
+        "name": "Don Wooten",
+        "sortName": "Wooten, Don",
+        "district": 36,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      }
+    ],
+    "House": [
+      {
+        "id": "house-14-abramson-michael-a",
+        "name": "Michael A. Abramson",
+        "sortName": "Abramson, Michael A.",
+        "district": 14,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-45-ackerman-john-jay",
+        "name": "John \"Jay\" Ackerman",
+        "sortName": "Ackerman, John \"Jay\"",
+        "district": 45,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-26-alexander-ethel-skyles",
+        "name": "Ethel Skyles Alexander",
+        "sortName": "Alexander, Ethel Skyles",
+        "district": 26,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-45-anderson-donald-b",
+        "name": "Donald B. Anderson",
+        "sortName": "Anderson, Donald B.",
+        "district": 45,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-30-balanoff-miriam",
+        "name": "Miriam Balanoff",
+        "sortName": "Balanoff, Miriam",
+        "district": 30,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-8-barnes-jane-m",
+        "name": "Jane M. Barnes",
+        "sortName": "Barnes, Jane M.",
+        "district": 8,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-27-beatty-john-j",
+        "name": "John J. Beatty",
+        "sortName": "Beatty, John J.",
+        "district": 27,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-36-bell-timothy",
+        "name": "Timothy Bell",
+        "sortName": "Bell, Timothy",
+        "district": 36,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-25-bianco-phillip",
+        "name": "Phillip Bianco",
+        "sortName": "Bianco, Phillip",
+        "district": 25,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-58-birchler-vincent-a",
+        "name": "Vincent A. Birchler",
+        "sortName": "Birchler, Vincent A.",
+        "district": 58,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-1-birkinbine-john-l",
+        "name": "John L. Birkinbine",
+        "sortName": "Birkinbine, John L.",
+        "district": 1,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-5-bluthardt-edward-e",
+        "name": "Edward E. Bluthardt",
+        "sortName": "Bluthardt, Edward E.",
+        "district": 5,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-51-borchers-webber",
+        "name": "Webber Borchers",
+        "sortName": "Borchers, Webber",
+        "district": 51,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-6-boucek-emil-j",
+        "name": "Emil J. Boucek",
+        "sortName": "Boucek, Emil J.",
+        "district": 6,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-54-bower-glen",
+        "name": "Glen Bower",
+        "sortName": "Bower, Glen",
+        "district": 54,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-11-bowman-woods",
+        "name": "Woods Bowman",
+        "sortName": "Bowman, Woods",
+        "district": 11,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-44-bradley-gerald-a",
+        "name": "Gerald A. Bradley",
+        "sortName": "Bradley, Gerald A.",
+        "district": 44,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-24-braun-carol-moseley",
+        "name": "Carol Moseley Braun",
+        "sortName": "Braun, Carol Moseley",
+        "district": 24,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-38-breslin-peg-mcdonnell",
+        "name": "Peg McDonnell Breslin",
+        "sortName": "Breslin, Peg McDonnell",
+        "district": 38,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-54-brummer-richard-h",
+        "name": "Richard H. Brummer",
+        "sortName": "Brummer, Richard H.",
+        "district": 54,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-22-bullock-larry-s",
+        "name": "Larry S. Bullock",
+        "sortName": "Bullock, Larry S.",
+        "district": 22,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-33-burnidge-richard-c",
+        "name": "Richard C. Burnidge",
+        "sortName": "Burnidge, Richard C.",
+        "district": 33,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-53-campbell-charles-m",
+        "name": "Charles M. Campbell",
+        "sortName": "Campbell, Charles M.",
+        "district": 53,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-16-capparelli-ralph-c",
+        "name": "Ralph C. Capparelli",
+        "sortName": "Capparelli, Ralph C.",
+        "district": 16,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-19-capuzi-louis-f",
+        "name": "Louis F. Capuzi",
+        "sortName": "Capuzi, Louis F.",
+        "district": 19,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-39-casey-robert-f",
+        "name": "Robert F. Casey",
+        "sortName": "Casey, Robert F.",
+        "district": 39,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-22-catania-susan",
+        "name": "Susan Catania",
+        "sortName": "Catania, Susan",
+        "district": 22,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-3-chapman-eugenia-s",
+        "name": "Eugenia S. Chapman",
+        "sortName": "Chapman, Eugenia S.",
+        "district": 3,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-43-christensen-ray-a",
+        "name": "Ray A. Christensen",
+        "sortName": "Christensen, Ray A.",
+        "district": 43,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-30-collins-philip-w",
+        "name": "Philip W. Collins",
+        "sortName": "Collins, Philip W.",
+        "district": 30,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-18-conti-elmer-w",
+        "name": "Elmer W. Conti",
+        "sortName": "Conti, Elmer W.",
+        "district": 18,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-12-cullerton-john-j",
+        "name": "John J. Cullerton",
+        "sortName": "Cullerton, John J.",
+        "district": 12,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-24-currie-barbara-flynn",
+        "name": "Barbara Flynn Currie",
+        "sortName": "Currie, Barbara Flynn",
+        "district": 24,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-40-daniels-lee-a",
+        "name": "Lee A. Daniels",
+        "sortName": "Daniels, Lee A.",
+        "district": 40,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-36-darrow-clarence-a",
+        "name": "Clarence A. Darrow",
+        "sortName": "Darrow, Clarence A.",
+        "district": 36,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-42-davis-jack-d",
+        "name": "Jack D. Davis",
+        "sortName": "Davis, Jack D.",
+        "district": 42,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-30-dawson-glenn-v",
+        "name": "Glenn V. Dawson",
+        "sortName": "Dawson, Glenn V.",
+        "district": 30,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-32-deuster-donald-e",
+        "name": "Donald E. Deuster",
+        "sortName": "Deuster, Donald E.",
+        "district": 32,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-18-diprima-lawrence",
+        "name": "Lawrence DiPrima",
+        "sortName": "DiPrima, Lawrence",
+        "district": 18,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-20-domico-marco",
+        "name": "Marco Domico",
+        "sortName": "Domico, Marco",
+        "district": 20,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-51-donovan-tim",
+        "name": "Tim Donovan",
+        "sortName": "Donovan, Tim",
+        "district": 51,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-18-doyle-edward-a",
+        "name": "Edward A. Doyle",
+        "sortName": "Doyle, Edward A.",
+        "district": 18,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-51-dunn-john-f",
+        "name": "John F. Dunn",
+        "sortName": "Dunn, John F.",
+        "district": 51,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-58-dunn-ralph",
+        "name": "Ralph Dunn",
+        "sortName": "Dunn, Ralph",
+        "district": 58,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-41-dyer-mrs-robert-c",
+        "name": "Mrs. Robert C. Dyer",
+        "sortName": "Dyer, Mrs. Robert C.",
+        "district": 41,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-37-ebbesen-joseph-b",
+        "name": "Joseph B. Ebbesen",
+        "sortName": "Ebbesen, Joseph B.",
+        "district": 37,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-24-epton-bernard-e",
+        "name": "Bernard E. Epton",
+        "sortName": "Epton, Bernard E.",
+        "district": 24,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-29-ewell-raymond-w",
+        "name": "Raymond W. Ewell",
+        "sortName": "Ewell, Raymond W.",
+        "district": 29,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-38-ewing-thomas-w",
+        "name": "Thomas W. Ewing",
+        "sortName": "Ewing, Thomas W.",
+        "district": 38,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-14-farley-bruce-a",
+        "name": "Bruce A. Farley",
+        "sortName": "Farley, Bruce A.",
+        "district": 14,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-57-flinn-monroe-l",
+        "name": "Monroe L. Flinn",
+        "sortName": "Flinn, Monroe L.",
+        "district": 57,
+        "party": "Democrat",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-31-frederick-virginia-e",
+        "name": "Virginia E. Frederick",
+        "sortName": "Frederick, Virginia E.",
+        "district": 31,
+        "party": "Republican",
+        "rosterId": 38086,
+        "rosterPage": 58
+      },
+      {
+        "id": "house-55-friedrich-dwight-p",
+        "name": "Dwight P. Friedrich",
+        "sortName": "Friedrich, Dwight P.",
+        "district": 55,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-29-gaines-charles-e",
+        "name": "Charles E. Gaines",
+        "sortName": "Gaines, Charles E.",
+        "district": 29,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-19-garmisa-benedict",
+        "name": "Benedict Garmisa",
+        "sortName": "Garmisa, Benedict",
+        "district": 19,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-10-getty-l-michael",
+        "name": "L. Michael Getty",
+        "sortName": "Getty, L. Michael",
+        "district": 10,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-34-giorgi-j",
+        "name": "E. J. Giorgi",
+        "sortName": "Giorgi, E. J.",
+        "district": 34,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-22-goodwin-quentin-j",
+        "name": "Quentin J. Goodwin",
+        "sortName": "Goodwin, Quentin J.",
+        "district": 22,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-15-greiman-alan-j",
+        "name": "Alan J. Greiman",
+        "sortName": "Greiman, Alan J.",
+        "district": 15,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-31-griesheimer-ronald-e",
+        "name": "Ronald E. Griesheimer",
+        "sortName": "Griesheimer, Ronald E.",
+        "district": 31,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-10-grossi-patrick-s",
+        "name": "Patrick S. Grossi",
+        "sortName": "Grossi, Patrick S.",
+        "district": 10,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-34-hallock-john-w-jr",
+        "name": "John W. Hallock, Jr.",
+        "sortName": "Hallock, John W. , Jr.",
+        "district": 34,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-1-hallstrom-mary-jeanne",
+        "name": "Mary Jeanne Hallstrom",
+        "sortName": "Hallstrom, Mary Jeanne",
+        "district": 1,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-33-hanahan-thomas-j",
+        "name": "Thomas J. Hanahan",
+        "sortName": "Hanahan, Thomas J.",
+        "district": 33,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-49-hannig-gary",
+        "name": "Gary Hannig",
+        "sortName": "Hannig, Gary",
+        "district": 49,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-59-harris-william-l",
+        "name": "William L. Harris",
+        "sortName": "Harris, William L.",
+        "district": 59,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-21-henry-william",
+        "name": "William Henry",
+        "sortName": "Henry, William",
+        "district": 21,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-40-hoffman-gene-l",
+        "name": "Gene L. Hoffman",
+        "sortName": "Hoffman, Gene L.",
+        "district": 40,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-38-hoxsey-betty-j",
+        "name": "Betty J. Hoxsey",
+        "sortName": "Hoxsey, Betty J.",
+        "district": 38,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-41-hudson-george",
+        "name": "George Hudson",
+        "sortName": "Hudson, George",
+        "district": 41,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-20-huff-douglas-jr",
+        "name": "Douglas Huff, Jr.",
+        "sortName": "Huff, Douglas, Jr.",
+        "district": 20,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-8-huskey-herbert-v",
+        "name": "Herbert V. Huskey",
+        "sortName": "Huskey, Herbert V.",
+        "district": 8,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-4-jaffe-aaron",
+        "name": "Aaron Jaffe",
+        "sortName": "Jaffe, Aaron",
+        "district": 4,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-52-johnson-timothy-v",
+        "name": "Timothy V. Johnson",
+        "sortName": "Johnson, Timothy V.",
+        "district": 52,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-28-jones-emil-jr",
+        "name": "Emil Jones, Jr.",
+        "sortName": "Jones, Emil, Jr.",
+        "district": 28,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-50-jones-j-david",
+        "name": "J. David Jones",
+        "sortName": "Jones, J. David",
+        "district": 50,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-50-kane-douglas-n",
+        "name": "Douglas N. Kane",
+        "sortName": "Kane, Douglas N.",
+        "district": 50,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-2-karpiel-doris",
+        "name": "Doris Karpiel",
+        "sortName": "Karpiel, Doris",
+        "district": 2,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-1-katz-harold-a",
+        "name": "Harold A. Katz",
+        "sortName": "Katz, Harold A.",
+        "district": 1,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-28-keane-james-f",
+        "name": "James F. Keane",
+        "sortName": "Keane, James F.",
+        "district": 28,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-9-kelly-richard-f-jr",
+        "name": "Richard F. Kelly, Jr.",
+        "sortName": "Kelly, Richard F., Jr.",
+        "district": 9,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-48-kent-mary-lou",
+        "name": "Mary Lou Kent",
+        "sortName": "Kent, Mary Lou",
+        "district": 48,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-7-klosak-henry-j",
+        "name": "Henry J. Klosak",
+        "sortName": "Klosak, Henry J.",
+        "district": 7,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-25-kornowicz-edmund-e",
+        "name": "Edmund E. Kornowicz",
+        "sortName": "Kornowicz, Edmund E.",
+        "district": 25,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-16-kosinski-roman-j",
+        "name": "Roman J. Kosinski",
+        "sortName": "Kosinski, Roman J.",
+        "district": 16,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-23-krska-robert-t",
+        "name": "Robert T. Krska",
+        "sortName": "Krska, Robert T.",
+        "district": 23,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-27-kucharski-edmund-f",
+        "name": "Edmund F. Kucharski",
+        "sortName": "Kucharski, Edmund F.",
+        "district": 27,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-19-kulas-myron-j",
+        "name": "Myron J. Kulas",
+        "sortName": "Kulas, Myron J.",
+        "district": 19,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-15-laurino-william-j",
+        "name": "William J. Laurino",
+        "sortName": "Laurino, William J.",
+        "district": 15,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-17-lechowicz-thaddeus",
+        "name": "Thaddeus Lechowicz",
+        "sortName": "Lechowicz, Thaddeus",
+        "district": 17,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-42-leinenweber-harry-d",
+        "name": "Harry D. Leinenweber",
+        "sortName": "Leinenweber, Harry D.",
+        "district": 42,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-17-leon-john-f",
+        "name": "John F. Leon",
+        "sortName": "Leon, John F.",
+        "district": 17,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-5-leverenz-ted-e",
+        "name": "Ted E. Leverenz",
+        "sortName": "Leverenz, Ted E.",
+        "district": 5,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-3-macdonald-virginia-b",
+        "name": "Virginia B. Macdonald",
+        "sortName": "Macdonald, Virginia B.",
+        "district": 3,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-27-madigan-michael-j",
+        "name": "Michael J. Madigan",
+        "sortName": "Madigan, Michael J.",
+        "district": 27,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-9-mahar-william-f",
+        "name": "William F. Mahar",
+        "sortName": "Mahar, William F.",
+        "district": 9,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-23-margalus-william-a",
+        "name": "William A. Margalus",
+        "sortName": "Margalus, William A.",
+        "district": 23,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-12-marovitz-william-a",
+        "name": "William A. Marovitz",
+        "sortName": "Marovitz, William A.",
+        "district": 12,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-31-matijevich-john-s",
+        "name": "John S. Matijevich",
+        "sortName": "Matijevich, John S.",
+        "district": 31,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-7-matula-paul-j",
+        "name": "Paul J. Matula",
+        "sortName": "Matula, Paul J.",
+        "district": 7,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-37-mautino-richard-a",
+        "name": "Richard A. Mautino",
+        "sortName": "Mautino, Richard A.",
+        "district": 37,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-16-mcauliffe-roger-p",
+        "name": "Roger P. McAuliffe",
+        "sortName": "McAuliffe, Roger P.",
+        "district": 16,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-43-mcbroom-edward",
+        "name": "Edward McBroom",
+        "sortName": "McBroom, Edward",
+        "district": 43,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-48-mcclain-michael-f",
+        "name": "Michael F. McClain",
+        "sortName": "McClain, Michael F.",
+        "district": 48,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-11-mccourt-james-p",
+        "name": "James P. McCourt",
+        "sortName": "McCourt, James P.",
+        "district": 11,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-47-mcgrew-samuel-m",
+        "name": "Samuel M. McGrew",
+        "sortName": "McGrew, Samuel M.",
+        "district": 47,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-47-mcmaster-a-t",
+        "name": "A. T. McMaster",
+        "sortName": "McMaster, A. T.",
+        "district": 47,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-56-mcpike-jim",
+        "name": "Jim McPike",
+        "sortName": "McPike, Jim",
+        "district": 56,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-28-meyer-j-theodore",
+        "name": "J. Theodore Meyer",
+        "sortName": "Meyer, J. Theodore",
+        "district": 28,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-21-molloy-vincent-e",
+        "name": "Vincent E. Molloy",
+        "sortName": "Molloy, Vincent E.",
+        "district": 21,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-2-mugalian-richard-a",
+        "name": "Richard A. Mugalian",
+        "sortName": "Mugalian, Richard A.",
+        "district": 2,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-35-mulcahey-richard",
+        "name": "Richard Mulcahey",
+        "sortName": "Mulcahey, Richard",
+        "district": 35,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-39-murphy-lawrence",
+        "name": "Lawrence Murphy",
+        "sortName": "Murphy, Lawrence",
+        "district": 39,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-47-neff-clarence-e",
+        "name": "Clarence E. Neff",
+        "sortName": "Neff, Clarence E.",
+        "district": 47,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-13-o-brien-daniel-p",
+        "name": "Daniel P. O'Brien",
+        "sortName": "O'Brien, Daniel P.",
+        "district": 13,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-50-oblinger-josephine",
+        "name": "Josephine Oblinger",
+        "sortName": "Oblinger, Josephine",
+        "district": 50,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-21-patrick-langdon",
+        "name": "Langdon Patrick",
+        "sortName": "Patrick, Langdon",
+        "district": 21,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-7-pechous-robert-c",
+        "name": "Robert C. Pechous",
+        "sortName": "Pechous, Robert C.",
+        "district": 7,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-15-peters-peter-p",
+        "name": "Peter P. Peters",
+        "sortName": "Peters, Peter P.",
+        "district": 15,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-10-piel-robert-j",
+        "name": "Robert J. Piel",
+        "sortName": "Piel, Robert J.",
+        "district": 10,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-32-pierce-daniel-m",
+        "name": "Daniel M. Pierce",
+        "sortName": "Pierce, Daniel M.",
+        "district": 32,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-36-polk-ben",
+        "name": "Ben Polk",
+        "sortName": "Polk, Ben",
+        "district": 36,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-26-pouncey-taylor",
+        "name": "Taylor Pouncey",
+        "sortName": "Pouncey, Taylor",
+        "district": 26,
+        "party": "Independent",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-11-preston-lee-s",
+        "name": "Lee S. Preston",
+        "sortName": "Preston, Lee S.",
+        "district": 11,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-4-pullen-penny",
+        "name": "Penny Pullen",
+        "sortName": "Pullen, Penny",
+        "district": 4,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-59-rea-james",
+        "name": "James Rea",
+        "sortName": "Rea, James",
+        "district": 59,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-40-redmond-william-a",
+        "name": "William A. Redmond",
+        "sortName": "Redmond, William A.",
+        "district": 40,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-32-reed-betty-lou",
+        "name": "Betty Lou Reed",
+        "sortName": "Reed, Betty Lou",
+        "district": 32,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-49-reilly-jim",
+        "name": "Jim Reilly",
+        "sortName": "Reilly, Jim",
+        "district": 49,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-58-richmond-bruce",
+        "name": "Bruce Richmond",
+        "sortName": "Richmond, Bruce",
+        "district": 58,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-35-rigney-harlan",
+        "name": "Harlan Rigney",
+        "sortName": "Rigney, Harlan",
+        "district": 35,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-54-robbins-clyde",
+        "name": "Clyde Robbins",
+        "sortName": "Robbins, Clyde",
+        "district": 54,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-14-ronan-alfred",
+        "name": "Alfred Ronan",
+        "sortName": "Ronan, Alfred",
+        "district": 14,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-44-ropp-gordon",
+        "name": "Gordon Ropp",
+        "sortName": "Ropp, Gordon",
+        "district": 44,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-43-ryan-george-h",
+        "name": "George H. Ryan",
+        "sortName": "Ryan, George H.",
+        "district": 43,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-13-sandquist-elroy-c-jr",
+        "name": "Elroy C. Sandquist, Jr.",
+        "sortName": "Sandquist, Elroy C., Jr.",
+        "district": 13,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-52-satterthwaite-helen-f",
+        "name": "Helen F. Satterthwaite",
+        "sortName": "Satterthwaite, Helen F.",
+        "district": 52,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-48-schisler-gale",
+        "name": "Gale Schisler",
+        "sortName": "Schisler, Gale",
+        "district": 48,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-4-schlickman-eugene-f",
+        "name": "Eugene F. Schlickman",
+        "sortName": "Schlickman, Eugene F.",
+        "district": 4,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-41-schneider-j-glenn",
+        "name": "J. Glenn Schneider",
+        "sortName": "Schneider, J. Glenn",
+        "district": 41,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-39-schoeberlein-allan-l",
+        "name": "Allan L. Schoeberlein",
+        "sortName": "Schoeberlein, Allan L.",
+        "district": 39,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-46-schraeder-fred-j",
+        "name": "Fred J. Schraeder",
+        "sortName": "Schraeder, Fred J.",
+        "district": 46,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-37-schuneman-calvin-w",
+        "name": "Calvin W. Schuneman",
+        "sortName": "Schuneman, Calvin W.",
+        "district": 37,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-49-sharp-john-f",
+        "name": "John F. Sharp",
+        "sortName": "Sharp, John F.",
+        "district": 49,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-34-simms-w-timothy",
+        "name": "W. Timothy Simms",
+        "sortName": "Simms, W. Timothy",
+        "district": 34,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-33-skinner-calvin-l-jr",
+        "name": "Calvin L. Skinner, Jr.",
+        "sortName": "Skinner, Calvin L., Jr.",
+        "district": 33,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-55-slape-michael",
+        "name": "Michael Slape",
+        "sortName": "Slape, Michael",
+        "district": 55,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-2-stanley-roger-c",
+        "name": "Roger C. Stanley",
+        "sortName": "Stanley, Roger C.",
+        "district": 2,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-20-stearney-ronald-a",
+        "name": "Ronald A. Stearney",
+        "sortName": "Stearney, Ronald A.",
+        "district": 20,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-9-steczo-terry-a",
+        "name": "Terry A. Steczo",
+        "sortName": "Steczo, Terry A.",
+        "district": 9,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-56-steele-everett-g",
+        "name": "Everett G. Steele",
+        "sortName": "Steele, Everett G.",
+        "district": 56,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-57-stiehl-celeste-m",
+        "name": "Celeste M. Stiehl",
+        "sortName": "Stiehl, Celeste M.",
+        "district": 57,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-53-stuffle-larry-r",
+        "name": "Larry R. Stuffle",
+        "sortName": "Stuffle, Larry R.",
+        "district": 53,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-46-sumner-mary-lou",
+        "name": "Mary Lou Sumner",
+        "sortName": "Sumner, Mary Lou",
+        "district": 46,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-35-swanstrom-nord-l",
+        "name": "Nord L. Swanstrom",
+        "sortName": "Swanstrom, Nord L.",
+        "district": 35,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-26-taylor-james-c",
+        "name": "James C. Taylor",
+        "sortName": "Taylor, James C.",
+        "district": 26,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-12-telcser-arthur-a",
+        "name": "Arthur A. Telcser",
+        "sortName": "Telcser, Arthur A.",
+        "district": 12,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-25-terzich-robert-m-sr",
+        "name": "Robert M. Terzich, Sr.",
+        "sortName": "Terzich, Robert M., Sr.",
+        "district": 25,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-3-totten-donald-l",
+        "name": "Donald L. Totten",
+        "sortName": "Totten, Donald L.",
+        "district": 3,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-46-tuerk-fred-j",
+        "name": "Fred J. Tuerk",
+        "sortName": "Tuerk, Fred J.",
+        "district": 46,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-42-van-duyne-leroy",
+        "name": "LeRoy Van Duyne",
+        "sortName": "Van Duyne, LeRoy",
+        "district": 42,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-44-vinson-sam",
+        "name": "Sam Vinson",
+        "sortName": "Vinson, Sam",
+        "district": 44,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-23-vitek-john-m",
+        "name": "John M. Vitek",
+        "sortName": "Vitek, John M.",
+        "district": 23,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-45-von-boeckman-james",
+        "name": "James Von Boeckman",
+        "sortName": "Von Boeckman, James",
+        "district": 45,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-6-walsh-william-d",
+        "name": "William D. Walsh",
+        "sortName": "Walsh, William D.",
+        "district": 6,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-55-watson-frank",
+        "name": "Frank Watson",
+        "sortName": "Watson, Frank",
+        "district": 55,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-13-white-jesse-c-jr",
+        "name": "Jesse C. White, Jr.",
+        "sortName": "White, Jesse C. , Jr.",
+        "district": 13,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-52-wikoff-virgil-c",
+        "name": "Virgil C. Wikoff",
+        "sortName": "Wikoff, Virgil C.",
+        "district": 52,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-6-wilier-anne",
+        "name": "Anne Willer",
+        "sortName": "Willer, Anne",
+        "district": 6,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-5-williams-jack-b",
+        "name": "Jack B. Williams",
+        "sortName": "Williams, Jack B.",
+        "district": 5,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-29-williamson-clarence",
+        "name": "Clarence Williamson",
+        "sortName": "Williamson, Clarence",
+        "district": 29,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-59-winchester-robert-c",
+        "name": "Robert C. Winchester",
+        "sortName": "Winchester, Robert C.",
+        "district": 59,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-17-wolf-jacob-john",
+        "name": "Jacob John Wolf",
+        "sortName": "Wolf, Jacob John",
+        "district": 17,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-56-wolf-sam",
+        "name": "Sam Wolf",
+        "sortName": "Wolf, Sam",
+        "district": 56,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-53-woodyard-harry",
+        "name": "Harry Woodyard",
+        "sortName": "Woodyard, Harry",
+        "district": 53,
+        "party": "Republican",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-57-younge-wyvetter-h",
+        "name": "Wyvetter H. Younge",
+        "sortName": "Younge, Wyvetter H.",
+        "district": 57,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      },
+      {
+        "id": "house-8-yourell-harry",
+        "name": "Harry Yourell",
+        "sortName": "Yourell, Harry",
+        "district": 8,
+        "party": "Democrat",
+        "rosterId": 38087,
+        "rosterPage": 59
+      }
+    ]
+  }
+}

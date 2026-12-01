@@ -1,3 +1,5 @@
+import {sourceLinks} from '../../source-links.mjs';
+import {assemblyContext} from './assembly-context.mjs';
 import {archiveRecord} from './archive-source.mjs';
 import {createSponsorBatches,savedSponsorRange} from './sponsor-batches.mjs';
 const sponsorReaders=new WeakMap();
@@ -14,7 +16,7 @@ const assets = new Map([
   ...['House','Senate'].map(chamber=>['/service-'+chamber+'.json',['service-'+chamber+'.json','application/json']]),
   ['/service-time.mjs',['service-time.mjs','text/javascript']],
   ['/public-acts.mjs', ['public-acts.mjs', 'text/javascript']],
-  ...['assemblies.mjs','archives.mjs','archive-cache.mjs','archive-index.mjs','member-roster.mjs','snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
+  ...['records.mjs','statute-citations.mjs','public-act.mjs','bootstrap.mjs','assembly-lifecycle.mjs','archive-sessions.mjs','bluebooks.mjs','bluebook-library.mjs','archive-bill-data.mjs','archive-colors.mjs','assemblies.mjs','archives.mjs','archive-cache.mjs','archive-index.mjs','member-roster.mjs','snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
   ['/bill-rows.mjs', ['bill-rows.mjs', 'text/javascript']],
   ['/classic.mjs', ['classic.mjs', 'text/javascript']],
   ['/reader-panels.mjs', ['../reader-panels.mjs', 'text/javascript']]
@@ -81,6 +83,11 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   if (!['GET','HEAD'].includes(req.method)) return answer(405,'','text/plain',{allow:'GET, HEAD'});
   if (url.pathname === '/classic') return answer(308,'','text/plain',{location:'/classic/'+url.search});
   const route = url.pathname.slice('/classic'.length);
+  if(/^\/records\/(?:\d{2,3}-(?:House|Senate)-(?:Journals|Transcripts)\.json|files\/[a-f0-9]{64}\.(?:pdf|json\.gz))$/.test(route)){
+    try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),route.endsWith('.pdf')?'application/pdf':route.endsWith('.gz')?'application/octet-stream':'application/json',{'cache-control':route.includes('/files/')?'public, max-age=31536000, immutable':'public, max-age=86400'});}catch{return answer(404);}
+  }
+  if(/^\/bluebooks\/(?:\d{2,3}-book\.json|(?:modern-)?catalog\.json|pages\/\d{2,3}\/\d+\.(?:jpg|pdf|json))$/.test(route)){try{const type=route.endsWith('.jpg')?'image/jpeg':route.endsWith('.pdf')?'application/pdf':'application/json';return answer(200,readFileSync(new URL('.'+route,import.meta.url)),type,{'cache-control':'public, max-age=86400'});}catch{return answer(404);}}
+  if(/^\/(?:bluebooks\/\d{2,3}\.json|archive-bills\/[A-Za-z0-9-]+\.json\.gz)$/.test(route)){try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),route.endsWith('.gz')?'application/octet-stream':'application/json',{'cache-control':'public, max-age=86400'});}catch{return answer(404);}}
   if(/^\/archive-snapshots\/[a-f0-9]{64}\.json\.gz$/.test(route)){
     try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),'application/octet-stream',{'cache-control':'public, max-age=86400'});}catch{return answer(404);}
   }
@@ -92,7 +99,9 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   const p=url.searchParams, type=p.get('type'), chamber=p.get('chamber');
   let result;
   try {
-    if(route==='/api/archive') {
+    if(route==='/api/assembly-context'){result=await assemblyContext(loadPage);
+    }else if(route==='/api/archive') {
+      if(Number(p.get('ga'))===105)await assemblyContext(loadPage);
       try{result=await archiveRecord(p.get('ga'),p.get('source')||'/Legislation',loadPage,{fresh:p.get('refresh')==='1'});}catch{return answer(502,'Historical record unavailable');}
     } else if (route === '/api/range-sponsors') {
       const first=numeric(p.get('first'),9999999),last=numeric(p.get('last'),9999999);
@@ -108,6 +117,21 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       const markup=official.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||official.html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
       if(!markup)throw Error('Constitution text unavailable');
       result={markup:markup.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),officialUrl:official.officialUrl,retrievedAt:official.retrievedAt};
+    } else if (route === '/api/public-act') {
+      const id=p.get('number');if(!/^\d{3}-\d{4}$/.test(id||'')||!Number(id.slice(0,3))||!Number(id.slice(4)))return answer(400,'Invalid Public Act');
+      const official=await loadPage('https://www.ilga.gov/Legislation/PublicActs/View/'+id);
+      const markup=official.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
+      if(!markup||!new RegExp('Public Act\\s*'+id).test(markup)||!markup.includes('billtextanchor'))return answer(502,'Public Act text unavailable');
+      result={markup:markup.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),officialUrl:official.officialUrl,retrievedAt:official.retrievedAt};
+      if(/too large for display/i.test(markup)){
+        const path=new RegExp('^/documents/legislation/PublicActs/0*'+Number(id.slice(0,3))+'/'+id+'\\.html?$','i');
+        const links=sourceLinks(markup,official.officialUrl),printPath='/legislation/publicacts/printerfriendly/'+id;
+        const source=links.find(u=>u.pathname.toLowerCase()===printPath&&!u.search&&!u.hash)||links.find(u=>['www.ilga.gov','ilga.gov'].includes(u.hostname)&&path.test(u.pathname)&&!u.search&&!u.hash);
+        if(!source)return answer(502,'Public Act full text unavailable');
+        const full=await loadPage(source.href),text=full.html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
+        if(!text||!new RegExp('Public Act\\s*'+id).test(text))return answer(502,'Public Act full text identity mismatch');
+        result.textMarkup=text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'');result.textUrl=full.officialUrl;
+      }
     } else if (route === '/api/acts') {
       const first = numeric(p.get('first'),99999);
       if (p.has('first') && (!first || first % 100 !== 1)) return answer(400,'Invalid public act range');
