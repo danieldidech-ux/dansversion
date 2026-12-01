@@ -1,5 +1,5 @@
 import {billUrl} from './bill-url.mjs';
-import {requestBill} from './bill-data.mjs';
+import {readBill} from './bill-data.mjs';
 import {mountBill,unmountBill} from './bill.mjs';
 export function installBillNavigation(){
   const root=document.getElementById('bill'),initialURL=location.href,initialTitle=document.title,initialRoute=document.documentElement.dataset.route;
@@ -13,7 +13,7 @@ export function installBillNavigation(){
     if(navigator.connection?.saveData||prefetching>=2)return;
     const u=destination(e.target.closest?.('a'));if(!u)return;
     const q=new URLSearchParams({type:u.searchParams.get('type'),number:u.searchParams.get('number')});
-    prefetching++;requestBill(q).catch(()=>{}).finally(()=>prefetching--);
+    prefetching++;readBill(q).catch(()=>{}).finally(()=>prefetching--);
   }
   for(const name of ['pointerover','focusin','pointerdown'])document.addEventListener(name,preload,{passive:true});
   let warmed=0;
