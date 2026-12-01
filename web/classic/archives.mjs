@@ -58,7 +58,7 @@ function copy(out,source,base,ga){
   copy(el,child,base,ga);out.append(el);
  }
 }
-const topics=[['Legislation & Laws',[['Bills & Resolutions','/Legislation'],['Public Acts','/Legislation/PublicActs']]],['Senate',[['Members','/Senate/Members/List'],['Committees','/Senate/Committees'],['Schedules','/Senate/Schedules'],['Rules','/Senate/Rules'],['Journals','/Senate/Journals'],['Transcripts','/Senate/Transcripts']]],['House',[['Members','/House/Members/List'],['Committees','/House/Committees'],['Schedules','/House/Schedules'],['Rules','/House/Rules'],['Journals','/House/Journals'],['Transcripts','/House/Transcripts']]],['Reports',[['Legislative Reports','/Reports']]]];
+const topics=[["Senate",[["Members","/Senate/Members/List"],["Committees","/Senate/Committees"],["Schedules","/Senate/Schedules"],["Rules","/Senate/Rules"],["Journals","/Senate/Journals"],["Transcripts","/Senate/Transcripts"]]],["House",[["Members","/House/Members/List"],["Committees","/House/Committees"],["Schedules","/House/Schedules"],["Rules","/House/Rules"],["Journals","/House/Journals"],["Transcripts","/House/Transcripts"]]],["Legislation & Laws",[["Bills & Resolutions","/Legislation"],["Public Acts","/Legislation/PublicActs"]]],["Reports",[["Legislative Reports","/Reports"]]]];
 function archiveHome(body,ga){
  const grid=node('div');grid.className='home archive-home';
  for(const [label,items] of topics){const section=node('section');section.className='group';section.append(node('h2',label));const links=node('div');links.className='links';for(const [label,source] of items)links.append(link(label,archiveHref(ga,source)));section.append(links);grid.append(section);}
