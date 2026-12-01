@@ -41,6 +41,9 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
         await open({view:'members',chamber});
         await list.first().waitFor();
         const names=await list.locator('td:first-child a').allTextContents();
+        // Live and saved directories can differ in honorifics (Paul Jacobs / Dr. Paul Jacobs).
+        // Sorting must preserve member identities and their order, not a stale display label.
+        const memberLinks=await list.locator('td:first-child a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
         if(chamber==='House')assert.match(names[0],/Ammons/);
         await page.locator('#sort').selectOption('Tenure');
         await page.locator('.tenure-value').first().waitFor({timeout:5000});
@@ -73,7 +76,7 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
         assert.ok(months.filter(n=>n>=0).length>names.length*.9);
         assert.deepEqual(months,[...months].sort((a,b)=>b-a));
         await page.locator('#sort').selectOption('Alphabetical');
-        assert.deepEqual(await list.locator('td:first-child a').allTextContents(),names);
+        assert.deepEqual(await list.locator('td:first-child a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),memberLinks);
         await list.first().locator('a').click();
         await pageBody.locator('time').waitFor();
         assert.ok(await pageBody.getByText('Sponsored legislation',{exact:true}).isVisible());
