@@ -57,3 +57,8 @@ Bills newly added after the capture may still need their first live read; subseq
 The public `/classic/api/media` endpoint accepts only House and Senate and reads fixed ILGA status endpoints. Requests are coalesced and cached for 15 seconds; failures clear Live indicators rather than displaying stale status as current. Bundled room links remain usable during outages. Polling pauses when the tab is hidden. Live media stays current across the assembly handover.
 
 Tests cover metadata validation, request coalescing, stale-status handling, phone/desktop navigation, separate-tab links, audio/video destinations, absence of embedded players, and the 105th assembly transition.
+
+
+### Live committee hearings
+
+Committee directories and current committee headings pulse green when ILGA reports today's hearing as OPEN and its room feed as Online. The fixed-source `/classic/api/live-hearings?chamber=House|Senate` endpoint deduplicates today's scheduled hearings using the America/Chicago date, checks official hearing status and room availability, caches status for 20 seconds and schedules for two minutes, and clears indicators when verification fails. Historical hearing details are only highlighted if their exact hearing ID is active. Reduced-motion preferences disable animation while retaining the green highlight. The HEARING LIVE badge opens the official player in a new tab.
