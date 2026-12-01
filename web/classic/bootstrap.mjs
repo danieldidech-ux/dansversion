@@ -3,7 +3,8 @@ import {registerAssembly} from './assemblies.mjs';
 import {apiBase} from './api-url.mjs';
 if(currentAssembly()>104){const edition=document.querySelector('.mast-edition');edition.firstElementChild.textContent='105th General Assembly';edition.lastElementChild.textContent='2027–2028';delete document.documentElement.dataset.handover;}
 const p=new URLSearchParams(location.search),current=currentAssembly(),view=p.get('view');
-const generic=['archive','assemblies'].includes(view)||current>104&&!['statutes','constitution','publicact','journals','transcripts'].includes(view);
+const savedRecords=['journals','transcripts'].includes(view)&&Number(p.get('ga'))===104;
+const generic=['archive','assemblies'].includes(view)||current>104&&!savedRecords&&!['statutes','constitution','publicact'].includes(view);
 async function start(){
  if(!generic){await import('./classic.mjs');if(current>104&&!['journals','transcripts'].includes(view)){
   const edition=document.querySelector('.mast-edition');edition.firstElementChild.textContent=current+'th General Assembly';edition.lastElementChild.textContent='2027–2028';

@@ -8,6 +8,7 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
   for(const chamber of ['House','Senate'])for(const kind of ['journals','transcripts']){
    await page.goto(base+'?'+new URLSearchParams({view:kind,chamber}));
    await page.locator('.record-list tbody tr').nth(89).waitFor();
+   if(chamber==='House'&&kind==='journals')await page.screenshot({path:'/tmp/bill-records-'+name+'.png'});
    const first=page.locator('.record-list tbody a').first(),label=await first.innerText();
    await page.getByLabel('Find a record',{exact:false}).fill(label);
    assert.equal(await page.locator('.record-list tbody tr').count(),1);
@@ -28,4 +29,15 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
   await page.screenshot({path:'/tmp/bill-legend-'+name+'.png'});
   assert.deepEqual(errors,[]);await page.close();console.log(name,'native journals, transcripts, saved PDFs, return filter and refined legend pass with all external sources blocked');
  }
+ const rollover=await browser.newPage();
+ await rollover.addInitScript(()=>{Date.now=()=>Date.parse('2027-01-13T18:00:01Z');});
+ await rollover.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===new URL(base).origin&&!u.pathname.includes('/api/')?route.continue():route.abort();});
+ await rollover.goto(base+'?view=journals&chamber=House&ga=104');await rollover.locator('.record-list tbody tr').nth(100).waitFor();
+ assert.match(await rollover.locator('.mast-edition').innerText(),/104th/);
+ assert.match(await rollover.locator('.archive-warning').innerText(),/Historical/);
+ await rollover.route('**/api/assembly-context',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({number:105,id:42,label:'105th General Assembly (2027-2028)',years:'2027-2028',regularSession:900,ready:true})}));
+ await rollover.route('**/api/archive?*',r=>{const u=new URL(r.request().url());assert.equal(u.searchParams.get('ga'),'105');assert.equal(u.searchParams.get('source'),'/House/Journals');return r.fulfill({contentType:'application/json',body:JSON.stringify({ga:105,markup:'<h2>House Journals - 105th General Assembly (2027-2028)</h2><p>New assembly journal fixture</p>',officialUrl:'https://www.ilga.gov/House/Journals',retrievedAt:'2027-01-13T18:00:01Z'})});});
+ await rollover.goto(base+'?view=journals&chamber=House');await rollover.getByText('New assembly journal fixture',{exact:true}).waitFor();
+ assert.match(await rollover.locator('.mast-edition').innerText(),/105th/);assert.equal(await rollover.locator('.record-list').count(),0);await rollover.close();
+ console.log('Record handover retains saved 104th documents and routes current requests to 105th');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
