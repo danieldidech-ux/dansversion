@@ -1,3 +1,4 @@
+import {monitorHearings} from './hearing-live.mjs';
 import {showSavedPage} from './saved-pages.mjs';
 import {mountLegislation} from './legislation-index.mjs';
 export {legislationGroups} from './legislation-index.mjs';
@@ -320,6 +321,7 @@ export async function mountChamber(root,params) {
   const title=root.querySelector('h1');
   title.textContent=({legislation:'Bills & Resolutions',committees:chamber+' Committees',rules:chamber+' Rules',profile:chamber+' Member'})[view];
   if(view==='legislation'){mountLegislation(root);return;}
+  const live=view==='committees'?monitorHearings(root,params):null;
   async function load() {
     status.replaceChildren();
     await showSavedPage({params,url:apiBase+'chamber?'+params,root:body,render(data){
@@ -332,6 +334,7 @@ export async function mountChamber(root,params) {
       if (view==='rules') rules(content,doc,data.officialUrl);
       if (view==='profile') profile(content,doc,data.officialUrl,chamber,id,params.get('primary')==='1');
       body.replaceChildren(content);
+      live?.paint();
       if (view==='profile' && location.hash==='#committee-assignments') body.querySelector('#committee-assignments')?.scrollIntoView();
       status.replaceChildren(timestamp(data),' · ',link('Official ILGA source',data.officialUrl));
       if (history.state?.chamberPlace) requestAnimationFrame(()=>{
