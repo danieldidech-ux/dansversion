@@ -1,5 +1,17 @@
 const assert=require('node:assert/strict');const {chromium,devices}=require('playwright');const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';const url=(ga,source)=>base+'?'+new URLSearchParams({view:'archive',ga,source});
 (async()=>{const browser=await chromium.launch();try{for(const [name,opts]of [['phone',devices['Pixel 7']],['desktop',{viewport:{width:1440,height:900}}]]){const page=await browser.newPage(opts),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===new URL(base).origin&&!u.pathname.includes('/api/')?r.continue():r.abort();});
+for(let ga=77;ga<=103;ga++){for(const chamber of ['House','Senate']){
+ await page.goto(url(ga,'/'+chamber+'/Members/List'));
+ const expected=chamber==='Senate'?(ga===77?58:59):(ga<=82?177:118);
+ const rows=page.locator('.archive-content table').first().locator('tbody tr');
+ await rows.nth(expected-1).waitFor({timeout:10000});
+ assert.ok(await rows.count()>=expected,ga+' '+chamber+' directory contains all districts');
+ assert.match(await page.locator('#chamberPage h1').innerText(),new RegExp(ga+'(?:st|nd|rd|th) General Assembly'));
+}}
+await page.goto(url(89,''));await page.locator('.archive-home').waitFor();
+const sections=page.locator('.archive-home section');assert.deepEqual(await sections.locator('h2').allTextContents(),['Senate','House','Legislation & Laws','Reports']);
+const senate=await sections.nth(0).boundingBox(),house=await sections.nth(1).boundingBox();assert.ok(Math.abs(senate.y-house.y)<1);assert.ok(house.x>senate.x);
+assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 await page.goto(url(77,'/House/Members/BlueBook/house-8-brenne-lynn-g'));const img=page.locator('.bluebook-page');await img.waitFor();await img.evaluate(el=>el.decode());assert.ok(await img.evaluate(el=>el.naturalWidth>500));assert.ok((await img.getAttribute('src')).startsWith(new URL(base).origin));await page.getByRole('link',{name:'Open saved biography page',exact:true}).click();await page.getByRole('link',{name:'Open saved scan',exact:true}).waitFor();await page.locator('.bluebook-page').evaluate(el=>el.decode());await page.getByText('Searchable transcript',{exact:true}).click();assert.ok((await page.locator('.bluebook-text').innerText()).length>300);
 await page.goto(url(78,'/House/Members/List'));await page.locator('.archive-content tbody tr').nth(176).waitFor();await page.getByLabel('Filter members',{exact:true}).fill('Harold Washington');assert.equal(await page.locator('.archive-content tbody tr').count(),1);await page.getByRole('link',{name:'Harold Washington',exact:true}).click();await page.getByRole('heading',{name:/Published roster/}).waitFor();assert.match(await page.locator('.archive-content').innerText(),/District 26/);await page.locator('.bluebook-page').evaluate(el=>el.decode());
 await page.goto(url(86,'/Senate/Members/List'));await page.locator('.archive-content tbody tr').nth(58).waitFor();await page.getByLabel('Filter members',{exact:true}).fill('del Valle');await page.locator('.archive-content tbody a').click();await page.getByRole('heading',{name:/Blue Book biography/}).waitFor();await page.locator('.bluebook-page').evaluate(el=>el.decode());
