@@ -13,6 +13,7 @@ export function readAssemblyIdentity(html,number){
 }
 export function currentSource(params,context){
  const view=params.get('view'),chamber=params.get('chamber')==='Senate'?'Senate':'House',id=params.get('id');
+ if(['journals','transcripts'].includes(view))return '/'+chamber+'/'+(view==='journals'?'Journals':'Transcripts');
  if(view==='legislation')return '/Legislation';if(view==='acts')return '/Legislation/PublicActs';
  if(view==='members')return '/'+chamber+'/Members/List';if(view==='rules')return '/'+chamber+'/Rules';
  if(view==='profile'&&/^\d+$/.test(id||''))return '/'+chamber+'/Members/Details/'+id+(params.get('primary')==='1'?'?Primary=True':'');

@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test reader.test.mjs tests/bill-api.test.mjs tests/sponsor-batches.test.mjs tests/service-time.test.mjs tests/bill-range-cache.test.mjs tests/sponsor-index.test.mjs tests/saved-pages.test.mjs tests/html-decoder.test.mjs tests/archives.test.mjs tests/archive-upgrade.test.mjs tests/public-act.test.mjs tests/bluebook-preservation.test.mjs
+      - run: node --test reader.test.mjs tests/bill-api.test.mjs tests/sponsor-batches.test.mjs tests/service-time.test.mjs tests/bill-range-cache.test.mjs tests/sponsor-index.test.mjs tests/saved-pages.test.mjs tests/html-decoder.test.mjs tests/archives.test.mjs tests/archive-upgrade.test.mjs tests/public-act.test.mjs tests/bluebook-preservation.test.mjs tests/records.test.mjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --only-shell chromium
       - name: Verify phone and desktop against official indexes
         env:
@@ -39,6 +39,7 @@ jobs:
           fi
           node tests/archives-browser.cjs
           node tests/bluebook-preservation-browser.cjs
+          node tests/records-browser.cjs
           node tests/saved-pages-browser.cjs
           node tests/sponsor-instant-browser.cjs
           node tests/range-instant-browser.cjs

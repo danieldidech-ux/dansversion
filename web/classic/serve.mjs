@@ -16,7 +16,7 @@ const assets = new Map([
   ...['House','Senate'].map(chamber=>['/service-'+chamber+'.json',['service-'+chamber+'.json','application/json']]),
   ['/service-time.mjs',['service-time.mjs','text/javascript']],
   ['/public-acts.mjs', ['public-acts.mjs', 'text/javascript']],
-  ...['statute-citations.mjs','public-act.mjs','bootstrap.mjs','assembly-lifecycle.mjs','archive-sessions.mjs','bluebooks.mjs','bluebook-library.mjs','archive-bill-data.mjs','archive-colors.mjs','assemblies.mjs','archives.mjs','archive-cache.mjs','archive-index.mjs','member-roster.mjs','snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
+  ...['records.mjs','statute-citations.mjs','public-act.mjs','bootstrap.mjs','assembly-lifecycle.mjs','archive-sessions.mjs','bluebooks.mjs','bluebook-library.mjs','archive-bill-data.mjs','archive-colors.mjs','assemblies.mjs','archives.mjs','archive-cache.mjs','archive-index.mjs','member-roster.mjs','snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
   ['/bill-rows.mjs', ['bill-rows.mjs', 'text/javascript']],
   ['/classic.mjs', ['classic.mjs', 'text/javascript']],
   ['/reader-panels.mjs', ['../reader-panels.mjs', 'text/javascript']]
@@ -83,6 +83,9 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   if (!['GET','HEAD'].includes(req.method)) return answer(405,'','text/plain',{allow:'GET, HEAD'});
   if (url.pathname === '/classic') return answer(308,'','text/plain',{location:'/classic/'+url.search});
   const route = url.pathname.slice('/classic'.length);
+  if(/^\/records\/(?:\d{2,3}-(?:House|Senate)-(?:Journals|Transcripts)\.json|files\/[a-f0-9]{64}\.(?:pdf|json\.gz))$/.test(route)){
+    try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),route.endsWith('.pdf')?'application/pdf':route.endsWith('.gz')?'application/octet-stream':'application/json',{'cache-control':route.includes('/files/')?'public, max-age=31536000, immutable':'public, max-age=86400'});}catch{return answer(404);}
+  }
   if(/^\/bluebooks\/(?:\d{2,3}-book\.json|(?:modern-)?catalog\.json|pages\/\d{2,3}\/\d+\.(?:jpg|pdf|json))$/.test(route)){try{const type=route.endsWith('.jpg')?'image/jpeg':route.endsWith('.pdf')?'application/pdf':'application/json';return answer(200,readFileSync(new URL('.'+route,import.meta.url)),type,{'cache-control':'public, max-age=86400'});}catch{return answer(404);}}
   if(/^\/(?:bluebooks\/\d{2,3}\.json|archive-bills\/[A-Za-z0-9-]+\.json\.gz)$/.test(route)){try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),route.endsWith('.gz')?'application/octet-stream':'application/json',{'cache-control':'public, max-age=86400'});}catch{return answer(404);}}
   if(/^\/archive-snapshots\/[a-f0-9]{64}\.json\.gz$/.test(route)){

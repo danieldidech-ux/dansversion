@@ -2,7 +2,7 @@ import {assemblyFor} from './assemblies.mjs';
 import {preservedImage,preservedBook,appendPreservedPage} from './bluebook-library.mjs';
 // Factual rosters transcribed from the State Library's historical Blue Books.
 // A Blue Book is a dated publication, not a claim to capture every later vacancy.
-const editions=new Set([77,78,79,80,81,82,83,84,85,86]),pending=new Map();
+const editions=new Set(Array.from({length:16},(_,i)=>77+i)),pending=new Map();
 const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 const link=(text,href)=>Object.assign(node('a',text),{href});
 const source=id=>'https://www.idaillinois.org/digital/collection/bb/id/'+id+'/';
