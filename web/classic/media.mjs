@@ -36,6 +36,7 @@ export function mountMedia(root,params){
    item.link.href=destination.href;
    item.label.textContent=room.status==='online'?'Live':room.status==='offline'?'Offline':'Status unavailable';
    item.label.className='media-badge '+room.status;
+   item.row.classList.toggle('media-live',room.status==='online');
    item.detail.textContent=[room.audioOnly?'Audio only':room.virtual?'Virtual room':'Video',room.location].filter(Boolean).join(' · ');
    list.append(item.row);
   }
