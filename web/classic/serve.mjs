@@ -20,7 +20,7 @@ const assets = new Map([
   ...['House','Senate'].map(chamber=>['/service-'+chamber+'.json',['service-'+chamber+'.json','application/json']]),
   ['/service-time.mjs',['service-time.mjs','text/javascript']],
   ['/public-acts.mjs', ['public-acts.mjs', 'text/javascript']],
-  ...['hearing-live.mjs','media.mjs','media-rooms.mjs','records.mjs','statute-citations.mjs','public-act.mjs','bootstrap.mjs','assembly-lifecycle.mjs','archive-sessions.mjs','bluebooks.mjs','bluebook-library.mjs','archive-bill-data.mjs','archive-colors.mjs','assemblies.mjs','archives.mjs','archive-cache.mjs','archive-index.mjs','member-roster.mjs','snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
+  ...['floor-index-data.mjs','hearing-live.mjs','media.mjs','media-rooms.mjs','records.mjs','statute-citations.mjs','public-act.mjs','bootstrap.mjs','assembly-lifecycle.mjs','archive-sessions.mjs','bluebooks.mjs','bluebook-library.mjs','archive-bill-data.mjs','archive-colors.mjs','assemblies.mjs','archives.mjs','archive-cache.mjs','archive-index.mjs','member-roster.mjs','snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
   ['/bill-rows.mjs', ['bill-rows.mjs', 'text/javascript']],
   ['/classic.mjs', ['classic.mjs', 'text/javascript']],
   ['/reader-panels.mjs', ['../reader-panels.mjs', 'text/javascript']]

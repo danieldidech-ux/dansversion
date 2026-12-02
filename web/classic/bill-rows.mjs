@@ -1,14 +1,14 @@
 import {apiBase} from './api-url.mjs';
 import {savedSponsor,newestSponsor} from './sponsor-index.mjs';
 const mk=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
-export const labels={committee:'Assigned to substantive committee',both:'Reached both chambers','committee-both':'Reached both chambers · Assigned to substantive committee',passed:'Passed both / pending governor',signed:'Signed by governor',vetoed:'Vetoed'};
+export const labels={committee:'Assigned to substantive committee',both:'Reached both chambers','committee-both':'Reached both chambers · Assigned to substantive committee',floor:'Pending floor action','floor-both':'Pending floor action · Second chamber',passed:'Passed both / pending governor',signed:'Signed by governor',vetoed:'Vetoed'};
 export function displayStatus(summary) {
   return summary?.billStatus==='committee'&&summary.bothChambers?'committee-both':summary?.billStatus||'';
 }
 export function legend() {
   const out=mk('div','');out.className='bill-key';out.setAttribute('aria-label','Bill status colors');out.setAttribute('role','group');
   const title=mk('strong','Bill status');title.className='bill-key-title';out.append(title);
-  for(const [key,label] of Object.entries(labels)) {const span=mk('span',label);span.className=key;out.append(span);}
+  for(const [key,label] of Object.entries(labels).filter(([key])=>!key.endsWith("-both"))) {const span=mk('span',label);span.className=key;out.append(span);}
   return out;
 }
 export function paintBill(row,item) {

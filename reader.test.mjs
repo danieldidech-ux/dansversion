@@ -100,8 +100,19 @@ test('bill colors follow dated actions, substantive assignments and terminal out
   await check([['Senate','Referred to Assignments']],'');
   await check([['Senate','Assigned to Executive']],'committee');
   await check([['Senate','Assigned to Executive'],['Senate','Rule 3-9(a) / Re-referred to Assignments']],'');
-  await check([['Senate','Assigned to Executive'],['Senate','Do Pass Executive; 010-000-000']],'');
+  await check([['Senate','Assigned to Executive'],['Senate','Do Pass Executive; 010-000-000']],'floor');
   await check([['Senate','Assigned to Executive'],['Senate','Floor Amendment No. 1 Referred to Assignments']],'committee');
+  await check([['Senate','Placed on Calendar Order of 2nd Reading']],'floor');
+  await check([['Senate','Second Reading'],['Senate','Third Reading - Passed'],['House','Arrive in House'],['House','First Reading']],'both');
+  await check([['House','Second Reading'],['House','Floor Amendment No. 1 Referred to Rules Committee']],'floor-both');
+  await check([['House','Third Reading'],['House','Re-referred to Rules Committee']],'both');
+  await check([['Senate','Third Reading'],['Senate','Third Reading - Lost']],'');
+  await check([['Senate','Second Reading'],['Senate','Tabled']],'');
+  await check([['House','Third Reading'],['House','Assigned to Judiciary - Civil Committee']],'committee');
+  await check([['House','Second Reading']],'floor','HB');
+  await check([['Senate','Second Reading']],'floor-both','HB');
+  await check([['House','Third Reading'],['Senate','Placed on Calendar Order of Concurrence']],'floor');
+
   assert.equal((await check([['House','Arrive in House']],'both')).bothChambers,true);
   await check([['Senate','Arrive in Senate']],'both','HB');
   await check([['House','Arrive in House'],['House','Assigned to Judiciary - Civil Committee']],'committee');
