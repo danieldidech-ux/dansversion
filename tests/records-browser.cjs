@@ -22,7 +22,7 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
   }
   await page.goto(base+'?view=bills&type=HB&first=1601&last=1700');await page.locator('#billRows tr').first().waitFor();
   const key=page.locator('#bills .bill-key');assert.equal(await key.locator('.bill-key-title').innerText(),'Bill status');
-  assert.equal(await key.locator('span').count(),5);
+  assert.equal(await key.locator('span').count(),6);
   assert.equal(await key.locator('.signed').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
   assert.equal(await key.locator('.signed').evaluate(el=>getComputedStyle(el,'::before').backgroundColor),'rgb(247, 237, 187)');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
