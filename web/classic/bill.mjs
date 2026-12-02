@@ -2,7 +2,7 @@ import {requestBill} from './bill-data.mjs';
 const mounts=new WeakMap();
 export function unmountBill(root){mounts.get(root)?.();mounts.delete(root);}
 import {billUrl,nativeBillUrl} from './bill-url.mjs';
-import {paintBill,labels} from './bill-rows.mjs';
+import {paintBill,labels,displayStatus} from './bill-rows.mjs';
 const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 const clean=value=>(value||'').replace(/\s+/g,' ').trim();
 const link=(text,href)=>Object.assign(node('a',text),{href});
@@ -105,7 +105,7 @@ export async function mountBill(root,params) {
     document.title=record.number+' · OGILGA';
     const lead=root.querySelector('.bill-lead');lead.replaceChildren();
     const sponsor=node('div');sponsor.className='bill-sponsors';lead.append(sponsor);paintBill(lead,record);lead.classList.add('bill-lead');
-    const state=record.summary?.billStatus;if(labels[state]) lead.append(node('strong',labels[state]));
+    const state=displayStatus(record.summary);if(labels[state]) lead.append(node('strong',labels[state]));
     const last=[...doc.querySelectorAll('h2')].find(h=>clean(h.textContent)==='Last Action')?.nextElementSibling;
     if(last){const p=node('p');copy(p,last,record.officialUrl);lead.append(p);}
     nav.replaceChildren(link('Overview',home));
