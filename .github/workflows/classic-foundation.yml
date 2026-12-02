@@ -42,6 +42,7 @@ jobs:
           node tests/media-browser.cjs
           node tests/hearing-live-browser.cjs
           node tests/bill-stripes-browser.cjs
+          node tests/hearing-layout-browser.cjs
           node tests/records-browser.cjs
           node tests/bill-snapshot-browser.cjs
           node tests/saved-pages-browser.cjs
