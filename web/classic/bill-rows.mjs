@@ -1,7 +1,10 @@
 import {apiBase} from './api-url.mjs';
 import {savedSponsor,newestSponsor} from './sponsor-index.mjs';
 const mk=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
-export const labels={committee:'Assigned to substantive committee',both:'Reached both chambers',passed:'Passed both / pending governor',signed:'Signed by governor',vetoed:'Vetoed'};
+export const labels={committee:'Assigned to substantive committee',both:'Reached both chambers','committee-both':'Reached both chambers · Assigned to substantive committee',passed:'Passed both / pending governor',signed:'Signed by governor',vetoed:'Vetoed'};
+export function displayStatus(summary) {
+  return summary?.billStatus==='committee'&&summary.bothChambers?'committee-both':summary?.billStatus||'';
+}
 export function legend() {
   const out=mk('div','');out.className='bill-key';out.setAttribute('aria-label','Bill status colors');out.setAttribute('role','group');
   const title=mk('strong','Bill status');title.className='bill-key-title';out.append(title);
@@ -16,8 +19,9 @@ export function paintBill(row,item) {
   if(summary)cell.dataset.sponsors=signature;
   cell.replaceChildren();
   if(!summary) {cell.textContent=item.failed?'Sponsors unavailable':'';return;}
-  row.className=summary.billStatus?'bill-'+summary.billStatus:'';
-  row.title=labels[summary.billStatus]||'';
+  const status=displayStatus(summary);
+  row.className=status?'bill-'+status:'';
+  row.title=labels[status]||'';
   const type=item.number.match(/^[A-Z]+/)[0];
   for(const [i,chamber] of ((type.startsWith('H')||(type==='JSR'&&summary.houseSponsor))?['House','Senate']:['Senate','House']).entries()) {
     const name=summary[chamber.toLowerCase()+'Sponsor'];
