@@ -1,3 +1,4 @@
+import {pendingFloor} from './web/classic/floor-stage.mjs';
 // Normalized official indexes are small; store these separately from raw HTML.
 const MINUTE = 60_000;
 export function officialUrl(value) {
@@ -94,8 +95,9 @@ function parseSummary(page,url) {
       committeeAssigned=!/\b(?:Rules|Assignments)\b/i.test(text);
     } else if (/^(?:Do Pass|Be Adopted|Placed on Calendar|Second Reading|Third Reading|Arrive in|Passed Both|Sent to the Governor|Governor|Tabled|Session Sine Die)/i.test(text)) committeeAssigned=false;
   }
-  const billStatus=governorSigned?'signed':vetoed?'vetoed':passedBoth?'passed':committeeAssigned?'committee':bothChambers?'both':'';
-  return {senateSponsorId,houseSponsorId,billStatus,bothChambers,governorSigned,vetoed,passedBoth,subject,senateSponsor,houseSponsor,primarySponsor,otherChamberSponsor,sponsorStatus,complete:sponsorStatus !== 'unavailable'};
+  const floor=pendingFloor(actions,houseOrigin?'House':'Senate');
+  const billStatus=governorSigned?'signed':vetoed?'vetoed':passedBoth?'passed':committeeAssigned?'committee':floor|| (bothChambers?'both':'');
+  return {stageVersion:2,senateSponsorId,houseSponsorId,billStatus,bothChambers,governorSigned,vetoed,passedBoth,subject,senateSponsor,houseSponsor,primarySponsor,otherChamberSponsor,sponsorStatus,complete:sponsorStatus !== 'unavailable'};
 }
 function parseMembers(page, chamber) {
   const members = new Map();

@@ -7,7 +7,7 @@ test('every published bill has a verified sponsor snapshot, including the report
   for(const range of catalog.ranges)for(const [n] of range.bills){
     const number=range.type+n,record=savedSponsor(number);
     assert.ok(record,number);assert.ok(Number.isFinite(Date.parse(record.retrievedAt)),number);
-    assert.ok(['','both','signed','vetoed','passed','committee'].includes(record.summary.billStatus));
+    assert.ok(['','both','signed','vetoed','passed','committee','floor','floor-both'].includes(record.summary.billStatus));
     for(const chamber of ['senate','house'])assert.match(record.summary[chamber+'SponsorId'],/^\d*$/);
   }
   assert.equal(savedSponsorRange('HB:1001:1100').length,100);
