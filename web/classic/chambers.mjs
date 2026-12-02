@@ -48,7 +48,7 @@ function cellContents(out,source,base) {
     else cellContents(out,child,base);
   }
 }
-function copyTable(source,base,{directory=false}={}) {
+function copyTable(source,base,{directory=false,hearingBills=false}={}) {
   const table=document.createElement('table');
   const bills=[];
   const sponsorColumn=[...source.rows[0]?.cells||[]].findIndex(cell=>/sponsor/i.test(cell.textContent));
@@ -85,11 +85,33 @@ function copyTable(source,base,{directory=false}={}) {
   const wrap=node('div');wrap.className='table-scroll';wrap.append(table);
   if(bills.length) {
     if(sponsorColumn<0 && table.rows[0]?.querySelector('th')) table.rows[0].append(node('th','Sponsors'));
+    if(hearingBills)formatHearingBills(table);
     wrap.prepend(legend());
     // Start after insertion so every bill row can be updated in place.
     queueMicrotask(()=>void enrichBills(bills,table));
   }
   return wrap;
+}
+
+function formatHearingBills(table) {
+  const rows=[...table.rows],head=rows.shift();
+  const labels=[...head.cells].map(c=>clean(c.textContent));
+  const expected=['Bill #','Motion','Vote Motion','Vote Total','Vote Result','Witness Slip Results','Sponsors'];
+  if(labels.length!==expected.length||!expected.every(label=>labels.includes(label)))return;
+  const indices=expected.map(label=>labels.indexOf(label));
+  if(rows.some(row=>row.cells.length!==labels.length))return;
+  table.classList.add('hearing-bills');
+  head.replaceChildren(...['Bill','Sponsors','Motion','Vote','Records'].map(label=>{const th=node('th',label);th.scope='col';return th;}));
+  for(const row of rows){
+    const cells=[...row.cells], [bill,motion,voteMotion,total,result,records,sponsors]=indices.map(i=>cells[i]);
+    const vote=node('td'), motionText=clean(voteMotion.textContent),resultText=clean(result.textContent);
+    if(motionText&&motionText!==resultText){const line=node('div');line.append(node('strong','Motion: '),...voteMotion.childNodes);vote.append(line);}
+    if(resultText){const line=node('div');line.append(...result.childNodes);vote.append(line);}
+    if(clean(total.textContent)){const line=node('div');line.className='hearing-vote-total';line.append(...total.childNodes);vote.append(line);}
+    if(!vote.childNodes.length)vote.textContent='—';
+    if(!clean(motion.textContent))motion.textContent='—';
+    row.replaceChildren(bill,sponsors,motion,vote,records);
+  }
 }
 
 function collapseSubcommittees(table) {
@@ -196,7 +218,7 @@ function hearingRecord(body,doc,base,chamber,id,tab,data,params) {
   if(tab==='HearingDetails') {
     const bills=all.find(t=>/Bill #/.test(t.rows[0]?.textContent));
     body.append(bar('Bills assigned to hearing'));
-    body.append(bills?copyTable(bills,base):node('p','No bills listed for this hearing.'));
+    body.append(bills?copyTable(bills,base,{hearingBills:true}):node('p','No bills listed for this hearing.'));
     return;
   }
   body.append(link('Hearing details',href({view:'committees',chamber,id,tab:'HearingDetails',hearing:params.get('hearing')})));
