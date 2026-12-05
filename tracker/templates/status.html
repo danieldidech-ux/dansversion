@@ -9,6 +9,12 @@
 <div class="status {% if status.stale or status.unresolved_gaps %}warning{% endif %}">
 {% if status.stale %}Waiting for a fresh successful feed check.{% elif status.unresolved_gaps %}Feed connected. A possible history gap needs review.{% else %}Feed connected. Latest check {{ status.last_success_utc }}.{% endif %}
 </div>
+{% if status.stale %}
+<section aria-label="Feed delay"><h2>Looking for a newer filing?</h2>
+<p>The most recent successful state feed check was {{ status.last_success_utc or 'unavailable' }}. New reports and alerts may be delayed.</p>
+<p><a href="https://illinoiselectiondata.com/supersystem/latestfilings.php?Limit=1000">Browse the latest filings indexed by Illinois Election Data</a></p>
+<p><a href="/static/filings-dec2-dec4-2026.csv" download>Download the December 2–4 filing list (CSV)</a>. This independent index lists 125 filings after the December 2 interruption through December 4 at 7:57 p.m. Central. The list is a dated snapshot.</p></section>
+{% endif %}
 <div class="cards"><div class="card"><span class="label">Filings saved</span><strong>{{ status.stored_filings }}</strong></div><div class="card"><span class="label">Committees observed</span><strong>{{ status.observed_committees }}</strong></div><div class="card"><span class="label">Consecutive failures</span><strong>{{ status.consecutive_failures }}</strong></div></div>
 <h2>Recently discovered filings</h2><p class="sub">Dates below are supplied by the state. Its feed does not specify a time zone.</p>
 <table><thead><tr><th>Committee</th><th>Report</th><th>View</th></tr></thead><tbody>
