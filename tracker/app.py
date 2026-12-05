@@ -263,10 +263,33 @@ def collect(store):
         LOG.exception('Database backup failed; filings remain committed')
 
 
+def check_published_sources(store):
+    # Once per incident. Use the collector's normal identity and network path.
+    with closing(store.connect()) as db, db:
+        if store.meta('dec4_source_check', False, db):
+            return
+        store.setmeta(db, 'dec4_source_check', True)
+    sources = {
+        'latest reports page': 'https://www.elections.il.gov/CampaignDisclosure/ReportsFiled.aspx',
+        'filing index export': 'https://www.elections.il.gov/Downloads/CampaignDisclosure/CampaignDisclosureDataFiles/FiledDocs.txt',
+    }
+    for name, url in sources.items():
+        req = urllib.request.Request(url, headers={'User-Agent': 'IllinoisFilingTracker/0.1 (public RSS monitor)'})
+        try:
+            with urllib.request.urlopen(req, timeout=12) as response:
+                sample = response.read(2048)
+                LOG.info('Published source %s: HTTP %s, type %s, sample bytes %d',
+                         name, response.status, response.headers.get_content_type(), len(sample))
+        except (OSError, ValueError) as exc:
+            LOG.warning('Published source %s: %s', name, exc)
+
+
 def polling_loop(store):
     # Retry promptly after restart, including recovery from disk exhaustion.
     try:
         collect(store)
+        if store.meta('last_error') == 'RSS HTTP 403':
+            check_published_sources(store)
     except Exception:
         LOG.exception("Initial collector check failed")
     while True:
