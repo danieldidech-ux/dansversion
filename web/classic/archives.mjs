@@ -108,7 +108,7 @@ async function renderRecord(body,title,data,ga){
  if(/^\/Legislation\/PublicActs\/?$/i.test(path)&&content.querySelector('[id^=div_0001]')){
   const first=new URLSearchParams(location.search).get('first');
   const groups=[...content.querySelectorAll('[id]')].filter(el=>/^div_\d+$/.test(el.id));
-  const grid=node('nav');grid.className='range-grid';
+  const grid=node('nav');grid.className='range-grid act-ranges';
   for(const group of groups){const n=Number(group.id.slice(4)),href=archiveHref(ga,'/Legislation/PublicActs')+'&first='+n;grid.append(link(ga+'-'+String(n).padStart(4,'0')+'–'+String(n+99).padStart(4,'0'),href));}
   fragment.append(grid);if(first){const group=groups.find(el=>Number(el.id.slice(4))===Number(first));if(group)copy(fragment,group,data.officialUrl,ga);}
  }else if(new URL(data.officialUrl).pathname.toLowerCase()!=='/legislation'||!legislation(fragment,content,data.officialUrl,ga))copy(fragment,content,data.officialUrl,ga);
@@ -145,10 +145,9 @@ export async function mountArchives(root,params){
  if(historicalAssembly(ga)){const warning=node('div');warning.className='archive-warning';warning.setAttribute('role','note');warning.append(node('strong','Historical archive · '+assembly.label),node('span','You are viewing a previous General Assembly.'),link('Go to the current assembly','./'));document.querySelector('.mast').after(warning);}
  const mainNav=document.querySelector('.nav');mainNav.replaceChildren(link('Assembly home',archiveHref(ga)),link('Bills & Resolutions',archiveHref(ga,'/Legislation')),link('Senate',archiveHref(ga,'/Senate/Members/List')),link('House',archiveHref(ga,'/House/Members/List')),link('Change assembly','?view=assemblies'),link('Current assembly','./'));
  document.querySelector('.searchbox h2').textContent='Search the '+assembly.label.replace(/ \(.*/,'');
- for(const a of document.querySelectorAll('aside a[href]')){const target=destination(a.href,'https://www.ilga.gov',ga);if(target)a.href=target;}
+ for(const a of document.querySelectorAll('aside a[href]')){if(a.closest('.schedule')){a.href=archiveHref(ga,'/'+new URL(a.href).searchParams.get('chamber')+'/Schedules');continue;}const target=destination(a.href,'https://www.ilga.gov',ga);if(target)a.href=target;}
  const numberForm=document.getElementById('numberform');
  numberForm.onsubmit=async e=>{e.preventDefault();const match=document.getElementById('number').value.trim().toUpperCase().match(/^(SB|HB|SR|HR|SJR|HJR|SJRCA|HJRCA|EO|JSR|AM)\s*0*(\d+)$/),hint=document.getElementById('hint');if(!match){hint.textContent='Enter a bill number, such as SB 1999.';return;}try{const saved=await savedArchive(ga,'/Legislation')||await refreshArchive(ga,'/Legislation');const template=document.createElement('template');template.innerHTML=saved.markup;const a=[...template.content.querySelectorAll('a[href]')].find(a=>a.getAttribute('href').includes('/RegularSession/'+match[1]+'?'));if(!a)throw Error();const index=new URL(a.getAttribute('href'),saved.officialUrl),q=new URLSearchParams({DocNum:String(Number(match[2])),DocTypeID:match[1],GAID:assembly.id,SessionID:index.searchParams.get('SessionId')||index.searchParams.get('SessionID')});location.assign(archiveHref(ga,'/Legislation/BillStatus?'+q));}catch{hint.textContent='No electronic bill index is available for this assembly.';}};
- const keywordForm=document.getElementById('keyword').closest('form');keywordForm.onsubmit=e=>{e.preventDefault();location.assign(archiveHref(ga,'/Search?'+new URLSearchParams({q:document.getElementById('keyword').value})));};
  nav.append(link('Assembly home',archiveHref(ga)),' / ',link('Change assembly','?view=assemblies'),' / ',link('Return to current assembly','./'));
  if(!source){archiveHome(body,ga);prefetchArchives(body);return;}
  let official;try{official=new URL(source,'https://www.ilga.gov');if(!supported.test(official.pathname)||official.origin!=='https://www.ilga.gov')throw Error();}catch{status.textContent='This archive link is not supported.';return;}

@@ -19,7 +19,7 @@ const first = Number.isInteger(input) && input>0 && input<=9999999 ? input : 301
 const limit = Number(params.get('last'));
 const last = Number.isInteger(limit) && limit>=first && limit-first<100 ? limit : first+99;
 const chamber = params.get('chamber') === 'Senate' ? 'Senate' : 'House';
-const chamberViews=['media','journals','transcripts','publicact','assemblies','archive','legislation','committees','rules','profile'];
+const chamberViews=['directory','admincode','schedules','media','journals','transcripts','publicact','assemblies','archive','legislation','committees','rules','profile'];
 const view = ['bill','bills','members','statutes','acts','constitution',...chamberViews].includes(params.get('view')) ? params.get('view') : 'home';
 const billView = view === 'bills';
 const rangeCacheTask=billView?import('./bill-range-cache.mjs').catch(()=>null):null;
@@ -255,7 +255,10 @@ async function load() {
   }
 }
 
-if(view==='media'){
+if(['directory','schedules','admincode'].includes(view)){
+  const {mountDirectory}=await import('./directory.mjs');
+  await mountDirectory($('chamberPage'),params);
+} else if(view==='media'){
   const {mountMedia}=await import('./media.mjs');mountMedia($('chamberPage'),params);
 } else if(view==='assemblies'||view==='archive'){
   const {mountArchives}=await import('./archives.mjs');await mountArchives($('chamberPage'),params);

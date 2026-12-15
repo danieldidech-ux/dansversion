@@ -1,3 +1,4 @@
+import {chairs} from './chairs.mjs';
 import {monitorHearings} from './hearing-live.mjs';
 import {showSavedPage} from './saved-pages.mjs';
 import {mountLegislation} from './legislation-index.mjs';
@@ -18,7 +19,7 @@ function official(raw,base) {
   try {url=new URL(raw,base);} catch {return null;}
   return url.protocol==='https:' && /(^|\.)ilga\.gov$/i.test(url.hostname)?url:null;
 }
-function destination(url) {
+export function destination(url) {
   const hearing=url.pathname.match(/^\/(House|Senate)\/Hearings\/Details\/(\d+)\/(\d+)\/?$/i);
   if(hearing)return href({view:'committees',chamber:hearing[1].toLowerCase()==='house'?'House':'Senate',id:hearing[2],tab:'HearingDetails',hearing:hearing[3]});
   const result=url.pathname.match(/^\/(House|Senate)\/Hearings\/Results\/?$/i);
@@ -81,7 +82,26 @@ function copyTable(source,base,{directory=false,hearingBills=false}={}) {
       }
     }
   }
-  if(directory)collapseSubcommittees(table);
+  if(directory){
+    collapseSubcommittees(table);
+    for(const row of table.rows){
+      if(row.cells.length<4)continue;
+      const first=row.cells[0],header=first.tagName==='TH';
+      const cell=node(header?'th':'td',header?'Chair':'—');
+      cell.className='chair-column';
+      first.after(cell);
+      if(header)continue;
+      const target=first.querySelector('a');
+      if(!target)continue;
+      const p=new URL(target.href).searchParams,chamber=p.get('chamber');
+      const chair=chairs[chamber+p.get('id')];
+      if(!chair)continue;
+      const member=link(chair[1],href({view:'profile',chamber,id:chair[0]}));
+      cell.replaceChildren(member);
+      const inline=node('span','Chair · ');inline.className='chair-inline';
+      inline.append(member.cloneNode(true));first.append(inline);
+    }
+  }
   const wrap=node('div');wrap.className='table-scroll';wrap.append(table);
   if(bills.length) {
     if(sponsorColumn<0 && table.rows[0]?.querySelector('th')) table.rows[0].append(node('th','Sponsors'));

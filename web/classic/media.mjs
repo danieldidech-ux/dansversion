@@ -20,7 +20,8 @@ export function mountMedia(root,params){
  function render(){
   const next=JSON.stringify(rooms);if(next===signature)return;signature=next;
   const focus=document.activeElement;
-  const ordered=[...rooms].sort((a,b)=>(a.status==='online'?0:1)-(b.status==='online'?0:1)||Number(a.audioOnly)-Number(b.audioOnly)||Number(a.virtual)-Number(b.virtual));
+  const group=r=>r.virtual?4:/chamber/i.test(r.name)?0:/capitol/i.test(r.location)?1:/stratton/i.test(r.location)?2:3;
+  const ordered=[...rooms].sort((a,b)=>(a.status==='online'?0:1)-(b.status==='online'?0:1)||group(a)-group(b));
   for(const room of ordered){
    let item=items.get(room.id);
    if(!item){
