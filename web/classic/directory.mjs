@@ -1,3 +1,5 @@
+import {loadSchedule} from './schedule-data.mjs';
+const directoryMounts=new WeakMap();
 import {apiBase} from './api-url.mjs';
 import {timestamp} from './reader-panels.mjs';
 import {destination} from './chambers.mjs';
@@ -125,6 +127,8 @@ function code(doc,body,base,{title,part}){
  if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 export async function mountDirectory(root,p){
+ const mount={};directoryMounts.set(root,mount);
+ const active=()=>directoryMounts.get(root)===mount;
  const body=root.querySelector('.chamber-content'),nav=root.querySelector('nav'),status=root.querySelector('[role=status]');
  body.replaceChildren();body.classList.add('native-copy');
  const heading=text=>{root.querySelector('h1').textContent=text;document.title=text+' · OGILGA';};
@@ -164,6 +168,23 @@ export async function mountDirectory(root,p){
   body.replaceChildren(result);
   status.replaceChildren(timestamp(data),isCode?' · JCAR reference text, unofficial.':'');
   if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+ }
+ if(!isCode){
+  body.append(el('p','Loading schedule…'));
+  const refresh=()=>loadSchedule({chamber,tab:args.tab,url,
+   render:(data,{refreshing,failed})=>{
+    if(!active())return;
+    draw(data);
+    if(refreshing||failed)status.append(refreshing?' · Showing saved schedule while checking for updates.':' · Showing saved schedule. Updates are temporarily unavailable.');
+   },
+   onError:saved=>{
+    if(!active())return;
+    if(!saved)body.replaceChildren();
+    status.replaceChildren(saved?timestamp(saved):'Schedule temporarily unavailable.');
+    status.append(saved?' · Showing saved schedule. ':' ');
+    const retry=el('button','Check for updates');retry.onclick=()=>{retry.disabled=true;void refresh();};status.append(retry);
+   }});
+  await refresh();return;
  }
  const key='ogilga-native-v1:'+url;
  let saved;
