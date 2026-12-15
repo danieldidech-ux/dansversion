@@ -126,7 +126,16 @@ export function createReader(load, now = Date.now) {
     if (pending.has(key)) { counters.coalesced++; return pending.get(key); }
     const fetchValue = async () => {
       try {
-        const page=await load(kind==='service'?new URL('?Primary=True',url).href:url,force);
+        let page=await load(kind==='service'?new URL('?Primary=True',url).href:url,force);
+        if(kind==='range'){
+          const spec=rangeSpec(url);
+          const ranges=[...page.html.matchAll(/<option\b[^>]*value=["'](\d+)\|(\d+)["']/gi)];
+          const selected=ranges.find(m=>Number(m[1])===spec.first);
+          if(selected&&Number(selected[2])!==spec.last){
+            const actual=new URL(url);actual.searchParams.set('num1',selected[1]);actual.searchParams.set('num2',selected[2]);
+            page=await load(actual.href,force);
+          }
+        }
         const data=parse(page);
         if (kind === 'summary' && !data.complete && old?.data.complete) {
           old.stale = true;

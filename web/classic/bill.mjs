@@ -105,6 +105,11 @@ export async function mountBill(root,params) {
     document.title=record.number+' · OGILGA';
     const lead=root.querySelector('.bill-lead');lead.replaceChildren();
     const sponsor=node('div');sponsor.className='bill-sponsors';lead.append(sponsor);paintBill(lead,record);lead.classList.add('bill-lead');
+    const allSponsors=doc.querySelector('#sponsorDiv');
+    if(allSponsors?.querySelector('a[href]')){
+      sponsor.replaceChildren();
+      copy(sponsor,allSponsors,record.officialUrl);
+    }
     const state=displayStatus(record.summary);if(labels[state]) lead.append(node('strong',labels[state]));
     const last=[...doc.querySelectorAll('h2')].find(h=>clean(h.textContent)==='Last Action')?.nextElementSibling;
     if(last){const p=node('p');copy(p,last,record.officialUrl);lead.append(p);}
