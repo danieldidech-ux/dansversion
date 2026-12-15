@@ -59,6 +59,7 @@ function chamberSource(p) {
   if (view==='legislation') return new URL('/Legislation',origin);
   if (!['House','Senate'].includes(chamber)) return null;
   const id=numeric(p.get('id'),999999);
+  if (view==='schedules') return new URL('/'+chamber+'/Schedules',origin);
   if (view==='rules') return new URL('/'+chamber+'/Rules',origin);
   if (view==='profile' && id) return new URL('/'+chamber+'/Members/Details/'+id+(p.get('primary')==='1'?'?Primary=True':''),origin);
   if (view==='committees') {
@@ -157,6 +158,27 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       if (!main) return answer(502,'Official statute page unavailable');
       result = {markup:main[1].replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),
         officialUrl:official.officialUrl,retrievedAt:official.retrievedAt};
+      if(route==='/api/chamber' && p.get('view')==='schedules'){
+        if(!/Daily Calendar|Hearing Schedules|Session Schedule/i.test(result.markup))return answer(502,'Schedules unavailable');
+        if(p.has('pdf')){
+          // Only serve a PDF currently linked by the selected chamber's schedule.
+          const target=sourceLinks(result.markup,result.officialUrl).find(u=>u.href===p.get('pdf') &&
+            !u.username && !u.password && !u.port && /\.pdf$/i.test(u.pathname));
+          if(!target)return answer(404,'Schedule document unavailable');
+          const pdf=await fetch(target,{redirect:'error',signal:AbortSignal.timeout(20000)});
+          if(!pdf.ok)return answer(502,'Schedule document unavailable');
+          const chunks=[];
+          let size=0;
+          for await(const chunk of pdf.body){
+            size+=chunk.length;
+            if(size>24000000)throw Error('Schedule document too large');
+            chunks.push(chunk);
+          }
+          const bytes=Buffer.concat(chunks);
+          if(bytes.subarray(0,5).toString()!=='%PDF-')return answer(502,'Invalid document');
+          return answer(200,bytes,'application/pdf',{'access-control-allow-origin':'*','cache-control':'public, max-age=300','content-disposition':'inline'});
+        }
+      }
       if(p.get('tab')==='HearingResults') {
         result.witnesses={};
         for(const key of ['proponent','opponent','nopos']) {
