@@ -4,7 +4,7 @@ import {createMediaDirectory} from './media-source.mjs';
 const mediaDirectory=createMediaDirectory();
 import {sourceLinks} from '../../source-links.mjs';
 import {assemblyContext} from './assembly-context.mjs';
-import {archiveRecord} from './archive-source.mjs';
+import {archiveCookie,archiveRecord} from './archive-source.mjs';
 import {createSponsorBatches,savedSponsorRange} from './sponsor-batches.mjs';
 const sponsorReaders=new WeakMap();
 import {billRecord} from './bill-api.mjs';
@@ -172,7 +172,8 @@ export async function serveClassic(req, res, url, reader, loadPage) {
     } else if (['/api/statutes','/api/chamber'].includes(route)) {
       const source = route === '/api/statutes' ? statuteSource(p) : chamberSource(p);
       if (!source) return answer(400,'Invalid statute reference');
-      const official = await loadPage(source.href);
+      const scheduleAssembly=route==='/api/chamber'&&p.get('view')==='schedules'?(await assemblyContext(loadPage)).number:null;
+      const official = await loadPage(source.href,false,scheduleAssembly>104?scheduleAssembly:null);
       const main = official.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
       if (!main) return answer(502,'Official statute page unavailable');
       result = {markup:main[1].replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),
@@ -184,7 +185,16 @@ export async function serveClassic(req, res, url, reader, loadPage) {
           const target=sourceLinks(result.markup,result.officialUrl).find(u=>u.href===p.get('pdf') &&
             !u.username && !u.password && !u.port && /\.pdf$/i.test(u.pathname));
           if(!target)return answer(404,'Schedule document unavailable');
-          const pdf=await fetch(target,{redirect:'error',signal:AbortSignal.timeout(20000)});
+          const signal=AbortSignal.timeout(25000);
+          let pdf,next=target;
+          for(let i=0;i<5;i++){
+            if(next.protocol!=='https:'||!['www.ilga.gov','ilga.gov','lrb.ilga.gov'].includes(next.hostname)||next.username||next.password||next.port)throw Error('Unexpected schedule redirect');
+            pdf=await fetch(next,{redirect:'manual',signal,headers:{accept:'application/pdf','user-agent':'OGILGA archive capture',referer:result.officialUrl,cookie:archiveCookie(scheduleAssembly)}});
+            if(pdf.ok)break;
+            await pdf.body?.cancel();
+            if(![301,302,303,307,308].includes(pdf.status)||!pdf.headers.has('location'))break;
+            next=new URL(pdf.headers.get('location'),next);
+          }
           if(!pdf.ok)return answer(502,'Schedule document unavailable');
           const chunks=[];
           let size=0;
@@ -241,8 +251,3 @@ export async function serveClassic(req, res, url, reader, loadPage) {
     return answer(502,'Could not verify official data');
   }
 }
-
-
-
-
-

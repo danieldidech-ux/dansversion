@@ -5,7 +5,7 @@ const el=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:t
 const query=params=>'?'+new URLSearchParams(params);
 const link=(name,href)=>Object.assign(el('a',name),{href});
 const clean=s=>s.replace(/\s+/g,' ').trim();
-const bar=text=>Object.assign(el('h2',text),{className:'bar'});
+
 function directory(body,section){
  const group=document.getElementById(section);
  const list=el('nav');list.className='directory-links';
@@ -92,7 +92,7 @@ function code(doc,body,base,{title,part}){
    const text=clean(a.textContent);
    const u=new URL(a.getAttribute('href'),base);
    const p=Object.fromEntries([...u.searchParams].map(([k,v])=>[k.toLowerCase(),v]));
-   const n=title?(p.titlepart||text.match(/^PART\s+(\d+)\b/i)?.[1]):(p.titleid||text.match(/^TITLE\s+(\d+)\b/i)?.[1]);
+   const n=title?(p.partid||p.titlepart||text.match(/^PART\s+(\d+)\b/i)?.[1]):(p.titleid||text.match(/^TITLE\s+(\d+)\b/i)?.[1]);
    if(!n||!/^\d{1,8}$/.test(n))continue;
    const key=title?(n.length===8?n:title+n.padStart(5,'0')):n.padStart(3,'0');
    if(seen.has(key)||!text)continue;
@@ -111,6 +111,10 @@ function code(doc,body,base,{title,part}){
   sections.set(m[1],p);
  }
  if(sections.size){
+  for(const p of article.querySelectorAll('p')){
+   const number=clean(p.textContent).match(/^Section\s+(\d+\.\d+[a-z]?)\b/i)?.[1];
+   if(clean(p.textContent).length<=240&&number&&sections.has(number)&&sections.get(number)!==p)p.replaceChildren(link(clean(p.textContent),'#section-'+number));
+  }
   const select=el('select');select.style.maxWidth='100%';select.setAttribute('aria-label','Jump to section');
   select.append(new Option('Jump to section',''));
   for(const [number,p] of sections){p.id='section-'+number;select.append(new Option(clean(p.textContent),p.id));}
