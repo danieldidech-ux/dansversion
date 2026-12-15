@@ -59,7 +59,7 @@ function chamberSource(p) {
   if (view==='legislation') return new URL('/Legislation',origin);
   if (!['House','Senate'].includes(chamber)) return null;
   const id=numeric(p.get('id'),999999);
-  if (view==='schedules') return new URL('/'+chamber+'/Schedules',origin);
+  if (view==='schedules') return new URL('/'+chamber+'/Schedules'+(p.get('tab')==='legislation'?'/Legislation':''),origin);
   if (view==='rules') return new URL('/'+chamber+'/Rules',origin);
   if (view==='profile' && id) return new URL('/'+chamber+'/Members/Details/'+id+(p.get('primary')==='1'?'?Primary=True':''),origin);
   if (view==='committees') {
@@ -107,7 +107,26 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   const p=url.searchParams, type=p.get('type'), chamber=p.get('chamber');
   let result;
   try {
-    if(route==='/api/live-hearings'){
+    if(route==='/api/admincode'){
+      const title=p.get('title'),part=p.get('part');
+      const source=new URL('/agencies/JCAR/AdminCode','https://www.ilga.gov');
+      if(title!==null){
+        if(!/^\d{3}$/.test(title))return answer(400,'Invalid title');
+        source.pathname='/agencies/JCAR/Parts';
+        source.searchParams.set('TitleDescription','TITLE '+Number(title));
+        source.searchParams.set('TitleID',title);
+      }
+      if(part!==null){
+        if(!/^\d{8}$/.test(part)||!part.startsWith(title))return answer(400,'Invalid part');
+        source.pathname='/agencies/JCAR/EntirePart';
+        source.search=new URLSearchParams({titlepart:part});
+      }
+      const page=await loadPage(source.href);
+      const html=page.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ||
+        page.html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
+      if(!html||!(/TITLE\s*\d+|TitleID=|TitlePart=|ADMINISTRATIVE CODE/i.test(html)))throw Error('Administrative Code unavailable');
+      result={markup:html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),officialUrl:page.officialUrl,retrievedAt:page.retrievedAt};
+    }else if(route==='/api/live-hearings'){
       if(!['House','Senate'].includes(chamber))return answer(400,'Invalid chamber','text/plain',{'access-control-allow-origin':'*'});
       result=await liveHearings(chamber);
     }else if(route==='/api/media'){
@@ -159,7 +178,7 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       result = {markup:main[1].replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''),
         officialUrl:official.officialUrl,retrievedAt:official.retrievedAt};
       if(route==='/api/chamber' && p.get('view')==='schedules'){
-        if(!/Daily Calendar|Hearing Schedules|Session Schedule/i.test(result.markup))return answer(502,'Schedules unavailable');
+        if(!/Daily Calendar|Hearing Schedules|Session Schedule|Legislation In Hearings|Legislation in Committee/i.test(result.markup))return answer(502,'Schedules unavailable');
         if(p.has('pdf')){
           // Only serve a PDF currently linked by the selected chamber's schedule.
           const target=sourceLinks(result.markup,result.officialUrl).find(u=>u.href===p.get('pdf') &&
