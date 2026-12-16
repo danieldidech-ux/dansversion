@@ -62,6 +62,17 @@ jobs:
           name: native-bill-screenshots
           path: /tmp/bill-*.png
           if-no-files-found: ignore
-
-
-
+  # Render's own auto-deploy does not fire for this repository, so a passing
+  # push to main starts the deploys itself.
+  deploy:
+    needs: browser
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy site and feed
+        env:
+          RENDER_DEPLOY_HOOK_SITE: ${{ secrets.RENDER_DEPLOY_HOOK_SITE }}
+          RENDER_DEPLOY_HOOK_FEED: ${{ secrets.RENDER_DEPLOY_HOOK_FEED }}
+        run: bash scripts/deploy-render.sh

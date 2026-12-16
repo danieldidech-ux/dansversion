@@ -26,6 +26,7 @@ jobs:
       - name: Check the saved data before keeping it
         run: node --test reader.test.mjs tests/*.test.mjs
       - name: Keep new and changed records
+        id: commit
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -34,7 +35,14 @@ jobs:
             git commit -m "Refresh current bills ($(date -u +%Y-%m-%d))"
             git pull --rebase
             git push
+            echo pushed=true >> "$GITHUB_OUTPUT"
           fi
+      - name: Publish the refreshed bills
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          RENDER_DEPLOY_HOOK_SITE: ${{ secrets.RENDER_DEPLOY_HOOK_SITE }}
+          RENDER_DEPLOY_HOOK_FEED: ${{ secrets.RENDER_DEPLOY_HOOK_FEED }}
+        run: bash scripts/deploy-render.sh
       - name: Summary
         if: always()
         run: |

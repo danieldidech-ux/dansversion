@@ -1,0 +1,62 @@
+[
+  {
+    "ga": 95,
+    "edition": "2007–2008",
+    "source": "https://oa-isla.libnova.com/view/242398/illinois-blue-book",
+    "publisher": "Illinois Secretary of State",
+    "repository": "Illinois State Library · Electronic Documents of Illinois",
+    "coverage": "As published in the 2007–2008 Illinois Blue Book. Later membership changes may not be reflected.",
+    "preservedAt": "2026-11-30T04:34:36.953057+00:00",
+    "sourceSha256": "d735f66dcda76d0a7cf4e47eae1cc152631a4f67cc845e35b6ed9febaa6f4c7b",
+    "pageCount": 89,
+    "bytes": 95805133
+  },
+  {
+    "ga": 96,
+    "edition": "2009–2010",
+    "source": "https://oa-isla.libnova.com/view/242411/illinois-blue-book",
+    "publisher": "Illinois Secretary of State",
+    "repository": "Illinois State Library · Electronic Documents of Illinois",
+    "coverage": "As published in the 2009–2010 Illinois Blue Book. Later membership changes may not be reflected.",
+    "preservedAt": "2026-11-30T04:34:31.890831+00:00",
+    "sourceSha256": "a8ec900007903a432773962fe8307c265b51ee85fe97a419b1142f8324c8246e",
+    "pageCount": 87,
+    "bytes": 66563635
+  },
+  {
+    "ga": 97,
+    "edition": "2011–2012",
+    "source": "https://oa-isla.libnova.com/view/242400/illinois-blue-book",
+    "publisher": "Illinois Secretary of State",
+    "repository": "Illinois State Library · Electronic Documents of Illinois",
+    "coverage": "As published in the 2011–2012 Illinois Blue Book. Later membership changes may not be reflected.",
+    "preservedAt": "2026-11-30T04:34:42.214001+00:00",
+    "sourceSha256": "2420dfb661c114625761c3d89d6003f4a6a7f07fa87b8760bc1bbf8c6937e654",
+    "pageCount": 88,
+    "bytes": 23698335
+  },
+  {
+    "ga": 98,
+    "edition": "2013–2014",
+    "source": "https://oa-isla.libnova.com/view/304465/illinois-blue-book",
+    "publisher": "Illinois Secretary of State",
+    "repository": "Illinois State Library · Electronic Documents of Illinois",
+    "coverage": "As published in the 2013–2014 Illinois Blue Book. Later membership changes may not be reflected.",
+    "preservedAt": "2026-11-30T04:34:45.691430+00:00",
+    "sourceSha256": "cb48a6c9a6b1f0ba526c24ff9725d24de9f0d1f0a784eb954181d6e8e7371412",
+    "pageCount": 91,
+    "bytes": 24580345
+  },
+  {
+    "ga": 100,
+    "edition": "2017–2018",
+    "source": "https://oa-isla.libnova.com/view/304451/illinois-blue-book",
+    "publisher": "Illinois Secretary of State",
+    "repository": "Illinois State Library · Electronic Documents of Illinois",
+    "coverage": "As published in the 2017–2018 Illinois Blue Book. Later membership changes may not be reflected.",
+    "preservedAt": "2026-11-30T04:34:51.655974+00:00",
+    "sourceSha256": "a914e914fb7dd9ecb2140ecc7911d09c5cd0542f272f03e398a88343a79bae2a",
+    "pageCount": 88,
+    "bytes": 34260427
+  }
+]

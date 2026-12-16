@@ -1,0 +1,1607 @@
+{
+  "ga": 92,
+  "edition": "2001–2002",
+  "bookId": 43381,
+  "publisher": "Illinois Secretary of State",
+  "repository": "Illinois State Library · Illinois Digital Archives",
+  "coverage": "Members shown in the legislative biographies of the 2001–2002 Illinois Blue Book. Later membership changes may not be reflected.",
+  "members": {
+    "Senate": [
+      {
+        "id": "senate-50-larry-k-bomke",
+        "name": "Larry K. Bomke",
+        "sortName": "Bomke, Larry K.",
+        "district": 50,
+        "party": "Republican",
+        "bioId": "42914",
+        "bioPage": 121
+      },
+      {
+        "id": "senate-56-evelyn-m-bowles",
+        "name": "Evelyn M. Bowles",
+        "sortName": "Bowles, Evelyn M.",
+        "district": 56,
+        "party": "Democrat",
+        "bioId": "42920",
+        "bioPage": 127
+      },
+      {
+        "id": "senate-35-j-bradley-burzynski",
+        "name": "J. Bradley Burzynski",
+        "sortName": "Burzynski, J. Bradley",
+        "district": 35,
+        "party": "Republican",
+        "bioId": "42899",
+        "bioPage": 106
+      },
+      {
+        "id": "senate-57-james-f-clayborne-jr",
+        "name": "James F. Clayborne, Jr.",
+        "sortName": "Clayborne, James F.",
+        "district": 57,
+        "party": "Democrat",
+        "bioId": "42921",
+        "bioPage": 128
+      },
+      {
+        "id": "senate-39-dan-cronin",
+        "name": "Dan Cronin",
+        "sortName": "Cronin, Dan",
+        "district": 39,
+        "party": "Republican",
+        "bioId": "42903",
+        "bioPage": 110
+      },
+      {
+        "id": "senate-6-john-j-cullerton",
+        "name": "John J. Cullerton",
+        "sortName": "Cullerton, John J.",
+        "district": 6,
+        "party": "Democrat",
+        "bioId": "42870",
+        "bioPage": 77
+      },
+      {
+        "id": "senate-2-miguel-del-valle",
+        "name": "Miguel del Valle",
+        "sortName": "del Valle, Miguel",
+        "district": 2,
+        "party": "Democrat",
+        "bioId": "42866",
+        "bioPage": 73
+      },
+      {
+        "id": "senate-10-james-a-deleo",
+        "name": "James A. DeLeo",
+        "sortName": "DeLeo, James A.",
+        "district": 10,
+        "party": "Democrat",
+        "bioId": "42874",
+        "bioPage": 81
+      },
+      {
+        "id": "senate-49-vince-demuzio",
+        "name": "Vince Demuzio",
+        "sortName": "Demuzio, Vince",
+        "district": 49,
+        "party": "Democrat",
+        "bioId": "42913",
+        "bioPage": 120
+      },
+      {
+        "id": "senate-41-kirk-w-dillard",
+        "name": "Kirk W. Dillard",
+        "sortName": "Dillard, Kirk W.",
+        "district": 41,
+        "party": "Republican",
+        "bioId": "42905",
+        "bioPage": 112
+      },
+      {
+        "id": "senate-48-laura-kent-donahue",
+        "name": "Laura Kent Donahue",
+        "sortName": "Donahue, Laura Kent",
+        "district": 48,
+        "party": "Republican",
+        "bioId": "42912",
+        "bioPage": 119
+      },
+      {
+        "id": "senate-7-walter-w-dudycz",
+        "name": "Walter W. Dudycz",
+        "sortName": "Dudycz, Walter W.",
+        "district": 7,
+        "party": "Republican",
+        "bioId": "42871",
+        "bioPage": 78
+      },
+      {
+        "id": "senate-31-adeline-j-geo-karis",
+        "name": "Adeline J. Geo-Karis",
+        "sortName": "Geo-Karis, Adeline J.",
+        "district": 31,
+        "party": "Republican",
+        "bioId": "42895",
+        "bioPage": 102
+      },
+      {
+        "id": "senate-40-debbie-halvorson",
+        "name": "Debbie Halvorson",
+        "sortName": "Halvorson, Debbie",
+        "district": 40,
+        "party": "Democrat",
+        "bioId": "42904",
+        "bioPage": 111
+      },
+      {
+        "id": "senate-47-carl-e-hawkinson",
+        "name": "Carl E. Hawkinson",
+        "sortName": "Hawkinson, Carl E.",
+        "district": 47,
+        "party": "Republican",
+        "bioId": "42911",
+        "bioPage": 118
+      },
+      {
+        "id": "senate-5-rickey-r-hendon",
+        "name": "Rickey R. Hendon",
+        "sortName": "Hendon, Rickey R.",
+        "district": 5,
+        "party": "Democrat",
+        "bioId": "42869",
+        "bioPage": 76
+      },
+      {
+        "id": "senate-36-denny-jacobs",
+        "name": "Denny Jacobs",
+        "sortName": "Jacobs, Denny",
+        "district": 36,
+        "party": "Democrat",
+        "bioId": "42900",
+        "bioPage": 107
+      },
+      {
+        "id": "senate-14-emil-jones-jr",
+        "name": "Emil Jones, Jr.",
+        "sortName": "Jones, Emil",
+        "district": 14,
+        "party": "Democrat",
+        "bioId": "42878",
+        "bioPage": 85
+      },
+      {
+        "id": "senate-27-wendell-e-jones",
+        "name": "Wendell E. Jones",
+        "sortName": "Jones, Wendell E.",
+        "district": 27,
+        "party": "Republican",
+        "bioId": "42891",
+        "bioPage": 98
+      },
+      {
+        "id": "senate-25-doris-c-karpiel",
+        "name": "Doris C. Karpiel",
+        "sortName": "Karpiel, Doris C.",
+        "district": 25,
+        "party": "Republican",
+        "bioId": "42889",
+        "bioPage": 96
+      },
+      {
+        "id": "senate-32-dick-klemm",
+        "name": "Dick Klemm",
+        "sortName": "Klemm, Dick",
+        "district": 32,
+        "party": "Republican",
+        "bioId": "42896",
+        "bioPage": 103
+      },
+      {
+        "id": "senate-21-chris-lauzen",
+        "name": "Chris Lauzen",
+        "sortName": "Lauzen, Chris",
+        "district": 21,
+        "party": "Republican",
+        "bioId": "42885",
+        "bioPage": 92
+      },
+      {
+        "id": "senate-4-kimberly-a-lightford",
+        "name": "Kimberly A. Lightford",
+        "sortName": "Lightford, Kimberly A.",
+        "district": 4,
+        "party": "Democrat",
+        "bioId": "42868",
+        "bioPage": 75
+      },
+      {
+        "id": "senate-30-terry-link",
+        "name": "Terry Link",
+        "sortName": "Link, Terry",
+        "district": 30,
+        "party": "Democrat",
+        "bioId": "42894",
+        "bioPage": 101
+      },
+      {
+        "id": "senate-58-david-luechtefeld",
+        "name": "David Luechtefeld",
+        "sortName": "Luechtefeld, David",
+        "district": 58,
+        "party": "Republican",
+        "bioId": "42922",
+        "bioPage": 129
+      },
+      {
+        "id": "senate-17-lisa-madigan",
+        "name": "Lisa Madigan",
+        "sortName": "Madigan, Lisa",
+        "district": 17,
+        "party": "Democrat",
+        "bioId": "42881",
+        "bioPage": 88
+      },
+      {
+        "id": "senate-19-william-f-mahar",
+        "name": "William F. Mahar",
+        "sortName": "Mahar, William F.",
+        "district": 19,
+        "party": "Republican",
+        "bioId": "42883",
+        "bioPage": 90
+      },
+      {
+        "id": "senate-44-john-w-maitland-jr",
+        "name": "John W. Maitland, Jr.",
+        "sortName": "Maitland, John W.",
+        "district": 44,
+        "party": "Republican",
+        "bioId": "42908",
+        "bioPage": 115
+      },
+      {
+        "id": "senate-12-robert-s-molaro",
+        "name": "Robert S. Molaro",
+        "sortName": "Molaro, Robert S.",
+        "district": 12,
+        "party": "Democrat",
+        "bioId": "42876",
+        "bioPage": 83
+      },
+      {
+        "id": "senate-1-antonio-tony-munoz",
+        "name": "Antonio \"Tony\" Munoz",
+        "sortName": "Munoz, Antonio \"Tony\"",
+        "district": 1,
+        "party": "Democrat",
+        "bioId": "42865",
+        "bioPage": 72
+      },
+      {
+        "id": "senate-53-judith-a-myers",
+        "name": "Judith A. Myers",
+        "sortName": "Myers, Judith A.",
+        "district": 53,
+        "party": "Republican",
+        "bioId": "42917",
+        "bioPage": 124
+      },
+      {
+        "id": "senate-51-n-duane-noland",
+        "name": "N. Duane Noland",
+        "sortName": "Noland, N. Duane",
+        "district": 51,
+        "party": "Republican",
+        "bioId": "42915",
+        "bioPage": 122
+      },
+      {
+        "id": "senate-54-william-l-o-daniel",
+        "name": "William L. O'Daniel",
+        "sortName": "O'Daniel, William L.",
+        "district": 54,
+        "party": "Democrat",
+        "bioId": "42918",
+        "bioPage": 125
+      },
+      {
+        "id": "senate-18-patrick-j-o-malley",
+        "name": "Patrick J. O'Malley",
+        "sortName": "O'Malley, Patrick J.",
+        "district": 18,
+        "party": "Republican",
+        "bioId": "42882",
+        "bioPage": 89
+      },
+      {
+        "id": "senate-13-barack-obama",
+        "name": "Barack Obama",
+        "sortName": "Obama, Barack",
+        "district": 13,
+        "party": "Democrat",
+        "bioId": "42877",
+        "bioPage": 84
+      },
+      {
+        "id": "senate-29-kathleen-k-parker",
+        "name": "Kathleen K. Parker",
+        "sortName": "Parker, Kathleen K.",
+        "district": 29,
+        "party": "Republican",
+        "bioId": "42893",
+        "bioPage": 100
+      },
+      {
+        "id": "senate-26-william-e-peterson",
+        "name": "William E. Peterson",
+        "sortName": "Peterson, William E.",
+        "district": 26,
+        "party": "Republican",
+        "bioId": "42890",
+        "bioPage": 97
+      },
+      {
+        "id": "senate-42-ed-petka",
+        "name": "Ed Petka",
+        "sortName": "Petka, Ed",
+        "district": 42,
+        "party": "Republican",
+        "bioId": "42906",
+        "bioPage": 113
+      },
+      {
+        "id": "senate-23-james-pate-philip",
+        "name": "James \"Pate\" Philip",
+        "sortName": "Philip, James \"Pate\"",
+        "district": 23,
+        "party": "Republican",
+        "bioId": "42887",
+        "bioPage": 94
+      },
+      {
+        "id": "senate-24-christine-radogno",
+        "name": "Christine Radogno",
+        "sortName": "Radogno, Christine",
+        "district": 24,
+        "party": "Republican",
+        "bioId": "42888",
+        "bioPage": 95
+      },
+      {
+        "id": "senate-33-steven-j-rauschenberger",
+        "name": "Steven J. Rauschenberger",
+        "sortName": "Rauschenberger, Steven J.",
+        "district": 33,
+        "party": "Republican",
+        "bioId": "42897",
+        "bioPage": 104
+      },
+      {
+        "id": "senate-9-carol-ronen",
+        "name": "Carol Ronen",
+        "sortName": "Ronen, Carol",
+        "district": 9,
+        "party": "Democrat",
+        "bioId": "42873",
+        "bioPage": 80
+      },
+      {
+        "id": "senate-20-peter-j-roskam",
+        "name": "Peter J. Roskam",
+        "sortName": "Roskam, Peter J.",
+        "district": 20,
+        "party": "Republican",
+        "bioId": "42884",
+        "bioPage": 91
+      },
+      {
+        "id": "senate-46-george-p-shadid",
+        "name": "George P. Shadid",
+        "sortName": "Shadid, George P.",
+        "district": 46,
+        "party": "Democrat",
+        "bioId": "42910",
+        "bioPage": 117
+      },
+      {
+        "id": "senate-15-william-bill-shaw",
+        "name": "William \"Bill\" Shaw",
+        "sortName": "Shaw, William \"Bill\"",
+        "district": 15,
+        "party": "Democrat",
+        "bioId": "42879",
+        "bioPage": 86
+      },
+      {
+        "id": "senate-37-todd-sieben",
+        "name": "Todd Sieben",
+        "sortName": "Sieben, Todd",
+        "district": 37,
+        "party": "Republican",
+        "bioId": "42901",
+        "bioPage": 108
+      },
+      {
+        "id": "senate-8-ira-i-silverstein",
+        "name": "Ira I. Silverstein",
+        "sortName": "Silverstein, Ira I.",
+        "district": 8,
+        "party": "Democrat",
+        "bioId": "42872",
+        "bioPage": 79
+      },
+      {
+        "id": "senate-3-margaret-smith",
+        "name": "Margaret Smith",
+        "sortName": "Smith, Margaret",
+        "district": 3,
+        "party": "Democrat",
+        "bioId": "42867",
+        "bioPage": 74
+      },
+      {
+        "id": "senate-45-claude-u-stone-jr",
+        "name": "Claude U. Stone, Jr.",
+        "sortName": "Stone, Claude U.",
+        "district": 45,
+        "party": "Republican",
+        "bioId": "42909",
+        "bioPage": 116
+      },
+      {
+        "id": "senate-28-dave-sullivan",
+        "name": "Dave Sullivan",
+        "sortName": "Sullivan, Dave",
+        "district": 28,
+        "party": "Republican",
+        "bioId": "42892",
+        "bioPage": 99
+      },
+      {
+        "id": "senate-34-dave-syverson",
+        "name": "Dave Syverson",
+        "sortName": "Syverson, Dave",
+        "district": 34,
+        "party": "Republican",
+        "bioId": "42898",
+        "bioPage": 105
+      },
+      {
+        "id": "senate-16-donne-e-trotter",
+        "name": "Donne E. Trotter",
+        "sortName": "Trotter, Donne E.",
+        "district": 16,
+        "party": "Democrat",
+        "bioId": "42880",
+        "bioPage": 87
+      },
+      {
+        "id": "senate-11-louis-s-viverito",
+        "name": "Louis S. Viverito",
+        "sortName": "Viverito, Louis S.",
+        "district": 11,
+        "party": "Democrat",
+        "bioId": "42875",
+        "bioPage": 82
+      },
+      {
+        "id": "senate-43-lawrence-m-larry-walsh",
+        "name": "Lawrence M. \"Larry\" Walsh",
+        "sortName": "Walsh, Lawrence M. \"Larry\"",
+        "district": 43,
+        "party": "Democrat",
+        "bioId": "42907",
+        "bioPage": 114
+      },
+      {
+        "id": "senate-22-thomas-j-walsh",
+        "name": "Thomas J. Walsh",
+        "sortName": "Walsh, Thomas J.",
+        "district": 22,
+        "party": "Republican",
+        "bioId": "42886",
+        "bioPage": 93
+      },
+      {
+        "id": "senate-55-frank-c-watson",
+        "name": "Frank C. Watson",
+        "sortName": "Watson, Frank C.",
+        "district": 55,
+        "party": "Republican",
+        "bioId": "42919",
+        "bioPage": 126
+      },
+      {
+        "id": "senate-52-stanley-b-weaver",
+        "name": "Stanley B. Weaver",
+        "sortName": "Weaver, Stanley B.",
+        "district": 52,
+        "party": "Republican",
+        "bioId": "42916",
+        "bioPage": 123
+      },
+      {
+        "id": "senate-38-patrick-d-welch",
+        "name": "Patrick D. Welch",
+        "sortName": "Welch, Patrick D.",
+        "district": 38,
+        "party": "Democrat",
+        "bioId": "42902",
+        "bioPage": 109
+      },
+      {
+        "id": "senate-59-larry-d-woolard",
+        "name": "Larry D. Woolard",
+        "sortName": "Woolard, Larry D.",
+        "district": 59,
+        "party": "Democrat",
+        "bioId": "42923",
+        "bioPage": 130
+      }
+    ],
+    "House": [
+      {
+        "id": "house-2-edward-acevedo",
+        "name": "Edward Acevedo",
+        "sortName": "Acevedo, Edward",
+        "district": 2,
+        "party": "Democrat",
+        "bioId": "42865",
+        "bioPage": 72
+      },
+      {
+        "id": "house-54-suzanne-suzie-bassi",
+        "name": "Suzanne \"Suzie\" Bassi",
+        "sortName": "Bassi, Suzanne \"Suzie\"",
+        "district": 54,
+        "party": "Republican",
+        "bioId": "42891",
+        "bioPage": 98
+      },
+      {
+        "id": "house-52-mark-beaubien",
+        "name": "Mark Beaubien",
+        "sortName": "Beaubien, Mark",
+        "district": 52,
+        "party": "Republican",
+        "bioId": "42890",
+        "bioPage": 97
+      },
+      {
+        "id": "house-81-patricia-patti-bellock",
+        "name": "Patricia \"Patti\" Bellock",
+        "sortName": "Bellock, Patricia \"Patti\"",
+        "district": 81,
+        "party": "Republican",
+        "bioId": "42905",
+        "bioPage": 112
+      },
+      {
+        "id": "house-104-thomas-b-berns",
+        "name": "Thomas B. Berns",
+        "sortName": "Berns, Thomas B.",
+        "district": 104,
+        "party": "Republican",
+        "bioId": "42916",
+        "bioPage": 123
+      },
+      {
+        "id": "house-78-robert-a-bob-biggins",
+        "name": "Robert A. \"Bob\" Biggins",
+        "sortName": "Biggins, Robert A. \"Bob\"",
+        "district": 78,
+        "party": "Republican",
+        "bioId": "42903",
+        "bioPage": 110
+      },
+      {
+        "id": "house-105-william-b-black",
+        "name": "William B. Black",
+        "sortName": "Black, William B.",
+        "district": 105,
+        "party": "Republican",
+        "bioId": "42917",
+        "bioPage": 124
+      },
+      {
+        "id": "house-71-mike-boland",
+        "name": "Mike Boland",
+        "sortName": "Boland, Mike",
+        "district": 71,
+        "party": "Democrat",
+        "bioId": "42900",
+        "bioPage": 107
+      },
+      {
+        "id": "house-115-mike-bost",
+        "name": "Mike Bost",
+        "sortName": "Bost, Mike",
+        "district": 115,
+        "party": "Republican",
+        "bioId": "42922",
+        "bioPage": 129
+      },
+      {
+        "id": "house-20-richard-t-bradley",
+        "name": "Richard T. Bradley",
+        "sortName": "Bradley, Richard T.",
+        "district": 20,
+        "party": "Democrat",
+        "bioId": "42874",
+        "bioPage": 81
+      },
+      {
+        "id": "house-88-dan-brady",
+        "name": "Dan Brady",
+        "sortName": "Brady, Dan",
+        "district": 88,
+        "party": "Republican",
+        "bioId": "42908",
+        "bioPage": 115
+      },
+      {
+        "id": "house-36-james-d-brosnahan",
+        "name": "James D. Brosnahan",
+        "sortName": "Brosnahan, James D.",
+        "district": 36,
+        "party": "Democrat",
+        "bioId": "42882",
+        "bioPage": 89
+      },
+      {
+        "id": "house-72-joel-brunsvold",
+        "name": "Joel Brunsvold",
+        "sortName": "Brunsvold, Joel",
+        "district": 72,
+        "party": "Democrat",
+        "bioId": "42900",
+        "bioPage": 107
+      },
+      {
+        "id": "house-19-robert-j-bugielski",
+        "name": "Robert J. Bugielski",
+        "sortName": "Bugielski, Robert J.",
+        "district": 19,
+        "party": "Democrat",
+        "bioId": "42874",
+        "bioPage": 81
+      },
+      {
+        "id": "house-23-daniel-j-burke",
+        "name": "Daniel J. Burke",
+        "sortName": "Burke, Daniel J.",
+        "district": 23,
+        "party": "Democrat",
+        "bioId": "42876",
+        "bioPage": 83
+      },
+      {
+        "id": "house-13-ralph-c-capparelli",
+        "name": "Ralph C. Capparelli",
+        "sortName": "Capparelli, Ralph C.",
+        "district": 13,
+        "party": "Democrat",
+        "bioId": "42871",
+        "bioPage": 78
+      },
+      {
+        "id": "house-10-annazette-r-collins",
+        "name": "Annazette R. Collins",
+        "sortName": "Collins, Annazette R.",
+        "district": 10,
+        "party": "Democrat",
+        "bioId": "42869",
+        "bioPage": 76
+      },
+      {
+        "id": "house-57-elizabeth-coulson",
+        "name": "Elizabeth Coulson",
+        "sortName": "Coulson, Elizabeth",
+        "district": 57,
+        "party": "Republican",
+        "bioId": "42893",
+        "bioPage": 100
+      },
+      {
+        "id": "house-41-mary-lou-cowlishaw",
+        "name": "Mary Lou Cowlishaw",
+        "sortName": "Cowlishaw, Mary Lou",
+        "district": 41,
+        "party": "Republican",
+        "bioId": "42885",
+        "bioPage": 92
+      },
+      {
+        "id": "house-84-tom-cross",
+        "name": "Tom Cross",
+        "sortName": "Cross, Tom",
+        "district": 84,
+        "party": "Republican",
+        "bioId": "42906",
+        "bioPage": 113
+      },
+      {
+        "id": "house-35-maggie-crotty",
+        "name": "Maggie Crotty",
+        "sortName": "Crotty, Maggie",
+        "district": 35,
+        "party": "Democrat",
+        "bioId": "42882",
+        "bioPage": 89
+      },
+      {
+        "id": "house-25-barbara-flynn-currie",
+        "name": "Barbara Flynn Currie",
+        "sortName": "Currie, Barbara Flynn",
+        "district": 25,
+        "party": "Democrat",
+        "bioId": "42877",
+        "bioPage": 84
+      },
+      {
+        "id": "house-101-julie-a-curry",
+        "name": "Julie A. Curry",
+        "sortName": "Curry, Julie A.",
+        "district": 101,
+        "party": "Democrat",
+        "bioId": "42915",
+        "bioPage": 122
+      },
+      {
+        "id": "house-46-lee-a-daniels",
+        "name": "Lee A. Daniels",
+        "sortName": "Daniels, Lee A.",
+        "district": 46,
+        "party": "Republican",
+        "bioId": "42887",
+        "bioPage": 94
+      },
+      {
+        "id": "house-28-thomas-j-dart",
+        "name": "Thomas J. Dart",
+        "sortName": "Dart, Thomas J.",
+        "district": 28,
+        "party": "Democrat",
+        "bioId": "42878",
+        "bioPage": 85
+      },
+      {
+        "id": "house-27-monique-d-davis",
+        "name": "Monique D. Davis",
+        "sortName": "Davis, Monique D.",
+        "district": 27,
+        "party": "Democrat",
+        "bioId": "42878",
+        "bioPage": 85
+      },
+      {
+        "id": "house-111-steve-davis",
+        "name": "Steve Davis",
+        "sortName": "Davis, Steve",
+        "district": 111,
+        "party": "Democrat",
+        "bioId": "42920",
+        "bioPage": 127
+      },
+      {
+        "id": "house-3-william-delgado",
+        "name": "William Delgado",
+        "sortName": "Delgado, William",
+        "district": 3,
+        "party": "Democrat",
+        "bioId": "42866",
+        "bioPage": 73
+      },
+      {
+        "id": "house-44-james-b-durkin",
+        "name": "James B. Durkin",
+        "sortName": "Durkin, James B.",
+        "district": 44,
+        "party": "Republican",
+        "bioId": "42886",
+        "bioPage": 93
+      },
+      {
+        "id": "house-11-judy-erwin",
+        "name": "Judy Erwin",
+        "sortName": "Erwin, Judy",
+        "district": 11,
+        "party": "Democrat",
+        "bioId": "42870",
+        "bioPage": 77
+      },
+      {
+        "id": "house-12-sara-feigenholtz",
+        "name": "Sara Feigenholtz",
+        "sortName": "Feigenholtz, Sara",
+        "district": 12,
+        "party": "Democrat",
+        "bioId": "42870",
+        "bioPage": 77
+      },
+      {
+        "id": "house-21-mary-e-flowers",
+        "name": "Mary E. Flowers",
+        "sortName": "Flowers, Mary E.",
+        "district": 21,
+        "party": "Democrat",
+        "bioId": "42875",
+        "bioPage": 82
+      },
+      {
+        "id": "house-117-gary-f-forby",
+        "name": "Gary F. Forby",
+        "sortName": "Forby, Gary F.",
+        "district": 117,
+        "party": "Democrat",
+        "bioId": "42923",
+        "bioPage": 130
+      },
+      {
+        "id": "house-118-jim-fowler",
+        "name": "Jim Fowler",
+        "sortName": "Fowler, Jim",
+        "district": 118,
+        "party": "Democrat",
+        "bioId": "42923",
+        "bioPage": 130
+      },
+      {
+        "id": "house-63-jack-d-franks",
+        "name": "Jack D. Franks",
+        "sortName": "Franks, Jack D.",
+        "district": 63,
+        "party": "Democrat",
+        "bioId": "42896",
+        "bioPage": 103
+      },
+      {
+        "id": "house-33-john-a-fritchey",
+        "name": "John A. Fritchey",
+        "sortName": "Fritchey, John A.",
+        "district": 33,
+        "party": "Democrat",
+        "bioId": "42881",
+        "bioPage": 88
+      },
+      {
+        "id": "house-59-susan-garrett",
+        "name": "Susan Garrett",
+        "sortName": "Garrett, Susan",
+        "district": 59,
+        "party": "Democrat",
+        "bioId": "42894",
+        "bioPage": 101
+      },
+      {
+        "id": "house-8-calvin-l-giles",
+        "name": "Calvin L. Giles",
+        "sortName": "Giles, Calvin L.",
+        "district": 8,
+        "party": "Democrat",
+        "bioId": "42868",
+        "bioPage": 75
+      },
+      {
+        "id": "house-109-kurt-m-granberg",
+        "name": "Kurt M. Granberg",
+        "sortName": "Granberg, Kurt M.",
+        "district": 109,
+        "party": "Democrat",
+        "bioId": "42919",
+        "bioPage": 126
+      },
+      {
+        "id": "house-18-julie-hamos",
+        "name": "Julie Hamos",
+        "sortName": "Hamos, Julie",
+        "district": 18,
+        "party": "Democrat",
+        "bioId": "42873",
+        "bioPage": 80
+      },
+      {
+        "id": "house-98-gary-hannig",
+        "name": "Gary Hannig",
+        "sortName": "Hannig, Gary",
+        "district": 98,
+        "party": "Democrat",
+        "bioId": "42913",
+        "bioPage": 120
+      },
+      {
+        "id": "house-108-charles-a-hartke",
+        "name": "Charles A. Hartke",
+        "sortName": "Hartke, Charles A.",
+        "district": 108,
+        "party": "Democrat",
+        "bioId": "42918",
+        "bioPage": 125
+      },
+      {
+        "id": "house-83-brent-hassert",
+        "name": "Brent Hassert",
+        "sortName": "Hassert, Brent",
+        "district": 83,
+        "party": "Republican",
+        "bioId": "42906",
+        "bioPage": 113
+      },
+      {
+        "id": "house-66-douglas-l-hoeft",
+        "name": "Douglas L. Hoeft",
+        "sortName": "Hoeft, Douglas L.",
+        "district": 66,
+        "party": "Republican",
+        "bioId": "42897",
+        "bioPage": 104
+      },
+      {
+        "id": "house-112-jay-c-hoffman",
+        "name": "Jay C. Hoffman",
+        "sortName": "Hoffman, Jay C.",
+        "district": 112,
+        "party": "Democrat",
+        "bioId": "42920",
+        "bioPage": 127
+      },
+      {
+        "id": "house-113-thomas-holbrook",
+        "name": "Thomas Holbrook",
+        "sortName": "Holbrook, Thomas",
+        "district": 113,
+        "party": "Democrat",
+        "bioId": "42921",
+        "bioPage": 128
+      },
+      {
+        "id": "house-32-constance-a-connie-howard",
+        "name": "Constance A. \"Connie\" Howard",
+        "sortName": "Howard, Constance A. \"Connie\"",
+        "district": 32,
+        "party": "Democrat",
+        "bioId": "42880",
+        "bioPage": 87
+      },
+      {
+        "id": "house-40-randall-m-hultgren",
+        "name": "Randall M. Hultgren",
+        "sortName": "Hultgren, Randall M.",
+        "district": 40,
+        "party": "Republican",
+        "bioId": "42884",
+        "bioPage": 91
+      },
+      {
+        "id": "house-67-chuck-jefferson",
+        "name": "Chuck Jefferson",
+        "sortName": "Jefferson, Chuck",
+        "district": 67,
+        "party": "Democrat",
+        "bioId": "42898",
+        "bioPage": 105
+      },
+      {
+        "id": "house-50-thomas-l-johnson",
+        "name": "Thomas L. Johnson",
+        "sortName": "Johnson, Thomas L.",
+        "district": 50,
+        "party": "Republican",
+        "bioId": "42889",
+        "bioPage": 96
+      },
+      {
+        "id": "house-107-john-o-jones",
+        "name": "John O. Jones",
+        "sortName": "Jones, John O.",
+        "district": 107,
+        "party": "Republican",
+        "bioId": "42918",
+        "bioPage": 125
+      },
+      {
+        "id": "house-5-lovana-lou-jones",
+        "name": "Lovana \"Lou\" Jones",
+        "sortName": "Jones, Lovana \"Lou\"",
+        "district": 5,
+        "party": "Democrat",
+        "bioId": "42867",
+        "bioPage": 74
+      },
+      {
+        "id": "house-6-shirley-m-jones",
+        "name": "Shirley M. Jones",
+        "sortName": "Jones, Shirley M.",
+        "district": 6,
+        "party": "Democrat",
+        "bioId": "42867",
+        "bioPage": 74
+      },
+      {
+        "id": "house-24-howard-a-kenner",
+        "name": "Howard A. Kenner",
+        "sortName": "Kenner, Howard A.",
+        "district": 24,
+        "party": "Democrat",
+        "bioId": "42876",
+        "bioPage": 83
+      },
+      {
+        "id": "house-100-gwenn-klingler",
+        "name": "Gwenn Klingler",
+        "sortName": "Klingler, Gwenn",
+        "district": 100,
+        "party": "Republican",
+        "bioId": "42914",
+        "bioPage": 121
+      },
+      {
+        "id": "house-38-renee-kosel",
+        "name": "Renee Kosel",
+        "sortName": "Kosel, Renee",
+        "district": 38,
+        "party": "Republican",
+        "bioId": "42883",
+        "bioPage": 90
+      },
+      {
+        "id": "house-56-carolyn-h-krause",
+        "name": "Carolyn H. Krause",
+        "sortName": "Krause, Carolyn H.",
+        "district": 56,
+        "party": "Republican",
+        "bioId": "42892",
+        "bioPage": 99
+      },
+      {
+        "id": "house-64-rosemary-kurtz",
+        "name": "Rosemary Kurtz",
+        "sortName": "Kurtz, Rosemary",
+        "district": 64,
+        "party": "Republican",
+        "bioId": "42896",
+        "bioPage": 103
+      },
+      {
+        "id": "house-16-louis-i-lang",
+        "name": "Louis I. Lang",
+        "sortName": "Lang, Louis I.",
+        "district": 16,
+        "party": "Democrat",
+        "bioId": "42872",
+        "bioPage": 79
+      },
+      {
+        "id": "house-74-i-ronald-lawfer",
+        "name": "I. Ronald Lawfer",
+        "sortName": "Lawfer, I. Ronald",
+        "district": 74,
+        "party": "Republican",
+        "bioId": "42901",
+        "bioPage": 108
+      },
+      {
+        "id": "house-93-david-r-leitch",
+        "name": "David R. Leitch",
+        "sortName": "Leitch, David R.",
+        "district": 93,
+        "party": "Republican",
+        "bioId": "42911",
+        "bioPage": 118
+      },
+      {
+        "id": "house-65-patricia-reid-lindner",
+        "name": "Patricia Reid Lindner",
+        "sortName": "Lindner, Patricia Reid",
+        "district": 65,
+        "party": "Republican",
+        "bioId": "42897",
+        "bioPage": 104
+      },
+      {
+        "id": "house-47-eileen-lyons",
+        "name": "Eileen Lyons",
+        "sortName": "Lyons, Eileen",
+        "district": 47,
+        "party": "Republican",
+        "bioId": "42888",
+        "bioPage": 95
+      },
+      {
+        "id": "house-15-joseph-m-lyons",
+        "name": "Joseph M. Lyons",
+        "sortName": "Lyons, Joseph M.",
+        "district": 15,
+        "party": "Democrat",
+        "bioId": "42872",
+        "bioPage": 79
+      },
+      {
+        "id": "house-22-michael-j-madigan",
+        "name": "Michael J. Madigan",
+        "sortName": "Madigan, Michael J.",
+        "district": 22,
+        "party": "Democrat",
+        "bioId": "42875",
+        "bioPage": 82
+      },
+      {
+        "id": "house-51-sidney-h-mathias",
+        "name": "Sidney H. Mathias",
+        "sortName": "Mathias, Sidney H.",
+        "district": 51,
+        "party": "Republican",
+        "bioId": "42890",
+        "bioPage": 97
+      },
+      {
+        "id": "house-76-frank-j-mautino",
+        "name": "Frank J. Mautino",
+        "sortName": "Mautino, Frank J.",
+        "district": 76,
+        "party": "Democrat",
+        "bioId": "42902",
+        "bioPage": 109
+      },
+      {
+        "id": "house-60-karen-may",
+        "name": "Karen May",
+        "sortName": "May, Karen",
+        "district": 60,
+        "party": "Democrat",
+        "bioId": "42894",
+        "bioPage": 101
+      },
+      {
+        "id": "house-14-michael-p-mcauliffe",
+        "name": "Michael P. McAuliffe",
+        "sortName": "McAuliffe, Michael P.",
+        "district": 14,
+        "party": "Republican",
+        "bioId": "42871",
+        "bioPage": 78
+      },
+      {
+        "id": "house-37-kevin-a-mccarthy",
+        "name": "Kevin A. McCarthy",
+        "sortName": "McCarthy, Kevin A.",
+        "district": 37,
+        "party": "Democrat",
+        "bioId": "42883",
+        "bioPage": 90
+      },
+      {
+        "id": "house-86-jack-mcguire",
+        "name": "Jack McGuire",
+        "sortName": "McGuire, Jack",
+        "district": 86,
+        "party": "Democrat",
+        "bioId": "42907",
+        "bioPage": 114
+      },
+      {
+        "id": "house-34-larry-mckeon",
+        "name": "Larry McKeon",
+        "sortName": "McKeon, Larry",
+        "district": 34,
+        "party": "Democrat",
+        "bioId": "42881",
+        "bioPage": 88
+      },
+      {
+        "id": "house-1-susana-mendoza",
+        "name": "Susana Mendoza",
+        "sortName": "Mendoza, Susana",
+        "district": 1,
+        "party": "Democrat",
+        "bioId": "42865",
+        "bioPage": 72
+      },
+      {
+        "id": "house-82-james-h-jim-meyer",
+        "name": "James H. \"Jim\" Meyer",
+        "sortName": "Meyer, James H. \"Jim\"",
+        "district": 82,
+        "party": "Republican",
+        "bioId": "42905",
+        "bioPage": 112
+      },
+      {
+        "id": "house-29-david-e-miller",
+        "name": "David E. Miller",
+        "sortName": "Miller, David E.",
+        "district": 29,
+        "party": "Democrat",
+        "bioId": "42879",
+        "bioPage": 86
+      },
+      {
+        "id": "house-102-bill-mitchell",
+        "name": "Bill Mitchell",
+        "sortName": "Mitchell, Bill",
+        "district": 102,
+        "party": "Republican",
+        "bioId": "42915",
+        "bioPage": 122
+      },
+      {
+        "id": "house-73-jerry-mitchell",
+        "name": "Jerry Mitchell",
+        "sortName": "Mitchell, Jerry",
+        "district": 73,
+        "party": "Republican",
+        "bioId": "42901",
+        "bioPage": 108
+      },
+      {
+        "id": "house-94-donald-l-moffitt",
+        "name": "Donald L. Moffitt",
+        "sortName": "Moffitt, Donald L.",
+        "district": 94,
+        "party": "Republican",
+        "bioId": "42911",
+        "bioPage": 118
+      },
+      {
+        "id": "house-61-andrea-s-moore",
+        "name": "Andrea S. Moore",
+        "sortName": "Moore, Andrea S.",
+        "district": 61,
+        "party": "Republican",
+        "bioId": "42895",
+        "bioPage": 102
+      },
+      {
+        "id": "house-26-charles-morrow-iii",
+        "name": "Charles Morrow III",
+        "sortName": "Morrow, Charles",
+        "district": 26,
+        "party": "Democrat",
+        "bioId": "42877",
+        "bioPage": 84
+      },
+      {
+        "id": "house-55-rosemary-mulligan",
+        "name": "Rosemary Mulligan",
+        "sortName": "Mulligan, Rosemary",
+        "district": 55,
+        "party": "Republican",
+        "bioId": "42892",
+        "bioPage": 99
+      },
+      {
+        "id": "house-30-harold-murphy",
+        "name": "Harold Murphy",
+        "sortName": "Murphy, Harold",
+        "district": 30,
+        "party": "Democrat",
+        "bioId": "42879",
+        "bioPage": 86
+      },
+      {
+        "id": "house-95-richard-p-myers",
+        "name": "Richard P. Myers",
+        "sortName": "Myers, Richard P.",
+        "district": 95,
+        "party": "Republican",
+        "bioId": "42912",
+        "bioPage": 119
+      },
+      {
+        "id": "house-85-j-philip-novak",
+        "name": "J. Philip Novak",
+        "sortName": "Novak, J. Philip",
+        "district": 85,
+        "party": "Democrat",
+        "bioId": "42907",
+        "bioPage": 114
+      },
+      {
+        "id": "house-75-mary-k-o-brien",
+        "name": "Mary K. O'Brien",
+        "sortName": "O'Brien, Mary K.",
+        "district": 75,
+        "party": "Democrat",
+        "bioId": "42902",
+        "bioPage": 109
+      },
+      {
+        "id": "house-43-william-a-o-connor",
+        "name": "William A. O'Connor",
+        "sortName": "O'Connor, William A.",
+        "district": 43,
+        "party": "Republican",
+        "bioId": "42886",
+        "bioPage": 93
+      },
+      {
+        "id": "house-62-timothy-h-osmond",
+        "name": "Timothy H. Osmond",
+        "sortName": "Osmond, Timothy H.",
+        "district": 62,
+        "party": "Republican",
+        "bioId": "42895",
+        "bioPage": 102
+      },
+      {
+        "id": "house-17-harry-osterman",
+        "name": "Harry Osterman",
+        "sortName": "Osterman, Harry",
+        "district": 17,
+        "party": "Democrat",
+        "bioId": "42873",
+        "bioPage": 80
+      },
+      {
+        "id": "house-49-carole-pankau",
+        "name": "Carole Pankau",
+        "sortName": "Pankau, Carole",
+        "district": 49,
+        "party": "Republican",
+        "bioId": "42889",
+        "bioPage": 96
+      },
+      {
+        "id": "house-53-terry-r-parke",
+        "name": "Terry R. Parke",
+        "sortName": "Parke, Terry R.",
+        "district": 53,
+        "party": "Republican",
+        "bioId": "42891",
+        "bioPage": 98
+      },
+      {
+        "id": "house-39-vincent-a-persico",
+        "name": "Vincent A. Persico",
+        "sortName": "Persico, Vincent A.",
+        "district": 39,
+        "party": "Republican",
+        "bioId": "42884",
+        "bioPage": 91
+      },
+      {
+        "id": "house-99-raymond-poe",
+        "name": "Raymond Poe",
+        "sortName": "Poe, Raymond",
+        "district": 99,
+        "party": "Republican",
+        "bioId": "42914",
+        "bioPage": 121
+      },
+      {
+        "id": "house-116-dan-reitz",
+        "name": "Dan Reitz",
+        "sortName": "Reitz, Dan",
+        "district": 116,
+        "party": "Democrat",
+        "bioId": "42922",
+        "bioPage": 129
+      },
+      {
+        "id": "house-106-dale-a-righter",
+        "name": "Dale A. Righter",
+        "sortName": "Righter, Dale A.",
+        "district": 106,
+        "party": "Republican",
+        "bioId": "42917",
+        "bioPage": 124
+      },
+      {
+        "id": "house-87-dan-rutherford",
+        "name": "Dan Rutherford",
+        "sortName": "Rutherford, Dan",
+        "district": 87,
+        "party": "Republican",
+        "bioId": "42908",
+        "bioPage": 115
+      },
+      {
+        "id": "house-79-robert-l-ryan-jr",
+        "name": "Robert L. Ryan, Jr.",
+        "sortName": "Ryan, Robert L.",
+        "district": 79,
+        "party": "Democrat",
+        "bioId": "42904",
+        "bioPage": 111
+      },
+      {
+        "id": "house-97-tom-ryder",
+        "name": "Tom Ryder",
+        "sortName": "Ryder, Tom",
+        "district": 97,
+        "party": "Republican",
+        "bioId": "42913",
+        "bioPage": 120
+      },
+      {
+        "id": "house-77-angelo-skip-saviano",
+        "name": "Angelo \"Skip\" Saviano",
+        "sortName": "Saviano, Angelo \"Skip\"",
+        "district": 77,
+        "party": "Republican",
+        "bioId": "42903",
+        "bioPage": 110
+      },
+      {
+        "id": "house-42-timothy-l-schmitz",
+        "name": "Timothy L. Schmitz",
+        "sortName": "Schmitz, Timothy L.",
+        "district": 42,
+        "party": "Republican",
+        "bioId": "42885",
+        "bioPage": 92
+      },
+      {
+        "id": "house-58-jeffrey-m-schoenberg",
+        "name": "Jeffrey M. Schoenberg",
+        "sortName": "Schoenberg, Jeffrey M.",
+        "district": 58,
+        "party": "Democrat",
+        "bioId": "42893",
+        "bioPage": 100
+      },
+      {
+        "id": "house-80-george-f-scully-jr",
+        "name": "George F. Scully, Jr.",
+        "sortName": "Scully, George F.",
+        "district": 80,
+        "party": "Democrat",
+        "bioId": "42904",
+        "bioPage": 111
+      },
+      {
+        "id": "house-92-ricca-c-slone",
+        "name": "Ricca C. Slone",
+        "sortName": "Slone, Ricca C.",
+        "district": 92,
+        "party": "Democrat",
+        "bioId": "42910",
+        "bioPage": 117
+      },
+      {
+        "id": "house-91-michael-k-smith",
+        "name": "Michael K. Smith",
+        "sortName": "Smith, Michael K.",
+        "district": 91,
+        "party": "Democrat",
+        "bioId": "42910",
+        "bioPage": 117
+      },
+      {
+        "id": "house-89-keith-p-sommer",
+        "name": "Keith P. Sommer",
+        "sortName": "Sommer, Keith P.",
+        "district": 89,
+        "party": "Republican",
+        "bioId": "42909",
+        "bioPage": 116
+      },
+      {
+        "id": "house-4-cynthia-soto",
+        "name": "Cynthia Soto",
+        "sortName": "Soto, Cynthia",
+        "district": 4,
+        "party": "Democrat",
+        "bioId": "42866",
+        "bioPage": 73
+      },
+      {
+        "id": "house-110-ron-stephens",
+        "name": "Ron Stephens",
+        "sortName": "Stephens, Ron",
+        "district": 110,
+        "party": "Republican",
+        "bioId": "42919",
+        "bioPage": 126
+      },
+      {
+        "id": "house-31-todd-h-stroger",
+        "name": "Todd H. Stroger",
+        "sortName": "Stroger, Todd H.",
+        "district": 31,
+        "party": "Democrat",
+        "bioId": "42880",
+        "bioPage": 87
+      },
+      {
+        "id": "house-96-art-tenhouse",
+        "name": "Art Tenhouse",
+        "sortName": "Tenhouse, Art",
+        "district": 96,
+        "party": "Republican",
+        "bioId": "42912",
+        "bioPage": 119
+      },
+      {
+        "id": "house-9-arthur-l-turner",
+        "name": "Arthur L. Turner",
+        "sortName": "Turner, Arthur L.",
+        "district": 9,
+        "party": "Democrat",
+        "bioId": "42869",
+        "bioPage": 76
+      },
+      {
+        "id": "house-68-ronald-a-wait",
+        "name": "Ronald A. Wait",
+        "sortName": "Wait, Ronald A.",
+        "district": 68,
+        "party": "Republican",
+        "bioId": "42898",
+        "bioPage": 105
+      },
+      {
+        "id": "house-103-rick-winkel",
+        "name": "Rick Winkel",
+        "sortName": "Winkel, Rick",
+        "district": 103,
+        "party": "Republican",
+        "bioId": "42916",
+        "bioPage": 123
+      },
+      {
+        "id": "house-69-dave-winters",
+        "name": "Dave Winters",
+        "sortName": "Winters, Dave",
+        "district": 69,
+        "party": "Republican",
+        "bioId": "42899",
+        "bioPage": 106
+      },
+      {
+        "id": "house-70-david-a-wirsing",
+        "name": "David A. Wirsing",
+        "sortName": "Wirsing, David A.",
+        "district": 70,
+        "party": "Republican",
+        "bioId": "42899",
+        "bioPage": 106
+      },
+      {
+        "id": "house-45-kathleen-l-kay-wojcik",
+        "name": "Kathleen L. \"Kay\" Wojcik",
+        "sortName": "Wojcik, Kathleen L. \"Kay\"",
+        "district": 45,
+        "party": "Republican",
+        "bioId": "42887",
+        "bioPage": 94
+      },
+      {
+        "id": "house-90-jonathan-wright",
+        "name": "Jonathan Wright",
+        "sortName": "Wright, Jonathan",
+        "district": 90,
+        "party": "Republican",
+        "bioId": "42909",
+        "bioPage": 116
+      },
+      {
+        "id": "house-7-karen-a-yarbrough",
+        "name": "Karen A. Yarbrough",
+        "sortName": "Yarbrough, Karen A.",
+        "district": 7,
+        "party": "Democrat",
+        "bioId": "42868",
+        "bioPage": 75
+      },
+      {
+        "id": "house-114-wyvetter-h-younge",
+        "name": "Wyvetter H. Younge",
+        "sortName": "Younge, Wyvetter H.",
+        "district": 114,
+        "party": "Democrat",
+        "bioId": "42921",
+        "bioPage": 128
+      },
+      {
+        "id": "house-48-anne-zickus",
+        "name": "Anne Zickus",
+        "sortName": "Zickus, Anne",
+        "district": 48,
+        "party": "Republican",
+        "bioId": "42888",
+        "bioPage": 95
+      }
+    ]
+  }
+}

@@ -186,5 +186,34 @@ async function warmCache() {
   }
   console.log('Warmed', done.length, 'of', steps.length, 'pages in', Date.now() - started, 'ms');
 } 
+// GitHub's own timer has never started this repository's scheduled workflows,
+// so the always-on feed starts them. Needs GITHUB_DISPATCH_TOKEN (a fine-grained
+// token limited to Actions on this repository); without it this does nothing.
+const dispatchToken = process.env.GITHUB_DISPATCH_TOKEN;
+const dispatchRepo = process.env.GITHUB_DISPATCH_REPO || 'danieldidech-ux/dansversion';
+const timetable = [
+  ['health-check.yml', t => t.getUTCMinutes() === 7 || t.getUTCMinutes() === 37],
+  ['preserve-records.yml', t => (t.getUTCHours() === 6 || t.getUTCHours() === 18) && t.getUTCMinutes() === 17],
+  ['refresh-bills.yml', t => t.getUTCHours() === 11 && t.getUTCMinutes() === 43],
+];
+const dispatched = new Set();
+async function dispatchDue() {
+  const now = new Date(), slot = now.toISOString().slice(0, 16);
+  for (const [file, due] of timetable) {
+    const key = file + '@' + slot;
+    if (!due(now) || dispatched.has(key)) continue;
+    dispatched.add(key);
+    try {
+      const r = await fetch('https://api.github.com/repos/' + dispatchRepo + '/actions/workflows/' + file + '/dispatches', {
+        method: 'POST', signal: AbortSignal.timeout(20000),
+        headers: {authorization: 'Bearer ' + dispatchToken, accept: 'application/vnd.github+json', 'user-agent': 'OGILGA feed scheduler', 'x-github-api-version': '2022-11-28'},
+        body: JSON.stringify({ref: 'main'}),
+      });
+      console.log('Scheduled', file, r.status === 204 ? 'started' : 'refused (HTTP ' + r.status + ')');
+    } catch (e) { console.log('Scheduled', file, 'failed:', e.message); }
+  }
+  if (dispatched.size > 200) for (const k of [...dispatched].slice(0, 100)) dispatched.delete(k);
+}
+if (dispatchToken) setInterval(() => void dispatchDue(), 20000).unref();
 process.on('SIGTERM', () => server.close(() => process.exit(0)));
 
