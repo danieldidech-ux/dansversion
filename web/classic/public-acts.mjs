@@ -2,7 +2,7 @@ import {currentAssembly} from './assembly-lifecycle.mjs';
 import {showSavedPage} from './saved-pages.mjs';
 import {billUrl} from './bill-url.mjs';
 import {apiBase} from './api-url.mjs';
-import {paintBill,enrichBills} from './bill-rows.mjs';
+import {paintBill,enrichBills,sponsorsReady} from './bill-rows.mjs';
 
 const node=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 function link(label,url) {
@@ -22,6 +22,7 @@ export async function mountActs(root,params) {
   }
   async function load() {
     status.replaceChildren();
+    if(first!==null)await sponsorsReady();
     await showSavedPage({params,url:apiBase+'acts'+(first===null?'':'?'+new URLSearchParams({first})),root:content,render(data){
       const {ranges,acts}=data;
       content.replaceChildren();

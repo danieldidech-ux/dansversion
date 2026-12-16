@@ -370,6 +370,8 @@ export async function mountChamber(root,params) {
   const live=view==='committees'?monitorHearings(root,params):null;
   async function load() {
     status.replaceChildren();
+    // Profiles and committees list bills: have saved sponsors ready before the first paint.
+    if(['profile','committees'].includes(view))await sponsorsReady();
     await showSavedPage({params,url:apiBase+'chamber?'+params,root:body,render(data){
       const template=document.createElement('template');template.innerHTML=data.markup;
       const doc=template.content, content=document.createDocumentFragment();
