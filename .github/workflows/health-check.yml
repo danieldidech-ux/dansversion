@@ -1,0 +1,53 @@
+name: Check OGILGA is up
+on:
+  schedule:
+    # Every 30 minutes. Public repositories run Actions at no cost.
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: health-check
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - id: probe
+        continue-on-error: true
+        run: |
+          feed=https://dansversion-legislative-feed.onrender.com
+          fail=0; report=""
+          check() { # name url pattern
+            out=$(curl -fsS --max-time 20 -w '\n%{http_code} %{time_total}' "$2" 2>&1) || { fail=1; report+="- $1: request failed ($(echo "$out" | tail -1))"$'\n'; return; }
+            body=$(echo "$out" | sed '$d'); meta=$(echo "$out" | tail -1)
+            if echo "$body" | grep -q "$3"; then report+="- $1: ok ($meta)"$'\n'; else fail=1; report+="- $1: unexpected content ($meta)"$'\n'; fi
+          }
+          check "Website" https://ogilga.net/ "OGILGA"
+          check "Data feed" "$feed/health" '"ok"'
+          check "Bill range" "$feed/classic/api/range?type=HB&number=1" '"bills"'
+          check "House schedule" "$feed/classic/api/chamber?view=schedules&chamber=House" '"markup"'
+          check "House members" "$feed/classic/api/members?chamber=House" '"members"'
+          echo "$report" | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo 'report<<EOF'; echo "$report"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
+          exit $fail
+      - name: Open or update an issue when a check fails
+        if: steps.probe.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ steps.probe.outputs.report }}
+        run: |
+          title="OGILGA health check failing"
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          body=$(printf 'Checked %s UTC\n\n%s' "$(date -u '+%F %H:%M')" "$REPORT")
+          if [ -n "$open" ]; then gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
+      - name: Close the issue once everything passes again
+        if: steps.probe.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search '"OGILGA health check failing" in:title' --json number --jq '.[0].number')
+          if [ -n "$open" ]; then gh issue close "$open" -R "$GITHUB_REPOSITORY" --comment "All checks pass again."; fi
