@@ -1,4 +1,5 @@
 import {currentCookie} from './web/classic/archive-source.mjs';
+import {largeLegalText} from './upstream-limits.mjs';
 import {currentAssembly,historicalAssembly} from './web/classic/assembly-lifecycle.mjs';
 import {decodeHtml} from './html-decoder.mjs';
 import { serveClassic } from './web/classic/serve.mjs';
@@ -21,7 +22,6 @@ const pages = new Map();
 const inflight = new Map();
 const queue = [];
 const PAGE_BYTES = 24 * 1024 * 1024;
-const largeLegalText=path=>/^\/agencies\/JCAR\/EntirePart$/i.test(path)||/^\/Legislation\/PublicActs\/PrinterFriendly\/\d+-\d+$/i.test(path)||/^\/Legislation\/ILCS\//i.test(path)||/^\/Documents\/Legislation\/PublicActs\/\d+\/\d+-\d+\.html?$/i.test(path);
 const telemetry = {upstream: 0, maxQueueWaitMs: 0, lastUpstreamMs: null};
 let bytes = 0, active = 0;
 async function limited(work) {
