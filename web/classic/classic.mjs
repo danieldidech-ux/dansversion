@@ -215,7 +215,7 @@ async function loadBillRange() {
   message.replaceChildren();
   const [cache]=await Promise.all([rangeCacheTask,sponsorsReady()]);
   const saved=cache?.savedRange(type,first,last);
-  if(saved){entries=cachedSponsors(saved.bills);fill();restorePlace();void enrichBills(entries,rows);}
+  if(saved){entries=cachedSponsors(saved.bills);fill();restorePlace();void enrichBills(entries,rows,message);}
   // The final, unfinished range is the one that grows. Say that newer bills may exist
   // until ILGA answers, instead of presenting the saved list as complete.
   const open=saved&&saved.bills.length<last-first+1;
@@ -231,7 +231,7 @@ async function loadBillRange() {
       entries=cachedSponsors(fresh.bills.map(b=>b.summary?b:{...b,summary:previous.get(b.number)?.summary,sponsorRetrievedAt:previous.get(b.number)?.sponsorRetrievedAt,stale:true}));
       fill();restorePlace();
       if(saved&&!rows.closest('section').hidden){scrollTo(0,top);if(focused)rows.querySelector('[data-place="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});}
-      void enrichBills(entries,rows);
+      void enrichBills(entries,rows,message);
     }
     message.replaceChildren();
   }catch{

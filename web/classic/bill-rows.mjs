@@ -63,7 +63,9 @@ export function cachedSponsors(items){
   }
   return items;
 }
-export async function enrichBills(items,root) {
+// statusLine, when given, is an existing status element: the loading note goes there
+// instead of a new paragraph above the table, so the table never jumps.
+export async function enrichBills(items,root,statusLine) {
   await sponsorsReady();
   cachedSponsors(items);
   const groups=new Map();
@@ -73,7 +75,8 @@ export async function enrichBills(items,root) {
   // One update per table, never a row-by-row repaint while responses arrive.
   const updates=new Map();let cursor=0;const batches=[...groups.values()];
   const notice=mk('p','Loading sponsors…');notice.className='notes';notice.setAttribute('role','status');
-  if(items.some(b=>!b.summary))root.closest('table')?.before(notice);
+  const needed=items.some(b=>!b.summary),borrowed=needed&&statusLine&&!statusLine.textContent;
+  if(borrowed)statusLine.textContent='Loading sponsors…';else if(needed&&!statusLine)root.closest('table')?.before(notice);
   async function batch(g){
     // Member/committee/Public Act tables can span many ranges. Fetch only their
     // listed bills; warming every surrounding hundred would waste thousands of requests.
@@ -101,5 +104,6 @@ export async function enrichBills(items,root) {
   remember([...updates.values()]);
   for(const item of items)for(const row of root.querySelectorAll('[data-bill="'+CSS.escape(item.number)+'"]'))paintBill(row,item);
   notice.remove();
+  if(borrowed&&statusLine.textContent==='Loading sponsors…')statusLine.textContent='';
 }
 
