@@ -1,5 +1,8 @@
 name: Preserve journals and transcripts
 on:
+  schedule:
+    # 06:17 and 18:17 UTC daily (12:17 a.m./p.m. Central in winter).
+    - cron: '17 6,18 * * *'
   workflow_dispatch:
     inputs:
       assemblies:
@@ -8,30 +11,47 @@ on:
         type: string
 permissions:
   contents: write
+  issues: write
 concurrency:
   group: preserve-records
   cancel-in-progress: false
 jobs:
   capture:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node scripts/capture-records.mjs
+      # Verify every existing checksum before adding anything.
+      - run: node --test tests/records.test.mjs
+      - id: capture
+        run: node scripts/capture-records.mjs
+        continue-on-error: true
         env:
           RECORD_ASSEMBLIES: ${{ inputs.assemblies || '' }}
-      - name: Save preserved records
+      - name: Re-verify after capture
+        run: node --test tests/records.test.mjs
+      - name: Commit only new preserved records
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add web/classic/records
           if ! git diff --cached --quiet; then
-            git commit -m "Preserve legislative journals and transcripts"
+            git commit -m "Preserve new legislative journals and transcripts"
             git pull --rebase
             git push
           fi
+      - name: Summary
+        if: always()
+        run: cat capture-report.json >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Alert on capture failures
+        if: steps.capture.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Record capture incomplete $(date -u +%F)" \
+            --body-file capture-report.json || true

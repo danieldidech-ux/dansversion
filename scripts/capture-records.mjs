@@ -56,7 +56,7 @@ function parse(data,ga,chamber,kind){
  }
  return [...found.values()];
 }
-let savedCount=0,totalBytes=0;
+let savedCount=0,totalBytes=0;const failures=[];
 for(const ga of requested)for(const chamber of ['House','Senate'])for(const kind of ['Journals','Transcripts']){
  const path=folder+ga+'-'+chamber+'-'+kind+'.json';
  let previous;try{previous=JSON.parse(await readFile(path));}catch{}
@@ -74,20 +74,28 @@ for(const ga of requested)for(const chamber of ['House','Senate'])for(const kind
   while(cursor<documents.length){
    const pos=cursor++,d=documents[pos],prior=old.get(d.id);
    if(prior?.file){const bytes=await readFile(folder+prior.file);if(hash(bytes)!==prior.sha256)throw Error('Saved document checksum mismatch');documents[pos]=prior;continue;}
-   const fetched=await get(d.source,ga),pdf=/\.pdf$/i.test(new URL(d.source).pathname);
+   let fetched;
+   // One unavailable document must not block every other capture. Record it and continue.
+   try{fetched=await get(d.source,ga);}catch(e){failures.push({ga,chamber,kind,source:d.source,error:String(e.message||e)});documents[pos]=d;continue;}
+   const pdf=/\.pdf$/i.test(new URL(d.source).pathname);
    let bytes=fetched.bytes;
-   if(pdf){if(bytes.subarray(0,5).toString()!=='%PDF-')throw Error('Invalid PDF: '+d.source);}
-   else {const html=bytes.toString('utf8');const markup=html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];if(!markup)throw Error('Invalid document HTML');bytes=gzipSync(JSON.stringify({markup,source:d.source}));}
+   if(pdf){if(bytes.subarray(0,5).toString()!=='%PDF-'){failures.push({ga,chamber,kind,source:d.source,error:'Response is not a PDF'});documents[pos]=d;continue;}}
+   else {const html=bytes.toString('utf8');const markup=html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];if(!markup){failures.push({ga,chamber,kind,source:d.source,error:'Invalid document HTML'});documents[pos]=d;continue;}bytes=gzipSync(JSON.stringify({markup,source:d.source}));}
    const file='files/'+d.id+(pdf?'.pdf':'.json.gz');
    await writeFile(folder+file,bytes);documents[pos]={...d,file,sha256:hash(bytes),bytes:bytes.length,savedAt:new Date().toISOString()};
    savedCount++;totalBytes+=bytes.length;if(savedCount%50===0)console.log('Saved',savedCount,'documents',Math.round(totalBytes/1024/1024),'MiB');
   }
  }
  await Promise.all([worker(),worker(),worker()]);
- const manifest={ga,chamber,kind,source,retrievedAt:data.retrievedAt,documents};
+ // Documents that failed this run are left out of the manifest and retried next run.
+ const kept=documents.filter(d=>d.file);
+ const manifest={ga,chamber,kind,source,retrievedAt:data.retrievedAt,documents:kept};
  // Preserve the timestamp when no records have been added.
- if(previous&&ga===current&&JSON.stringify(previous.documents)===JSON.stringify(documents))manifest.retrievedAt=previous.retrievedAt;
+ if(previous&&ga===current&&JSON.stringify(previous.documents)===JSON.stringify(kept))manifest.retrievedAt=previous.retrievedAt;
  await writeFile(path,JSON.stringify(manifest)+'\n');
- console.log('Directory saved',ga,chamber,kind,documents.length);
+ console.log('Directory saved',ga,chamber,kind,kept.length);
 }
 console.log('Document capture complete',savedCount,'new files',Math.round(totalBytes/1024/1024),'MiB');
+// A machine-readable report for the workflow summary and failure alert.
+await writeFile(process.env.CAPTURE_REPORT||'capture-report.json',JSON.stringify({finishedAt:new Date().toISOString(),saved:savedCount,bytes:totalBytes,failures},null,1)+'\n');
+if(failures.length){console.error('Documents not yet captured:',failures.length);process.exitCode=1;}
