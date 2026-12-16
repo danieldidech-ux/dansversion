@@ -1,4 +1,5 @@
 import {pendingFloor} from './web/classic/floor-stage.mjs';
+import {currentAssembly} from './web/classic/assembly-lifecycle.mjs';
 // Normalized official indexes are small; store these separately from raw HTML.
 const MINUTE = 60_000;
 export function officialUrl(value) {
@@ -49,7 +50,7 @@ function parsePublicActs(page) {
   const acts = new Map();
   for (const row of page.html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
     const cells = [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)];
-    const act = clean(cells[0]?.[1]).match(/^104-(\d{4,5})$/);
+    const act = clean(cells[0]?.[1]).match(new RegExp('^'+currentAssembly()+'-(\\d{4,5})$'));
     if (!act) continue;
     const bill = clean(cells[1]?.[1]).match(/^(HB|SB)\s*0*(\d+)$/i);
     const raw = cells[0][1].match(/\bhref=["']([^"']+)["']/i)?.[1];
@@ -59,7 +60,11 @@ function parsePublicActs(page) {
     acts.set(sequence,{sequence,act:act[0],actUrl:url.href,
       number:bill[1].toUpperCase()+String(Number(bill[2])).padStart(4,'0')});
   }
-  if (!acts.size) throw Error('No public act index');
+  if (!acts.size) {
+    // A new assembly has no Public Acts yet while ILGA still lists the previous one's.
+    if (/(?<!\d)\d{3}-\d{4,5}(?!\d)/.test(clean(page.html))) return [];
+    throw Error('No public act index');
+  }
   return [...acts.values()].sort((a,b)=>a.sequence-b.sequence);
 }
 function parseSummary(page,url) {
@@ -121,7 +126,8 @@ export function createReader(load, now = Date.now) {
   const lastVerified = {};
   async function read(kind,url,parse,force=false) {
     counters.reads++;
-    const key=kind+' '+url, old=entries.get(key);
+    // Keyed by assembly: the same official path serves a different assembly after the handover.
+    const key=kind+' '+currentAssembly()+' '+url, old=entries.get(key);
     if (!force && old && now()-Date.parse(old.retrievedAt)<MINUTE && !old.stale) { counters.hits++; return old; }
     if (pending.has(key)) { counters.coalesced++; return pending.get(key); }
     const fetchValue = async () => {
@@ -173,7 +179,7 @@ export function createReader(load, now = Date.now) {
       const spec=rangeSpec(url);
       const index=await read('range',spec.url,page=>parseRange(page,spec),force);
       const bills=index.data.map(row=>{
-        const saved=entries.get('summary '+row.url);
+        const saved=entries.get('summary '+currentAssembly()+' '+row.url);
         if (!saved) return {...row,detailStatus:'pending',stale:false};
         const stale=saved.stale || now()-Date.parse(saved.retrievedAt)>=MINUTE;
         return {...row,summary:saved.data,title:row.title || saved.data.subject,retrievedAt:saved.retrievedAt,stale,

@@ -7,7 +7,8 @@ export async function assemblyContext(loadPage){
  if(pending)return pending;
  pending=(async()=>{
   const page=await loadPage('https://www.ilga.gov/ga',true),identity=readAssemblyIdentity(page.html,number);
-  if(!identity)return {number,ready:false};
+  // Not published yet: remember that for 30 seconds instead of asking ILGA on every request.
+  if(!identity){const value={number,ready:false};cached={at:Date.now()-30000,value};return value;}
   registerAssembly(identity);
   const index=await loadPage('https://www.ilga.gov/Legislation',true,number);
   const declared=[...index.html.matchAll(/<h2[^>]*>([^<]*?)(\d+)th General Assembly/g)].map(m=>Number(m[2]));

@@ -1,7 +1,10 @@
 import floorSnapshot from './floor-index-data.mjs';
 import snapshot from './sponsor-index-data.mjs';
+import {currentAssembly} from './assembly-lifecycle.mjs';
 const canonical=number=>String(number).replace(/^([A-Z]+)0*(\d+)$/,(_,type,n)=>type+n.padStart(4,'0'));
 export function savedSponsor(number){
+  // The saved sponsors are the 104th's. HB1 of a later assembly is a different bill.
+  if(currentAssembly()!==104)return null;
   const record=snapshot.records[canonical(number)];
   if(!record)return null;
   const [senate,house,senateId,houseId,status,both,at]=record,s=snapshot.strings;

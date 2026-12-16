@@ -6,7 +6,9 @@
 {
   const requested=new URLSearchParams(location.search).get('view');
   document.documentElement.dataset.route=['directory','admincode','schedules','media','journals','transcripts','publicact','assemblies','archive','bill','bills','members','statutes','acts','constitution','legislation','committees','rules','profile'].includes(requested)?requested:'home';
-  if(Date.now()>=Date.parse('2027-01-13T18:00:00Z')&&!['directory','admincode','schedules','media','statutes','constitution','publicact','journals','transcripts'].includes(requested)){document.documentElement.dataset.route='archive';document.documentElement.dataset.handover='pending';}
+  // From noon Central on January 13, 2027 the native reader serves the 105th. Only the
+  // 105th's journals and transcripts, which have no saved copies yet, use the archive reader.
+  if(Date.now()>=Date.parse('2027-01-13T18:00:00Z')){document.documentElement.dataset.assembly='105';if(['journals','transcripts'].includes(requested)&&new URLSearchParams(location.search).get('ga')!=='104')document.documentElement.dataset.route='archive';}
 }
 </script>
 <style>
@@ -104,10 +106,16 @@ html[data-route="admincode"] .directory-links a{display:block}
 <script>
 {
   const view=document.documentElement.dataset.route;
+  // Relabel before first paint so the previous assembly's name never flashes.
+  if(document.documentElement.dataset.assembly==='105'){
+    const edition=document.querySelector('.mast-edition');edition.firstElementChild.textContent='105th General Assembly';edition.lastElementChild.textContent='2027–2028';
+    document.querySelector('.searchbox h2').textContent='Search the 105th General Assembly';
+    for(const strong of document.querySelectorAll('header strong'))if(strong.textContent==='104th General Assembly')strong.textContent='105th General Assembly';
+  }
   for(const id of ['home','bill','bills','members','statutes','acts','constitution']) document.getElementById(id).hidden=id!==view;
   const chamberPage=document.getElementById('chamberPage');
   const ranges=document.getElementById('legislation-ranges');
-  if(view==='legislation') ranges.replaceWith(ranges.content);
+  if(view==='legislation'&&document.documentElement.dataset.assembly!=='105') ranges.replaceWith(ranges.content);
   else ranges.remove();
   chamberPage.hidden=!['legislation','committees','rules','profile'].includes(view);
   if(!chamberPage.hidden) {

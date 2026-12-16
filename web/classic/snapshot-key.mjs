@@ -1,4 +1,11 @@
+import {currentAssembly} from './assembly-lifecycle.mjs';
+// Profiles, committee lists and Public Acts belong to one assembly. Statutes,
+// the Constitution and individual Public Acts do not change at the handover.
 export function snapshotKey(params){
+  const key=assemblyKey(params);
+  return key&&currentAssembly()>104&&/^(profile|committees|acts)/.test(key)?currentAssembly()+'-'+key:key;
+}
+function assemblyKey(params){
   const p=params instanceof URLSearchParams?params:new URLSearchParams(params),view=p.get('view');
   if(view==='publicact'&&/^\d{3}-\d{4}$/.test(p.get('number')||''))return 'publicact-'+p.get('number');
   const number=key=>/^\d{1,16}$/.test(p.get(key)||'')?String(Number(p.get(key))):null;

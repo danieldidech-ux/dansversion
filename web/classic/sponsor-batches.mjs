@@ -1,8 +1,11 @@
 // Share bounded, completed snapshots across visitors. Partial refreshes never
 // replace a snapshot, and only two background requests reach ILGA at once.
 import catalog from './bill-index-data.mjs';
+import {currentAssembly} from './assembly-lifecycle.mjs';
 import {savedSponsor,newestSponsor} from './sponsor-index.mjs';
 export function savedSponsorRange(key){
+  // The bundled catalog is the 104th's. Never seed another assembly's range from it.
+  if(currentAssembly()!==104)return [];
   const [type,start,end]=key.split(':'),first=Number(start),last=Number(end);
   if(!Number.isInteger(last)||last<first||last-first>=100)return [];
   const range=catalog.ranges.find(r=>r.type===type&&r.first===first);
@@ -19,12 +22,13 @@ export function createSponsorBatches(reader,now=Date.now,seed=savedSponsorRange)
     else active++;
     try{return await reader.summary(url);}finally{const next=waiters.shift();if(next)next();else active--;}
   }
-  function get(key,source){
+  function get(range,source){
+    const key=currentAssembly()+'|'+range;
     let job=jobs.get(key);
     if(!job){
-      if([...jobs.values()].filter(j=>j.running).length>=8)return {bills:seed(key),pending:true,retryAfter:2000};
+      if([...jobs.values()].filter(j=>j.running).length>=8)return {bills:seed(range),pending:true,retryAfter:2000};
       if(jobs.size>=64){const old=[...jobs].find(([,j])=>!j.running);if(old)jobs.delete(old[0]);}
-      job={bills:seed(key),finished:0,running:false};jobs.set(key,job);
+      job={bills:seed(range),finished:0,running:false};jobs.set(key,job);
     }
     if(!job.running&&now()-job.finished>=60000){
       job.running=true;
@@ -40,6 +44,6 @@ export function createSponsorBatches(reader,now=Date.now,seed=savedSponsorRange)
     }
     return {bills:job.bills,pending:job.running,error:!!job.error,retryAfter:1000};
   }
-  return {get,peek:key=>jobs.get(key)?.bills||seed(key)};
+  return {get,peek:range=>jobs.get(currentAssembly()+'|'+range)?.bills||seed(range)};
 }
 

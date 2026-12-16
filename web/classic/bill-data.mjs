@@ -1,22 +1,28 @@
 import {apiBase} from './api-url.mjs';
 import {billUrl} from './bill-url.mjs';
+import {currentAssembly} from './assembly-lifecycle.mjs';
+import {assemblyFor} from './assemblies.mjs';
+const GA=currentAssembly();
+// Identifiers checked on saved records: fixed for the 104th, from ILGA afterwards.
+const officialIds=data=>GA===104?{ga:'18',session:'114'}:{ga:data.gaId!==undefined?String(data.gaId):assemblyFor(GA)?.id!==undefined?String(assemblyFor(GA).id):null,session:null};
 const pending=new Map(),reading=new Map(),records=new Map();
-const cacheName='ogilga-bill-records-104-v2',backupKey=cacheName+':recent';
-const storageUrl=id=>new URL('./saved-bill/104?'+id,import.meta.url).href;
+const cacheName='ogilga-bill-records-'+GA+'-v2',backupKey=cacheName+':recent';
+const storageUrl=id=>new URL('./saved-bill/'+GA+'?'+id,import.meta.url).href;
 function query(q){
  const type=String(q.get('type')||'').toUpperCase(),number=String(Number(q.get('number')));
- if(!billUrl(type,number)||(q.has('ga')&&q.get('ga')!=='104'))throw Error('Invalid bill');
+ if(!billUrl(type,number)||(q.has('ga')&&q.get('ga')!==String(GA)))throw Error('Invalid bill');
  const p=new URLSearchParams({type,number});
  for(const key of ['document','parent'])if(q.get(key))p.set(key,q.get(key));
  p.sort();return p;
 }
 function valid(data,q){
- if(!data||typeof data.markup!=='string'||!data.markup.trim()||data.ga!==undefined&&data.ga!==104)return false;
+ if(!data||typeof data.markup!=='string'||!data.markup.trim()||data.ga!==undefined&&data.ga!==GA||GA>104&&data.ga!==GA)return false;
+ const ids=officialIds(data);
  if(data.number?.replace(/^([A-Z]+)0*(\d+)$/, '$1$2')!==q.get('type')+q.get('number'))return false;
  try{const u=new URL(data.officialUrl),p=new Map([...u.searchParams].map(([k,v])=>[k.toLowerCase(),v]));
   if(u.protocol!=='https:'||!['ilga.gov','www.ilga.gov','lrb.ilga.gov'].includes(u.hostname)||u.username||u.password)return false;
-  if(p.has('gaid')&&p.get('gaid')!=='18')return false;
-  if(p.has('sessionid')&&p.get('sessionid')!=='114')return false;
+  if(p.has('gaid')&&ids.ga&&p.get('gaid')!==ids.ga)return false;
+  if(p.has('sessionid')&&ids.session&&p.get('sessionid')!==ids.session)return false;
   if(!q.has('document')&&(Number(p.get('docnum'))!==Number(q.get('number'))||p.get('doctypeid')?.toUpperCase()!==q.get('type')))return false;
   return true;
  }catch{return false;}
@@ -30,7 +36,7 @@ function putMemory(id,value){
  return value;
 }
 // Migrate the last successful records without the former five-minute expiry.
-for(const [storage,key] of [['localStorage',backupKey],['sessionStorage','ogilga:bill-records:104:v1']])try{
+for(const [storage,key] of [['localStorage',backupKey],['sessionStorage','ogilga:bill-records:'+GA+':v1']])try{
  for(const [raw,value] of JSON.parse(globalThis[storage].getItem(key)||'[]')){
   const q=query(new URLSearchParams(raw));if(valid(value?.record,q))putMemory(q.toString(),value);
  }
@@ -58,7 +64,8 @@ export function readBill(params){
  if(reading.has(id))return reading.get(id);
  const task=(async()=>{
   try{const response=await(await caches.open(cacheName)).match(storageUrl(id));if(response){const value=await response.json();if(valid(value.record,q)){putMemory(id,value);return value.record;}}}catch{}
-  if(q.has('document'))return null;
+  // Bundled overview snapshots exist only for the 104th.
+  if(q.has('document')||GA!==104)return null;
   try{
    const name='104-'+q.get('type')+q.get('number').padStart(4,'0')+'.json.gz';
    const response=await fetch(new URL('./bill-snapshots/'+name,import.meta.url),{signal:AbortSignal.timeout(3000)});

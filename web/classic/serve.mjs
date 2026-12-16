@@ -4,6 +4,7 @@ import {createMediaDirectory} from './media-source.mjs';
 const mediaDirectory=createMediaDirectory();
 import {sourceLinks} from '../../source-links.mjs';
 import {assemblyContext} from './assembly-context.mjs';
+import {currentAssembly} from './assembly-lifecycle.mjs';
 import {archiveCookie,archiveRecord} from './archive-source.mjs';
 import {createSponsorBatches,savedSponsorRange} from './sponsor-batches.mjs';
 const sponsorReaders=new WeakMap();
@@ -32,9 +33,12 @@ function numeric(value, max) {
   const n = Number(value);
   return n > 0 && n <= max ? n : null;
 }
+// The current assembly's official identifiers come from ILGA (assembly-context.mjs);
+// for the 104th they are 18 and 114.
+let context={id:18,regularSession:114};
 function rangeUrl(type, first, last) {
   const url = new URL('https://ilga.gov/Legislation/RegularSession/' + type);
-  url.search = new URLSearchParams({DocTypeID:type,GaId:'18',SessionId:'114',
+  url.search = new URLSearchParams({DocTypeID:type,GaId:String(context.id),SessionId:String(context.regularSession),
     num1:String(first).padStart(4,'0'),num2:String(last).padStart(4,'0')});
   return url.href;
 }
@@ -107,6 +111,14 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   const p=url.searchParams, type=p.get('type'), chamber=p.get('chamber');
   let result;
   try {
+    // After the handover, current records wait for ILGA to publish the new assembly's
+    // identifiers rather than reading the previous assembly under the new heading.
+    const assemblyNeutral=['/api/archive','/api/assembly-context','/api/admincode','/api/constitution','/api/statutes','/api/media','/api/live-hearings','/api/public-act'];
+    if(route.startsWith('/api/')&&!assemblyNeutral.includes(route)){
+      const current=await assemblyContext(loadPage);
+      if(!current.ready||!current.regularSession)return answer(503,'ILGA has not yet published the new General Assembly','text/plain',{'retry-after':'60','access-control-allow-origin':'*','cache-control':'no-store'});
+      context={id:current.id,regularSession:current.regularSession};
+    }
     if(route==='/api/admincode'){
       const title=p.get('title'),part=p.get('part');
       const source=new URL('/agencies/JCAR/AdminCode','https://www.ilga.gov');
@@ -231,7 +243,7 @@ export async function serveClassic(req, res, url, reader, loadPage) {
         const bill = index.bills.find(row=> Number(row.number.slice(type.length)) === number);
         if (!bill) return answer(404,'Bill unavailable');
         if (route === '/api/bill-link') return answer(302,'','text/plain',{location:'/classic/?'+new URLSearchParams({view:'bill',type,number})});
-        result = route === '/api/bill' ? await billRecord(bill,p,loadPage,reader) : await reader.summary(bill.url);
+        result = route === '/api/bill' ? {...await billRecord(bill,p,loadPage,reader),ga:currentAssembly(),gaId:context.id} : await reader.summary(bill.url);
       }
     } else if (['/api/members','/api/service','/api/tenure'].includes(route)) {
       if (chamber !== 'House' && chamber !== 'Senate') return answer(400,'Invalid chamber');

@@ -1,9 +1,10 @@
 import {chairs} from './chairs.mjs';
+import {currentAssembly} from './assembly-lifecycle.mjs';
 import {monitorHearings} from './hearing-live.mjs';
 import {showSavedPage} from './saved-pages.mjs';
 import {mountLegislation} from './legislation-index.mjs';
 export {legislationGroups} from './legislation-index.mjs';
-import {nativeBillUrl} from './bill-url.mjs';
+import {nativeBillUrl,currentGaId} from './bill-url.mjs';
 import {paintBill,enrichBills,legend} from './bill-rows.mjs';
 import {apiBase} from './api-url.mjs';
 import {timestamp} from './reader-panels.mjs';
@@ -64,7 +65,7 @@ function copyTable(source,base,{directory=false,hearingBills=false}={}) {
     const billLink=[...row.querySelectorAll('a[href]')].map(a=>official(a.getAttribute('href'),base)).find(url=>url && /^\/Legislation\/BillStatus\/?$/i.test(url.pathname));
     if (billLink) {
       const p=Object.fromEntries([...new URL(billLink.href).searchParams].map(([k,v])=>[k.toLowerCase(),v]));
-      if(p.doctypeid && p.docnum && (!p.gaid || p.gaid==='18')) {
+      if(p.doctypeid && p.docnum && currentGaId(p.gaid)) {
         const item={number:p.doctypeid.toUpperCase()+String(Number(p.docnum)).padStart(4,'0')};
         out.dataset.bill=item.number;
         const cell=sponsorColumn>=0?out.cells[sponsorColumn]:out.insertCell();
@@ -84,6 +85,9 @@ function copyTable(source,base,{directory=false,hearingBills=false}={}) {
   }
   if(directory){
     collapseSubcommittees(table);
+  }
+  // Saved chairs are the 104th's committee assignments.
+  if(directory&&currentAssembly()===104){
     for(const row of table.rows){
       if(row.cells.length<4)continue;
       const first=row.cells[0],header=first.tagName==='TH';

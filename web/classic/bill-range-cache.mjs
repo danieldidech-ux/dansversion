@@ -1,5 +1,6 @@
 import catalog from './bill-index-data.mjs';
-const key='ogilga:bill-ranges:104:v1';
+import {currentAssembly} from './assembly-lifecycle.mjs';
+const key='ogilga:bill-ranges:'+currentAssembly()+':v1';
 const ranges=new Map();
 function valid(data,type,first,last){
   return data&&Number.isFinite(Date.parse(data.retrievedAt))&&Array.isArray(data.bills)&&data.bills.length<=100&&data.bills.every(b=>{
@@ -10,7 +11,7 @@ function valid(data,type,first,last){
 }
 try{for(const [id,value] of JSON.parse(sessionStorage.getItem(key)||'[]'))ranges.set(id,value);}catch{}
 export function savedRange(type,first,last){
-  const snapshot=catalog.ranges.find(r=>r.type===type&&r.first===first);
+  const snapshot=currentAssembly()===104&&catalog.ranges.find(r=>r.type===type&&r.first===first);
   const base=snapshot&&{retrievedAt:snapshot.retrievedAt,bills:snapshot.bills.filter(([n])=>n<=last).map(([n,title,source])=>({number:type+String(n).padStart(4,'0'),title,url:/^\d+$/.test(source)?'https://ilga.gov/Legislation/BillStatus?'+new URLSearchParams({DocNum:n,GAID:'18',DocTypeID:type,LegId:source,SessionID:'114'}):source,stale:true}))};
   const saved=ranges.get(type+':'+first+':'+last);
   if(valid(saved,type,first,last)&&(!base||Date.parse(saved.retrievedAt)>=Date.parse(base.retrievedAt)))return structuredClone(saved);

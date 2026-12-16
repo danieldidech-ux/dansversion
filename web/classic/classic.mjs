@@ -6,6 +6,7 @@ import {nativeBillUrl} from './bill-url.mjs';
 import {memberTenure,oathOrder} from './service-time.mjs';
 import {paintBill,enrichBills,cachedSponsors} from './bill-rows.mjs';
 import {apiBase} from './api-url.mjs';
+import {currentAssembly} from './assembly-lifecycle.mjs';
 import { disclosure, timestamp } from './reader-panels.mjs';
 
 const $ = id => document.getElementById(id);
@@ -126,7 +127,8 @@ async function applySort() {
   }
   if (tenureReady) fill(); else $('tenureStatus').textContent='Loading service dates…';
   if (!tenureReady) {
-    snapshotTask ||= bundledTenure().catch(()=>null);
+    // The bundled service snapshot lists the 104th's members only.
+    snapshotTask ||= currentAssembly()===104?bundledTenure().catch(()=>null):Promise.resolve(null);
     const snapshot=await snapshotTask;
     if (version!==sortVersion) return;
     if (snapshot) showTenure(snapshot);
@@ -236,7 +238,7 @@ async function load() {
   if(byTenure())return applySort();
   const saved=savedRoster(chamber);
   entries=saved.members;
-  message.replaceChildren(timestamp(saved));
+  message.replaceChildren(saved.retrievedAt?timestamp(saved):'Loading members from ILGA…');
   fill();restorePlace();
   try {
     const fresh=rememberRoster(chamber,await api('members',{chamber}));

@@ -1,4 +1,5 @@
-import {archiveCookie} from './web/classic/archive-source.mjs';
+import {currentCookie} from './web/classic/archive-source.mjs';
+import {currentAssembly,historicalAssembly} from './web/classic/assembly-lifecycle.mjs';
 import {decodeHtml} from './html-decoder.mjs';
 import { serveClassic } from './web/classic/serve.mjs';
 import { createReader, officialUrl } from './reader.mjs';
@@ -57,7 +58,7 @@ async function fetchUpstream(value, assembly) {
   return limited(async (signal) => {
     let url = officialUrl(value);
     for (let i = 0; i < 5; i++) {
-      const response = await fetch(url, { redirect: 'manual', signal, headers: { accept: 'text/html', 'user-agent': 'DansVersion-ILGA-Feed/1.0', 'cache-control': 'no-cache', ...{cookie:archiveCookie(assembly||104)}, ...(assembly&&url.pathname==='/API/Search/Results'?{'X-Requested-With':'XMLHttpRequest',referer:'https://www.ilga.gov/Search'}:{}) } });
+      const response = await fetch(url, { redirect: 'manual', signal, headers: { accept: 'text/html', 'user-agent': 'DansVersion-ILGA-Feed/1.0', 'cache-control': 'no-cache', ...(currentCookie(assembly||currentAssembly())?{cookie:currentCookie(assembly||currentAssembly())}:{}), ...(assembly&&url.pathname==='/API/Search/Results'?{'X-Requested-With':'XMLHttpRequest',referer:'https://www.ilga.gov/Search'}:{}) } });
       if ([301,302,303,307,308].includes(response.status)) {
         const location = response.headers.get('location');
         await response.body?.cancel();
@@ -84,9 +85,9 @@ async function upstream(value,assembly){
 }
 async function page(url, fresh = false, assembly = null) {
   url = officialUrl(url).href;
-  const cacheKey=(assembly||104)+'|'+url;
+  const cacheKey=(assembly||currentAssembly())+'|'+url;
   const cached = pages.get(cacheKey)?.result;
-  if (!fresh && cached && Date.now() - Date.parse(cached.retrievedAt) < (assembly?86400000:60000)) return cached;
+  if (!fresh && cached && Date.now() - Date.parse(cached.retrievedAt) < (assembly&&historicalAssembly(assembly)?86400000:60000)) return cached;
   const key = `page:${cacheKey}`;
   if (inflight.has(key)) return inflight.get(key);
   const pending = upstream(url,assembly).then((result) => {

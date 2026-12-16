@@ -1,4 +1,5 @@
 import {apiBase} from './api-url.mjs';
+import {currentAssembly} from './assembly-lifecycle.mjs';
 import {savedSponsor,newestSponsor} from './sponsor-index.mjs';
 const mk=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 export const labels={committee:'Assigned to substantive committee',both:'Reached both chambers','committee-both':'Reached both chambers · Assigned to substantive committee',floor:'Pending floor action','floor-both':'Pending floor action · Second chamber',passed:'Passed both / pending governor',signed:'Signed by governor',vetoed:'Vetoed'};
@@ -42,7 +43,7 @@ export function paintBill(row,item) {
     else if(i===1 && summary.bothChambers) cell.append(mk('div','No '+chamber+' sponsor'));
   }
 }
-const storageKey='ogilga:sponsors:104:v2',known=new Map(),saved=new Map();
+const storageKey='ogilga:sponsors:'+currentAssembly()+':v2',known=new Map(),saved=new Map();
 try{for(const [number,data] of JSON.parse(sessionStorage.getItem(storageKey)||'[]'))if(/^[A-Z]+\d+$/.test(number)&&data?.summary&&Number.isFinite(Date.parse(data.retrievedAt)))known.set(number,{...data,stale:true});}catch{}
 function remember(items){
   for(const item of items)if(item.summary){const newest=newestSponsor(known.get(item.number),item);known.delete(item.number);known.set(item.number,{summary:newest.summary,retrievedAt:newest.sponsorRetrievedAt||newest.retrievedAt,stale:true});}

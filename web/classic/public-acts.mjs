@@ -1,3 +1,4 @@
+import {currentAssembly} from './assembly-lifecycle.mjs';
 import {showSavedPage} from './saved-pages.mjs';
 import {billUrl} from './bill-url.mjs';
 import {apiBase} from './api-url.mjs';
@@ -9,7 +10,7 @@ function link(label,url) {
 }
 const rangeUrl=first=>'?'+new URLSearchParams({view:'acts',first});
 const digits=n=>String(n).padStart(4,'0');
-const rangeLabel=range=>'104-'+digits(range.first)+'–104-'+digits(range.last);
+const rangeLabel=range=>currentAssembly()+'-'+digits(range.first)+'–'+currentAssembly()+'-'+digits(range.last);
 
 export async function mountActs(root,params) {
   const content=root.querySelector('.act-content'),status=root.querySelector('[role=status]');

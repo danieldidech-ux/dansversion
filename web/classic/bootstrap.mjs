@@ -1,16 +1,14 @@
 import {currentAssembly,currentSource} from './assembly-lifecycle.mjs';
 import {registerAssembly} from './assemblies.mjs';
 import {apiBase} from './api-url.mjs';
-if(currentAssembly()>104){const edition=document.querySelector('.mast-edition');edition.firstElementChild.textContent='105th General Assembly';edition.lastElementChild.textContent='2027–2028';delete document.documentElement.dataset.handover;}
+// index.html relabels the page for the 105th before first paint.
 const p=new URLSearchParams(location.search),current=currentAssembly(),view=p.get('view');
 const savedRecords=['journals','transcripts'].includes(view)&&Number(p.get('ga'))===104;
-const generic=['archive','assemblies'].includes(view)||current>104&&!savedRecords&&!['directory','admincode','schedules','media','statutes','constitution','publicact'].includes(view);
+// The native reader serves the current assembly. The archive reader serves earlier assemblies,
+// and the current assembly's journals and transcripts until saved copies exist.
+const generic=['archive','assemblies'].includes(view)||current>104&&['journals','transcripts'].includes(view)&&!savedRecords;
 async function start(){
- if(!generic){await import('./classic.mjs');if(current>104&&!['journals','transcripts'].includes(view)){
-  const edition=document.querySelector('.mast-edition');edition.firstElementChild.textContent=current+'th General Assembly';edition.lastElementChild.textContent='2027–2028';
-  document.querySelector('.searchbox h2').textContent='Search the '+current+'th General Assembly';
-  const numberForm=document.getElementById('numberform');numberForm.onsubmit=e=>{e.preventDefault();const m=document.getElementById('number').value.trim().toUpperCase().match(/^(SB|HB|SR|HR|SJR|HJR|SJRCA|HJRCA|EO|JSR|AM)\s*0*(\d+)$/);if(!m){document.getElementById('hint').textContent='Enter a bill number, such as SB 1999.';return;}location.assign('?'+new URLSearchParams({view:'bill',type:m[1],number:Number(m[2])}));};
- }return;}
+ if(!generic){await import('./classic.mjs');return;}
  for(const id of ['home','bill','bills','members','statutes','acts','constitution'])document.getElementById(id).hidden=true;
  const root=document.getElementById('chamberPage');root.hidden=false;
  const title=root.querySelector('h1'),body=root.querySelector('.chamber-content');body.classList.add('archive-content');body.replaceChildren();

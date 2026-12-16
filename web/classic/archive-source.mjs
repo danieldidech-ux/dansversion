@@ -16,6 +16,11 @@ export function archiveTarget(number,value='/Legislation') {
   return {assembly,url,key:assembly.number+'|'+url.pathname+url.search};
 }
 export const archiveFile=key=>createHash('sha256').update(key).digest('hex')+'.json.gz';
+// The current assembly's ILGA identifiers are discovered at runtime. Until they are
+// known, send no assembly cookie so ILGA serves its own default.
+export function currentCookie(number=currentAssembly()) {
+  return assemblyFor(number)?archiveCookie(number):null;
+}
 export function archiveCookie(number) {
   const a=assemblyFor(number);if(!a)throw Error('Invalid assembly');
   return 'ILGA.Web.GAId='+a.id+'; ILGA.Web.GANum='+a.number+'; ILGA.Web.GALabel='+encodeURIComponent(a.label);
