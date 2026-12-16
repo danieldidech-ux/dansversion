@@ -100,6 +100,24 @@ export async function mountBill(root,params) {
     const path=new URL(url).pathname.toLowerCase();
     return [...doc.querySelectorAll('#menuTabs a[href]')].map(a=>official(a.getAttribute('href'),record.officialUrl)).find(u=>u?.pathname.toLowerCase()===path)?.href || '';
   }
+  // The official sponsor block is copied verbatim. Restore the list convention:
+  // opposite-chamber sponsors in italics, and an explicit verified absence.
+  function markOppositeChamber(sponsor) {
+    const houseOrigin=type.startsWith('H')||(type==='JSR'&&!!record.summary?.houseSponsor);
+    const opposite=houseOrigin?'Senate':'House',heading=new RegExp('^'+opposite+'\\b','i');
+    // The official markup is not reliably nested (a stray </a> can put the next
+    // chamber's heading inside the previous chamber's span), so walk in document order.
+    let inside=false,found=false;const texts=[];
+    const walker=document.createTreeWalker(sponsor,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
+    for(let n=walker.nextNode();n;n=walker.nextNode()) {
+      if(n.nodeType===Node.ELEMENT_NODE){
+        if(n.classList.contains('bill-subhead')){inside=heading.test(clean(n.textContent));found||=inside;}
+        else if(inside&&n.tagName==='A')n.classList.add('opposite-chamber');
+      } else if(inside&&clean(n.textContent)&&!n.parentElement.closest('.bill-subhead,a'))texts.push(n);
+    }
+    for(const n of texts){const wrap=node('span');wrap.className='opposite-chamber';n.replaceWith(wrap);wrap.append(n);}
+    if(!found&&record.summary?.bothChambers&&record.summary?.sponsorStatus==='verified')sponsor.append(node('div','No '+opposite+' sponsor'));
+  }
   function renderHead(target) {
     root.querySelector('h1').textContent=record.number+' — '+(record.summary?.subject||record.title);
     document.title=record.number+' · OGILGA';
@@ -109,6 +127,7 @@ export async function mountBill(root,params) {
     if(allSponsors?.querySelector('a[href]')){
       sponsor.replaceChildren();
       copy(sponsor,allSponsors,record.officialUrl);
+      markOppositeChamber(sponsor);
     }
     const state=displayStatus(record.summary);if(labels[state]) lead.append(node('strong',labels[state]));
     const last=[...doc.querySelectorAll('h2')].find(h=>clean(h.textContent)==='Last Action')?.nextElementSibling;

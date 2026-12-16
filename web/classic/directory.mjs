@@ -1,4 +1,4 @@
-import {loadSchedule} from './schedule-data.mjs';
+import {loadSchedule,periodHeading,scheduleIsFromEarlierDay} from './schedule-data.mjs';
 const directoryMounts=new WeakMap();
 import {apiBase} from './api-url.mjs';
 import {timestamp} from './reader-panels.mjs';
@@ -55,7 +55,7 @@ function copy(parent,source,base,schedule){
   else parent.append(out);
  }
 }
-function schedules(doc,body,base,params){
+function schedules(doc,body,base,params,retrievedAt){
  const root=doc.querySelector('#copyable-content')||doc;
  root.querySelector('h2')?.remove();
  const calendar=root.querySelector('#calendarSection');
@@ -78,11 +78,12 @@ function schedules(doc,body,base,params){
   const holder=el('div');
   for(const period of ['Today','Week','Month']){
    const panel=root.querySelector('#pane-'+period);if(!panel)continue;
-   holder.append(el('h3',period==='Today'?period:'This '+period.toLowerCase()),panel);
+   holder.append(el('h3',periodHeading(period,retrievedAt)),panel);
   }
   panels.replaceWith(holder);
  }
  body.append(tabs);
+ if(scheduleIsFromEarlierDay(retrievedAt)){const note=el('p','This is the schedule as ILGA published it at the last successful check. “Today” and “This week” in the official text refer to that day.');note.className='notes';body.append(note);}
  copy(body,root,base,params);
 }
 function code(doc,body,base,{title,part}){
@@ -164,7 +165,7 @@ export async function mountDirectory(root,p){
   const template=el('template');template.innerHTML=data.markup;
   const result=el('div');
   if(isCode)code(template.content,result,data.officialUrl,args);
-  else schedules(template.content,result,data.officialUrl,args);
+  else schedules(template.content,result,data.officialUrl,args,data.retrievedAt);
   body.replaceChildren(result);
   status.replaceChildren(timestamp(data),isCode?' · JCAR reference text, unofficial.':'');
   if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
@@ -188,15 +189,16 @@ export async function mountDirectory(root,p){
  }
  const key='ogilga-native-v1:'+url;
  let saved;
- try{saved=JSON.parse(localStorage.getItem(key));if(saved)draw(saved);}catch{saved=null;}
+ try{saved=JSON.parse(localStorage.getItem(key));if(saved&&active())draw(saved);}catch{saved=null;}
  if(saved&&Date.now()-Date.parse(saved.retrievedAt)<(isCode?3600000:60000))return;
  if(!saved)body.append(el('p',isCode?'Loading Administrative Code…':'Loading schedule…'));
  try{
   const response=await fetch(url,{signal:AbortSignal.timeout(35000)});
   if(!response.ok)throw Error();
-  const data=await response.json();if(data.markup!==saved?.markup)draw(data);
+  const data=await response.json();if(!active())return;if(data.markup!==saved?.markup)draw(data);
   try{if(data.markup.length<350000)localStorage.setItem(key,JSON.stringify(data));}catch{}
  }catch{
+  if(!active())return;
   if(!saved)body.replaceChildren();
   const retry=el('button','Retry');retry.onclick=()=>location.reload();
   status.append(saved?' · Showing saved copy. ':'Unable to load this page. ',retry);

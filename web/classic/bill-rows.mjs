@@ -23,6 +23,8 @@ export function paintBill(row,item) {
   const status=displayStatus(summary);
   row.className=status?'bill-'+status:'';
   row.title=labels[status]||'';
+  // Color is not the only carrier of status: screen readers and printouts get the words.
+  if(row.cells){row.querySelector('.status-text')?.remove();if(labels[status]){const words=mk('span',' — '+labels[status]);words.className='visually-hidden status-text';row.cells[0]?.append(words);}}
   const type=item.number.match(/^[A-Z]+/)[0];
   for(const [i,chamber] of ((type.startsWith('H')||(type==='JSR'&&summary.houseSponsor))?['House','Senate']:['Senate','House']).entries()) {
     const name=summary[chamber.toLowerCase()+'Sponsor'];

@@ -1,7 +1,7 @@
 name: Test classic reader
 on:
   push:
-    branches: ['verify/ogilga-release']
+    branches: ['main','verify/ogilga-release']
   pull_request:
     paths: ['feed.mjs','reader.mjs','html-decoder.mjs','source-links.mjs','web/classic/**','web/reader-panels.mjs','tests/**','scripts/capture-*.mjs','.github/workflows/classic-foundation.yml']
   workflow_dispatch:
@@ -21,7 +21,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test reader.test.mjs tests/bill-api.test.mjs tests/sponsor-batches.test.mjs tests/service-time.test.mjs tests/bill-range-cache.test.mjs tests/sponsor-index.test.mjs tests/saved-pages.test.mjs tests/html-decoder.test.mjs tests/archives.test.mjs tests/archive-upgrade.test.mjs tests/public-act.test.mjs tests/bluebook-preservation.test.mjs tests/records.test.mjs tests/bill-snapshots.test.mjs tests/media.test.mjs tests/hearing-live.test.mjs
+      # Run every unit test file. An explicit list silently skipped the newest
+      # tests (range-bounds, schedule-loading) when they were added.
+      - run: node --test reader.test.mjs tests/*.test.mjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --only-shell chromium
       - name: Verify phone and desktop against official indexes
         env:

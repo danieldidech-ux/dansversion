@@ -11,19 +11,11 @@ const sponsorReaders=new WeakMap();
 import {billRecord} from './bill-api.mjs';
 import { tenureIndex, memberService } from './tenure.mjs';
 import { readFileSync } from 'node:fs';
+import {classicAssets,assetType} from './asset-list.mjs';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
-  ['/mast.png', ['mast.png', 'image/png']],
-  ['/api-url.mjs', ['api-url.mjs', 'text/javascript']],
-  ['/chambers.mjs', ['chambers.mjs', 'text/javascript']],
-  ['/statutes.mjs', ['statutes.mjs', 'text/javascript']],
-  ...['House','Senate'].map(chamber=>['/service-'+chamber+'.json',['service-'+chamber+'.json','application/json']]),
-  ['/service-time.mjs',['service-time.mjs','text/javascript']],
-  ['/public-acts.mjs', ['public-acts.mjs', 'text/javascript']],
-  ...['chairs.mjs','directory.mjs','floor-index-data.mjs','hearing-live.mjs','media.mjs','media-rooms.mjs','records.mjs','statute-citations.mjs','public-act.mjs','bootstrap.mjs','assembly-lifecycle.mjs','archive-sessions.mjs','bluebooks.mjs','bluebook-library.mjs','archive-bill-data.mjs','archive-colors.mjs','assemblies.mjs','archives.mjs','archive-cache.mjs','archive-index.mjs','member-roster.mjs','snapshot-key.mjs','saved-pages.mjs','constitution.mjs','sponsor-index-data.mjs','sponsor-index.mjs','bill-index-data.mjs','bill-range-cache.mjs','bill-data.mjs','bill-navigation.mjs','legislation-index.mjs','bill.mjs','bill-url.mjs'].map(file=>['/'+file,[file,'text/javascript']]),
-  ['/bill-rows.mjs', ['bill-rows.mjs', 'text/javascript']],
-  ['/classic.mjs', ['classic.mjs', 'text/javascript']],
+  ...classicAssets.filter(file=>file!=='index.html').map(file=>['/'+file,[file,assetType(file)]]),
   ['/reader-panels.mjs', ['../reader-panels.mjs', 'text/javascript']]
 ].map(([path, [file, type]]) => [path, {type, body:readFileSync(new URL(file, import.meta.url))}]));
 
@@ -86,7 +78,10 @@ function chamberSource(p) {
 }
 export async function serveClassic(req, res, url, reader, loadPage) {
   function answer(status, body = '', type = 'text/plain', headers = {}) {
-    res.writeHead(status, {'content-type':type,'x-content-type-options':'nosniff',...headers});
+    // The static site calls this API cross-origin. Without this header on every
+    // API answer, a 400/404/502 reaches the page only as an opaque network error.
+    const cors=url.pathname.startsWith('/classic/api/')?{'access-control-allow-origin':'*','cache-control':'no-store'}:{};
+    res.writeHead(status, {'content-type':type,'x-content-type-options':'nosniff',...cors,...headers});
     res.end(req.method === 'HEAD' ? undefined : body);
   }
   if (!['GET','HEAD'].includes(req.method)) return answer(405,'','text/plain',{allow:'GET, HEAD'});
@@ -234,7 +229,11 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       const first = numeric(p.get('first'),9999999) || Math.floor((number-1)/100)*100+1;
       const last = numeric(p.get('last'),9999999) || first+99;
       if (last<first || last-first>=300 || number<first || number>last) return answer(400,'Invalid range');
-      const index = await reader.range(rangeUrl(type,first,last));
+      // A bill already in the bundled catalog has a verified official URL. Use it
+      // directly so a cold feed makes one upstream request for a bill, not two.
+      const catalogued = route === '/api/range' ? null :
+        savedSponsorRange(type+':'+first+':'+last).find(row=>Number(row.number.slice(type.length))===number);
+      const index = catalogued ? {bills:[catalogued]} : await reader.range(rangeUrl(type,first,last));
       if (route === '/api/range') {
         const key=type+':'+first+':'+last,saved=new Map((sponsorReaders.get(reader)?.peek(key)||savedSponsorRange(key)).map(b=>[b.number,b]));
         result={...index,bills:index.bills.map(b=>b.summary?b:{...b,...(saved.has(b.number)?{summary:saved.get(b.number).summary,sponsorRetrievedAt:saved.get(b.number).retrievedAt,stale:true}:{} )})};

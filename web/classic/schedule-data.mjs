@@ -34,3 +34,13 @@ export async function loadSchedule({chamber,tab='',url,render,onError,fetcher=fe
  })();
  await Promise.all([snapshot,refresh]);
 }
+// ILGA labels schedule panels relative to the day it was read. A saved copy from an
+// earlier Central day must not keep calling that day "Today".
+const centralDay=t=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'numeric',day:'numeric'}).format(new Date(t));
+export function periodHeading(period,retrievedAt,now=Date.now()){
+ const current=centralDay(retrievedAt)===centralDay(now);
+ if(current)return period==='Today'?'Today':'This '+period.toLowerCase();
+ const label=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric'}).format(new Date(retrievedAt));
+ return period==='Today'?label+' (day of last check)':period==='Week'?'Week of last check ('+label+')':'Month of last check ('+label+')';
+}
+export const scheduleIsFromEarlierDay=(retrievedAt,now=Date.now())=>centralDay(retrievedAt)!==centralDay(now);

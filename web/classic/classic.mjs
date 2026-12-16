@@ -57,10 +57,11 @@ async function rangeChoices() {
 
 async function api(route, query) {
   const url=apiBase+route+'?'+new URLSearchParams(query);
-  let response=await fetch(url);
+  // Bound every attempt. A sleeping feed must never leave a request open indefinitely.
+  let response=await fetch(url,{signal:AbortSignal.timeout(25000)});
   if ([502,503,504].includes(response.status)) {
     await new Promise(resolve=>setTimeout(resolve,600));
-    response=await fetch(url);
+    response=await fetch(url,{signal:AbortSignal.timeout(25000)});
   }
   if (!response.ok) throw new Error('Official data unavailable');
   return response.json();
@@ -215,6 +216,11 @@ async function loadBillRange() {
   const cache=await rangeCacheTask;
   const saved=cache?.savedRange(type,first,last);
   if(saved){entries=cachedSponsors(saved.bills);fill();restorePlace();void enrichBills(entries,rows);}
+  // The final, unfinished range is the one that grows. Say that newer bills may exist
+  // until ILGA answers, instead of presenting the saved list as complete.
+  const open=saved&&saved.bills.length<last-first+1;
+  if(open){const when=new Date(saved.retrievedAt).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'});
+    message.replaceChildren('Saved list from '+when+'. Checking ILGA for bills filed since then…');}
   try{
     const fresh=await api('range',{type,number:first,first,last});
     cache?.rememberRange(type,first,last,fresh);
