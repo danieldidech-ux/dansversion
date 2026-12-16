@@ -52,7 +52,9 @@ test('a catalogued bill is read without first fetching its range index', async (
   assert.equal(ranges,0);
 });
 
-test('the local feed serves the schedule loader', async () => {
-  const result=await call('/classic/schedule-data.mjs');
-  assert.equal(result.status,200);
+test('the local feed serves the schedule loader and the API address module', async () => {
+  for(const file of ['schedule-data.mjs','api-url.mjs','reader-panels.mjs','bootstrap.mjs']){
+    const result=await call('/classic/'+file);
+    assert.equal(result.status,200,file);
+  }
 });

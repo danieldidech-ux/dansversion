@@ -16,6 +16,7 @@ import {classicAssets,assetType} from './asset-list.mjs';
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ...classicAssets.filter(file=>file!=='index.html').map(file=>['/'+file,[file,assetType(file)]]),
+  ['/api-url.mjs', ['api-url.mjs', 'text/javascript']],
   ['/reader-panels.mjs', ['../reader-panels.mjs', 'text/javascript']]
 ].map(([path, [file, type]]) => [path, {type, body:readFileSync(new URL(file, import.meta.url))}]));
 
