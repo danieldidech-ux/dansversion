@@ -134,7 +134,7 @@ try {
   }));
 
   // 4. Catalog: keep every bill already saved; add new bills that were saved now.
-  const ranges = listed.map(r => ({...r, bills: r.bills.filter(([n]) => oldRows.has(r.type + pad(n)) || accepted.has(r.type + pad(n)))}));
+  const ranges = listed.map(r => ({...r, bills: r.bills.filter(([n]) => oldRows.has(r.type + pad(n)) || accepted.has(r.type + pad(n)))})).filter(r => r.bills.length);
   const kept = new Set(ranges.flatMap(r => r.bills.map(([n]) => r.type + pad(n))));
   for (const number of oldRows.keys()) if (!kept.has(number)) throw Error('A saved bill disappeared from ILGA\'s listing: ' + number);
   await writeFile('web/classic/bill-index-data.mjs', 'export default ' + JSON.stringify({version: 1, gaId: '18', sessionId: '114', ranges}) + ';\n');
@@ -149,7 +149,9 @@ try {
 
   report.finishedAt = new Date().toISOString();
   console.log('New bills', report.newBills.length, '· re-checked', report.refreshed, '· texts saved', report.texts, '· failures', report.failures.length);
-  if (report.failures.length) process.exitCode = 1;
+  // ILGA often answers a few requests with 502; those bills keep their saved copy and
+  // are retried tomorrow. Only widespread failure marks the run as failed.
+  if (report.failures.length > Math.max(25, work.length / 20)) process.exitCode = 1;
 } finally {
   await writeFile(process.env.REFRESH_REPORT || 'refresh-report.json', JSON.stringify(report, null, 1) + '\n');
   feed.kill('SIGTERM');
