@@ -22,6 +22,7 @@ const pages = new Map();
 const inflight = new Map();
 const queue = [];
 const PAGE_BYTES = 24 * 1024 * 1024;
+const STALE_OK_MS = 10 * 60 * 1000;
 const telemetry = {upstream: 0, maxQueueWaitMs: 0, lastUpstreamMs: null};
 let bytes = 0, active = 0;
 async function limited(work) {
@@ -87,9 +88,19 @@ async function page(url, fresh = false, assembly = null) {
   url = officialUrl(url).href;
   const cacheKey=(assembly||currentAssembly())+'|'+url;
   const cached = pages.get(cacheKey)?.result;
-  if (!fresh && cached && Date.now() - Date.parse(cached.retrievedAt) < (assembly&&historicalAssembly(assembly)?86400000:60000)) return cached;
+  const age = cached ? Date.now() - Date.parse(cached.retrievedAt) : Infinity;
+  if (!fresh && age < (assembly&&historicalAssembly(assembly)?86400000:60000)) return cached;
   const key = `page:${cacheKey}`;
+  // A copy up to 10 minutes old is answered at once while a refresh runs in the
+  // background. Its retrievedAt stays the real check time, so pages label it honestly.
+  if (!fresh && age < STALE_OK_MS) {
+    if (!inflight.has(key)) void refreshPage(url, assembly, cacheKey, key).catch(() => {});
+    return cached;
+  }
   if (inflight.has(key)) return inflight.get(key);
+  return refreshPage(url, assembly, cacheKey, key);
+}
+function refreshPage(url, assembly, cacheKey, key) {
   const pending = upstream(url,assembly).then((result) => {
     bytes -= pages.get(cacheKey)?.size || 0;
     pages.delete(cacheKey);
@@ -156,6 +167,24 @@ const server = createServer(async (req,res) => {
 });
 server.listen(Number(process.env.PORT || 10000),'0.0.0.0',() => {
   console.log('ILGA feed ready; certificate verification enabled');
-}); 
+  // Memory starts empty after every restart or deploy. Load the most-used official
+  // pages one at a time so the first visitors do not each wait on ILGA.
+  if (process.env.WARM_CACHE !== '0') setTimeout(warmCache, 2000);
+});
+async function warmCache() {
+  const started = Date.now(), done = [];
+  const steps = [
+    ['House members', () => reader.members('House')],
+    ['Senate members', () => reader.members('Senate')],
+    ['Legislation index', () => page('https://www.ilga.gov/Legislation')],
+    ['House schedule', () => page('https://www.ilga.gov/House/Schedules')],
+    ['Senate schedule', () => page('https://www.ilga.gov/Senate/Schedules')],
+    ['Public Acts', () => reader.publicActs()],
+  ];
+  for (const [name, step] of steps) {
+    try { await step(); done.push(name); } catch {}
+  }
+  console.log('Warmed', done.length, 'of', steps.length, 'pages in', Date.now() - started, 'ms');
+} 
 process.on('SIGTERM', () => server.close(() => process.exit(0)));
 

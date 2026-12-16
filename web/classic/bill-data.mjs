@@ -65,12 +65,14 @@ export function readBill(params){
  const task=(async()=>{
   try{const response=await(await caches.open(cacheName)).match(storageUrl(id));if(response){const value=await response.json();if(valid(value.record,q)){putMemory(id,value);return value.record;}}}catch{}
   // Bundled overview snapshots exist only for the 104th.
-  if(q.has('document')||GA!==104)return null;
+  // A saved full text is used only for the exact document it was saved from.
+  if(GA!==104||q.has('parent'))return null;
   try{
-   const name='104-'+q.get('type')+q.get('number').padStart(4,'0')+'.json.gz';
+   const name='104-'+q.get('type')+q.get('number').padStart(4,'0')+(q.has('document')?'-text':'')+'.json.gz';
    const response=await fetch(new URL('./bill-snapshots/'+name,import.meta.url),{signal:AbortSignal.timeout(3000)});
    if(!response.ok)return null;
    const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
+   if(q.has('document')&&data.document!==q.get('document'))return null;
    if(!valid(data,q))return null;
    const value=putMemory(id,{at:0,record:data});return value.record;
   }catch{return null;}
