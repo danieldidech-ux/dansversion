@@ -13,10 +13,4 @@ export function savedSponsor(number){
   return {summary:{senateSponsor:s[senate],houseSponsor:s[house],senateSponsorId:s[senateId],houseSponsorId:s[houseId],billStatus:s[status],bothChambers:both},retrievedAt:s[at],stale:true};
 }
 // Compare verification times, never the time a visitor happened to receive data.
-export function newestSponsor(...candidates){
-  return candidates.filter(item=>item?.summary&&item.summary.complete!==false).reduce((best,item)=>{
-    const time=Date.parse(item.sponsorRetrievedAt||item.retrievedAt)||0;
-    const previous=Date.parse(best?.sponsorRetrievedAt||best?.retrievedAt)||0;
-    return !best||time>previous||(time===previous&&(item.summary.stageVersion||0)>=(best.summary.stageVersion||0))?item:best;
-  },null);
-}
+export {newestSponsor} from './sponsor-newest.mjs';

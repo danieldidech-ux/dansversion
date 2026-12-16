@@ -7,3 +7,15 @@ services:
     staticPublishPath: ./dist-ogilga
     domains:
       - ogilga.net
+    headers:
+      # Module URLs carry a per-build version (build-static.mjs), so a day of
+      # freshness is safe; after that, browsers show the cached copy instantly
+      # and check for a newer one in the background.
+      - path: /*.mjs
+        name: Cache-Control
+        value: public, max-age=86400, stale-while-revalidate=2592000
+      # A preserved journal or transcript file never changes once saved
+      # (capture-records.mjs verifies its checksum and never rewrites it).
+      - path: /records/files/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

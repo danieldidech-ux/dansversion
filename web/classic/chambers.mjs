@@ -5,7 +5,7 @@ import {showSavedPage} from './saved-pages.mjs';
 import {mountLegislation} from './legislation-index.mjs';
 export {legislationGroups} from './legislation-index.mjs';
 import {nativeBillUrl,currentGaId} from './bill-url.mjs';
-import {paintBill,enrichBills,legend} from './bill-rows.mjs';
+import {paintBill,enrichBills,legend,sponsorsReady} from './bill-rows.mjs';
 import {apiBase} from './api-url.mjs';
 import {timestamp} from './reader-panels.mjs';
 
@@ -69,7 +69,7 @@ function copyTable(source,base,{directory=false,hearingBills=false}={}) {
         const item={number:p.doctypeid.toUpperCase()+String(Number(p.docnum)).padStart(4,'0')};
         out.dataset.bill=item.number;
         const cell=sponsorColumn>=0?out.cells[sponsorColumn]:out.insertCell();
-        cell.className='bill-sponsors';paintBill(out,item);bills.push(item);
+        cell.className='bill-sponsors';paintBill(out,item);if(!bills.length)void sponsorsReady();bills.push(item);
       }
     }
     if (directory && out.cells.length>=4) {

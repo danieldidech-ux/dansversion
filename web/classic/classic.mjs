@@ -4,7 +4,7 @@ import {installBillNavigation} from './bill-navigation.mjs';
 import {readIndex,refreshIndex} from './legislation-index.mjs';
 import {nativeBillUrl} from './bill-url.mjs';
 import {memberTenure,oathOrder} from './service-time.mjs';
-import {paintBill,enrichBills,cachedSponsors} from './bill-rows.mjs';
+import {paintBill,enrichBills,cachedSponsors,sponsorsReady} from './bill-rows.mjs';
 import {apiBase} from './api-url.mjs';
 import {currentAssembly} from './assembly-lifecycle.mjs';
 import { disclosure, timestamp } from './reader-panels.mjs';
@@ -213,7 +213,7 @@ function restorePlace() {
 }
 async function loadBillRange() {
   message.replaceChildren();
-  const cache=await rangeCacheTask;
+  const [cache]=await Promise.all([rangeCacheTask,sponsorsReady()]);
   const saved=cache?.savedRange(type,first,last);
   if(saved){entries=cachedSponsors(saved.bills);fill();restorePlace();void enrichBills(entries,rows);}
   // The final, unfinished range is the one that grows. Say that newer bills may exist

@@ -1,6 +1,10 @@
 import {apiBase} from './api-url.mjs';
 import {currentAssembly} from './assembly-lifecycle.mjs';
-import {savedSponsor,newestSponsor} from './sponsor-index.mjs';
+import {newestSponsor} from './sponsor-newest.mjs';
+// The saved sponsor index is large (about 830 KB). Load it only where bills are listed.
+let sponsorIndex=null,sponsorTask=null;
+export function sponsorsReady(){return sponsorTask||=import('./sponsor-index.mjs').then(m=>sponsorIndex=m).catch(()=>null);}
+const savedSponsor=number=>sponsorIndex?.savedSponsor(number)||null;
 const mk=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 export const labels={committee:'Assigned to substantive committee',both:'Reached both chambers','committee-both':'Reached both chambers · Assigned to substantive committee',floor:'Pending floor action','floor-both':'Pending floor action · Second chamber',passed:'Passed both / pending governor',signed:'Signed by governor',vetoed:'Vetoed'};
 export function displayStatus(summary) {
@@ -60,6 +64,7 @@ export function cachedSponsors(items){
   return items;
 }
 export async function enrichBills(items,root) {
+  await sponsorsReady();
   cachedSponsors(items);
   const groups=new Map();
   for(const item of items){const type=item.number.match(/^[A-Z]+/)[0],number=Number(item.number.slice(type.length)),first=Math.floor((number-1)/100)*100+1,key=type+':'+first;
