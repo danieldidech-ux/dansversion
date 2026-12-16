@@ -32,7 +32,9 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
    await page.goto(base+'?view=bill&type=SB&number=315');
    await root.locator('#bill-actions').waitFor({timeout:65000});
    assert.match(await root.locator('h1').innerText(),/SB0315/);
-   assert.match(await root.locator('.bill-lead .bill-sponsors em').innerText(),/Daniel Didech/);
+   // The header copies ILGA's full sponsor block; the House sponsors of a Senate bill are marked and italic.
+   assert.match((await root.locator('.bill-lead .bill-sponsors .opposite-chamber').allInnerTexts()).join(' '),/Daniel Didech/);
+   assert.equal(await root.locator('.bill-lead .bill-sponsors .opposite-chamber').first().evaluate(e=>getComputedStyle(e).fontStyle),'italic');
    assert.equal(await root.locator('.bill-lead.bill-signed').count(),1);
    assert.match(await root.innerText(),/Synopsis As Introduced/);
    assert.equal(await root.locator('script,iframe,object').count(),0);
