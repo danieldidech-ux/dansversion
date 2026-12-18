@@ -1,4 +1,4 @@
-import {linkPublicActSources} from './statute-citations.mjs';
+import {linkPublicActSources, statuteEntryTitle} from './statute-citations.mjs';
 import {showSavedPage} from './saved-pages.mjs';
 import {apiBase} from './api-url.mjs';
 import {timestamp} from './reader-panels.mjs';
@@ -31,9 +31,15 @@ function group(body, title) {
   body.append(section);
   return list;
 }
-function appendLink(list, text, href) {
+function appendLink(list, text, href, title) {
   const item=document.createElement('li');
-  item.append(link(text,href));
+  const a=link(text,href);
+  if (title) {
+    const words=element('span',title);
+    words.className='statute-entry-title';
+    a.append(' ',words);
+  }
+  item.append(a);
   list.append(item);
 }
 function directory(body, doc, part, origin) {
@@ -78,14 +84,21 @@ function statuteText(body, original) {
   sections.className='statute-toc';
   const list=group(sections,'');
   const seen=new Map();
-  for (const code of text.querySelectorAll('code')) {
-    const match=clean(code.textContent).match(/^\((\d+ ILCS [^/()]+\/[^()]+)\)$/i);
+  const codes=[...text.querySelectorAll('code')];
+  const citation=code=>clean(code.textContent).match(/^\((\d+ ILCS [^/()]+\/[^()]+)\)$/i);
+  for (const [i,code] of codes.entries()) {
+    const match=citation(code);
     if (!match) continue;
     const base=match[1].replace(/[^a-z\d.-]+/gi,'-');
     const n=(seen.get(base)||0)+1;
     seen.set(base,n);
     code.id='s-'+base+(n===1?'':'-'+n);
-    appendLink(list,match[1],location.search+'#'+code.id);
+    const following=[];
+    for (const next of codes.slice(i+1,i+17)) {
+      if (citation(next)) break;
+      following.push(next.textContent);
+    }
+    appendLink(list,match[1],location.search+'#'+code.id,statuteEntryTitle(match[1],following));
   }
   if (list.childElementCount) {
     sections.prepend(element('summary','Sections in this text ('+list.childElementCount+')'));
