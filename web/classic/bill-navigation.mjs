@@ -46,7 +46,9 @@ export function installBillNavigation(){
       active=false;unmountBill(root);
       for(const el of document.querySelectorAll('main > section,main > .home'))el.hidden=el!==initialPage;
       document.documentElement.dataset.route=initialRoute;document.title=initialTitle;
-      requestAnimationFrame(()=>{scrollTo(0,initialTop);initialFocus?.focus({preventScroll:true});});
+      // A background refresh can redraw the list while the bill is open, which replaces
+      // the link that was clicked; focus the same destination in the redrawn list.
+      requestAnimationFrame(()=>{scrollTo(0,initialTop);const target=initialFocus?.isConnected?initialFocus:initialFocus&&[...initialPage.querySelectorAll('a[href]')].find(a=>a.href===initialFocus.href);target?.focus({preventScroll:true});});
     }else if(new URLSearchParams(location.search).get('view')==='bill')open(new URL(location.href));
     else location.reload();
   });

@@ -34,7 +34,9 @@ function copy(out,source,base,ga){
   if(child.nodeType!==Node.ELEMENT_NODE||child.matches('script,style,iframe,object,embed,input,svg,.d-sm-none,.d-md-none,.d-lg-none,.read-more,.sr-only,.sort-indicator,[hidden]'))continue;
   if(child.tagName==='BUTTON'){
    const raw=child.getAttribute('onclick')?.match(/location\.href\s*=\s*['"]([^'"]+)['"]/i)?.[1],target=raw&&destination(raw,base,ga);
-   if(target)out.append(link(clean(child.textContent)||child.title,target));continue;
+   // ILGA's committee list shows an icon-only button for each committee's bills.
+   const label=clean(child.textContent)||child.title||(/\/Committees\/Bills\//i.test(raw||'')?'Bills':child.getAttribute('aria-label'));
+   if(target&&label)out.append(link(label,target));continue;
   }
   if(child.tagName==='SELECT'){
    const list=node('ul');for(const option of child.options){const raw=option.value;if(!raw||!/[/?]/.test(raw))continue;const target=destination(raw,base,ga);if(target){const li=node('li');li.append(link(clean(option.textContent),target));list.append(li);}}if(list.children.length)out.append(list);continue;
@@ -103,6 +105,12 @@ function committeeRecord(out,content,path,base,ga){
  for(const label of ['Members','Hearings','Bills'])nav.append(label===current?node('strong',label):link(label,archiveHref(ga,'/'+chamber+'/Committees/'+label+'/'+id)));
  out.append(nav);
  content.querySelectorAll('.nav-tabs,.dropdown').forEach(el=>el.remove());
+ if(current==='Bills'){
+  // ILGA leaves a committee's desktop bill table empty when it lists no bills for that
+  // assembly, and says so only in the phone layout, which is not copied.
+  const listed=[...content.querySelectorAll('table tbody tr')].some(row=>row.cells.length>1);
+  if(!listed){const note=node('p','ILGA lists no bills for this committee in this assembly. ');note.append(link('Browse this assembly’s bills',archiveHref(ga,'/Legislation')));out.append(note);return true;}
+ }
  if(current!=='Members'){copy(out,content,base,ga);return true;}
  const members=[];
  for(const card of content.querySelectorAll('.member-card')){
