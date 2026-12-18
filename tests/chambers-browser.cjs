@@ -154,13 +154,22 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
       assert.ok(await mast.evaluate(el=>el.scrollWidth<=el.clientWidth));
       await page.screenshot({path:'/tmp/bill-header-'+device+'.png'});
       for(const chamber of ['House','Senate']) {
-        const foia=page.locator('#'+chamber.toLowerCase()).getByRole('link',{name:'FOIA Information (PDF)',exact:true});
-        assert.equal(await foia.getAttribute('href'),'https://www.ilga.gov/Documents/'+chamber.toLowerCase()+'/FOIA.pdf');
-        const response=await page.request.get(await foia.getAttribute('href'));
+        await page.goto(base);
+        await page.locator('#'+chamber.toLowerCase()).getByRole('link',{name:'FOIA Information',exact:true}).click();
+        await pageBody.locator('h1',{hasText:chamber+' FOIA Information'}).waitFor();
+        assert.equal(new URL(page.url()).searchParams.get('view'),'foia');
+        for(const heading of ['Where to send a request','How to make a FOIA request','Response times','Fees','Records the '+chamber+' keeps'])
+          assert.ok(await pageBody.getByRole('heading',{name:heading,exact:true}).isVisible(),chamber+' FOIA heading '+heading);
+        const email=chamber==='Senate'?'FOIArequests@senatedem.ilga.gov':'illinoishousefoia@ilga.gov';
+        assert.equal(await pageBody.getByRole('link',{name:email,exact:true}).getAttribute('href'),'mailto:'+email);
+        const source=pageBody.locator('[role=status] a');
+        assert.equal(await source.getAttribute('href'),'https://www.ilga.gov/Documents/'+chamber.toLowerCase()+'/FOIA.pdf');
+        const response=await page.request.get(await source.getAttribute('href'));
         assert.equal(response.status(),200);
         assert.equal((await response.body()).subarray(0,5).toString(),'%PDF-');
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       }
-      console.log(device,'native hearing details, witness results and working FOIA PDFs passed');
+      console.log(device,'native hearing details, witness results and native FOIA pages passed');
       await open({view:'legislation'});
       await pageBody.locator('.range-grid a').first().waitFor();
       const ranges=pageBody.locator('.range-grid a');
