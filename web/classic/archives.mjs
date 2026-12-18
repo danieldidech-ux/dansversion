@@ -35,7 +35,7 @@ function copy(out,source,base,ga){
   if(child.tagName==='BUTTON'){
    const raw=child.getAttribute('onclick')?.match(/location\.href\s*=\s*['"]([^'"]+)['"]/i)?.[1],target=raw&&destination(raw,base,ga);
    // ILGA's committee list shows an icon-only button for each committee's bills.
-   const label=clean(child.textContent)||child.title||(/\/Committees\/Bills\//i.test(raw||'')?'Bills':child.getAttribute('aria-label'));
+   const label=clean(child.textContent)||child.title||(/(^|\/)Committees\/Bills\//i.test(raw||'')?'Bills':child.getAttribute('aria-label'));
    if(target&&label)out.append(link(label,target));continue;
   }
   if(child.tagName==='SELECT'){
