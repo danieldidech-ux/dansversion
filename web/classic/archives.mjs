@@ -34,7 +34,9 @@ function copy(out,source,base,ga){
   if(child.nodeType!==Node.ELEMENT_NODE||child.matches('script,style,iframe,object,embed,input,svg,.d-sm-none,.d-md-none,.d-lg-none,.read-more,.sr-only,.sort-indicator,[hidden]'))continue;
   if(child.tagName==='BUTTON'){
    const raw=child.getAttribute('onclick')?.match(/location\.href\s*=\s*['"]([^'"]+)['"]/i)?.[1],target=raw&&destination(raw,base,ga);
-   if(target)out.append(link(clean(child.textContent)||child.title,target));continue;
+   // ILGA's committee list shows an icon-only button for each committee's bills.
+   const label=clean(child.textContent)||child.title||(/(^|\/)Committees\/Bills\//i.test(raw||'')?'Bills':child.getAttribute('aria-label'));
+   if(target&&label)out.append(link(label,target));continue;
   }
   if(child.tagName==='SELECT'){
    const list=node('ul');for(const option of child.options){const raw=option.value;if(!raw||!/[/?]/.test(raw))continue;const target=destination(raw,base,ga);if(target){const li=node('li');li.append(link(clean(option.textContent),target));list.append(li);}}if(list.children.length)out.append(list);continue;
@@ -95,6 +97,37 @@ function collapseSubcommittees(body){
  for(const row of table.tBodies[0]?.rows||[]){if(/^[-–]/.test(clean(row.cells[0]?.textContent))&&parent)children.push(row);else{finish();parent=row;children=[];}}finish();}
 }
 
+const committeePage=/^\/(House|Senate)\/Committees\/(Members|MembersList|Hearings|Bills)\/(\d+)\/?$/i;
+function committeeRecord(out,content,path,base,ga){
+ const match=path.match(committeePage);if(!match)return false;
+ const [,chamber,tab,id]=match,current=/^Members/i.test(tab)?'Members':tab[0].toUpperCase()+tab.slice(1).toLowerCase();
+ const nav=node('nav');nav.setAttribute('aria-label','Committee records');
+ for(const label of ['Members','Hearings','Bills'])nav.append(label===current?node('strong',label):link(label,archiveHref(ga,'/'+chamber+'/Committees/'+label+'/'+id)));
+ out.append(nav);
+ content.querySelectorAll('.nav-tabs,.dropdown').forEach(el=>el.remove());
+ if(current==='Bills'){
+  // ILGA leaves a committee's desktop bill table empty when it lists no bills for that
+  // assembly, and says so only in the phone layout, which is not copied.
+  const listed=[...content.querySelectorAll('table tbody tr')].some(row=>row.cells.length>1);
+  if(!listed){const note=node('p','ILGA lists no bills for this committee in this assembly. ');note.append(link('Browse this assembly’s bills',archiveHref(ga,'/Legislation')));out.append(note);return true;}
+ }
+ if(current!=='Members'){copy(out,content,base,ga);return true;}
+ const members=[];
+ for(const card of content.querySelectorAll('.member-card')){
+  const a=card.querySelector('a[href*="/Members/Details/" i]');if(!a)continue;
+  const role=[];for(const n of card.querySelector('.card-text')?.childNodes||[]){if(n.nodeName==='BR')break;role.push(n.textContent);}
+  members.push({role:clean(role.join(' '))||'Member',a,party:clean(a.parentElement.textContent).match(/\(([A-Z]+)\)\s*$/)?.[1]||''});
+ }
+ if(!members.length)for(const row of content.querySelectorAll('tr')){
+  const a=row.querySelector('a[href*="/Members/Details/" i]');if(!a||row.cells.length<3)continue;
+  members.push({role:clean(row.cells[0].textContent),a,party:clean(row.cells[2].textContent)});
+ }
+ if(!members.length){out.append(node('p','No members listed.'));return true;}
+ const table=node('table'),head=table.createTHead().insertRow(),rows=table.createTBody();
+ for(const label of ['Role','Members','Party'])head.append(node('th',label));
+ for(const m of members){const row=rows.insertRow(),target=destination(m.a.getAttribute('href'),base,ga),name=clean(m.a.textContent);row.insertCell().textContent=m.role;row.insertCell().append(target?link(name,target):node('span',name));row.insertCell().textContent=m.party;}
+ out.append(table);return true;
+}
 async function renderRecord(body,title,data,ga){
  const template=document.createElement('template');template.innerHTML=data.markup;const doc=template.content;
  doc.querySelectorAll('.d-sm-none,.d-md-none,.d-lg-none,.read-more').forEach(el=>el.remove());
@@ -108,9 +141,12 @@ async function renderRecord(body,title,data,ga){
  if(/^\/Legislation\/PublicActs\/?$/i.test(path)&&content.querySelector('[id^=div_0001]')){
   const first=new URLSearchParams(location.search).get('first');
   const groups=[...content.querySelectorAll('[id]')].filter(el=>/^div_\d+$/.test(el.id));
-  const grid=node('nav');grid.className='range-grid act-ranges';
-  for(const group of groups){const n=Number(group.id.slice(4)),href=archiveHref(ga,'/Legislation/PublicActs')+'&first='+n;grid.append(link(ga+'-'+String(n).padStart(4,'0')+'–'+String(n+99).padStart(4,'0'),href));}
+  const grid=node('nav');grid.className='range-grid act-ranges';grid.setAttribute('aria-label','Public Act ranges');
+  const lasts=new Map([...content.querySelectorAll('option')].map(o=>[Number(o.value),Number(clean(o.textContent).match(/through\s+\d+-(\d+)/i)?.[1])]));
+  const act=n=>ga+'-'+String(n).padStart(4,'0');
+  for(const group of groups){const n=Number(group.id.slice(4)),href=archiveHref(ga,'/Legislation/PublicActs')+'&first='+n;grid.append(link(act(n)+'–'+act(lasts.get(n)||n+99),href));}
   fragment.append(grid);if(first){const group=groups.find(el=>Number(el.id.slice(4))===Number(first));if(group)copy(fragment,group,data.officialUrl,ga);}
+ }else if(committeeRecord(fragment,content,path,data.officialUrl,ga)){
  }else if(new URL(data.officialUrl).pathname.toLowerCase()!=='/legislation'||!legislation(fragment,content,data.officialUrl,ga))copy(fragment,content,data.officialUrl,ga);
  for(const [key,label] of [['proponent','Proponents'],['opponent','Opponents'],['nopos','No position']])if(Array.isArray(data.witnesses?.[key])){
   const table=fragment.querySelector('table#'+key);if(table){const rows=table.tBodies[0]||table.createTBody();rows.replaceChildren();for(const item of data.witnesses[key]){const row=rows.insertRow();for(const field of ['name','firm','representation','testimony'])row.insertCell().textContent=item[field]||'';}if(!rows.rows.length)rows.insertRow().insertCell().textContent='No witness slips listed.';table.before(node('h3',label+' ('+data.witnesses[key].length+')'));}
