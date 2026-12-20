@@ -66,9 +66,9 @@ export async function mountBill(root,params) {
       copy(el,child,base,parent);out.append(el);
     }
   }
-  function section(title,source,{collapsed=false,id}={}) {
-    const el=node(collapsed?'details':'section');if(id)el.id=id;
-    const h=node(collapsed?'summary':'h2',title);h.className=collapsed?'':'bar';el.append(h);
+  function section(title,source,{id}={}) {
+    const el=node('section');if(id)el.id=id;
+    const h=node('h2',title);h.className='bar';el.append(h);
     if(source) copy(el,source,record.officialUrl);
     return el;
   }
@@ -89,8 +89,7 @@ export async function mountBill(root,params) {
         else if(part) {const holder=node('div');copy(holder,{childNodes:[el]},record.officialUrl);part.append(holder);}
       }
     }
-    const sponsors=doc.querySelector('#sponsorDiv');
-    if(sponsors) fragment.append(section('All sponsors',sponsors,{collapsed:true}));
+    // Sponsors appear once, in the box at the top of the page (renderHead).
     const actionTable=[...doc.querySelectorAll('table')].find(t=>/Date.*Chamber.*Action/s.test(t.textContent));
     if(actionTable) fragment.append(section('Actions',{childNodes:[actionTable]},{id:'bill-actions'}));
     if(!heading && !actionTable) copy(fragment,doc.querySelector('.tab-content')||doc,record.officialUrl);

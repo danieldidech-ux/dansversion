@@ -5,7 +5,7 @@ const {gunzipSync}=require('node:zlib');
 const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
 const original=JSON.parse(gunzipSync(readFileSync('web/classic/bill-snapshots/104-SB3527.json.gz')));
 const fulltext=new URL(original.officialUrl);fulltext.pathname='/Legislation/BillStatus/FullText';
-const fixture=(text,ago=0)=>({...original,retrievedAt:new Date(Date.now()-ago).toISOString(),markup:'<nav id="menuTabs"><a href="'+fulltext.href+'">Full Text</a></nav><h2>Synopsis As Introduced</h2><div><p>'+text+'</p></div><div id="sponsorDiv">All saved sponsors</div><table><thead><tr><th>Date</th><th>Chamber</th><th>Action</th></tr></thead><tbody>'+Array.from({length:100},(_,i)=>'<tr><td>11/01/2026</td><td>Senate</td><td>Recorded action '+i+'</td></tr>').join('')+'</tbody></table>'});
+const fixture=(text,ago=0)=>({...original,retrievedAt:new Date(Date.now()-ago).toISOString(),markup:'<nav id="menuTabs"><a href="'+fulltext.href+'">Full Text</a></nav><h2>Statutes Amended In Order of Appearance</h2><p>765 ILCS 605/1</p><h2>Synopsis As Introduced</h2><div><p>'+text+'</p></div><div id="sponsorDiv">All saved sponsors</div><table><thead><tr><th>Date</th><th>Chamber</th><th>Action</th></tr></thead><tbody>'+Array.from({length:100},(_,i)=>'<tr><td>11/01/2026</td><td>Senate</td><td>Recorded action '+i+'</td></tr>').join('')+'</tbody></table>'});
 const response=(route,data)=>route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(data)});
 (async()=>{const browser=await chromium.launch();try{
  for(const [name,opts]of [['phone',devices['Pixel 7']],['desktop',{viewport:{width:1440,height:900}}]]){
@@ -36,11 +36,11 @@ const response=(route,data)=>route.fulfill({contentType:'application/json',heade
   await revisit.route('**/api/**',async r=>{const u=new URL(r.request().url());if(u.pathname.endsWith('/bill')&&u.searchParams.get('number')==='3527'&&!u.searchParams.has('document')){requests++;await gate;return response(r,fresh);}if(u.pathname.endsWith('/bill')&&u.searchParams.get('document')===fulltext.href){await textGate;return response(r,freshText);}return r.abort();});
   await revisit.goto(base+'?view=bills&type=SB&first=3501&last=3600');await revisit.locator('#billRows tr').last().waitFor();await revisit.locator('#filterBills').fill('3527');
   await revisit.locator('#billRows td:first-child a').click();await revisit.getByText('Saved bill from a previous visit',{exact:true}).waitFor({timeout:1500});
-  await revisit.getByText('All sponsors',{exact:true}).click();await revisit.evaluate(()=>scrollTo(0,700));
+  await revisit.getByText('Statutes affected',{exact:true}).click();await revisit.evaluate(()=>scrollTo(0,700));
   const top=await revisit.evaluate(()=>scrollY);await revisit.waitForTimeout(650);
   assert.doesNotMatch(await revisit.locator('#bill [role=status]').innerText(),/Loading/);assert.equal(requests,1,'opening the snapshot starts exactly one background refresh');
   release();await revisit.getByText('Freshly updated bill record',{exact:true}).waitFor();
-  assert.equal(await revisit.locator('#bill details').filter({hasText:'All sponsors'}).evaluate(el=>el.open),true);
+  assert.equal(await revisit.locator('#bill details').filter({hasText:'Statutes affected'}).evaluate(el=>el.open),true);
   assert.ok(Math.abs(await revisit.evaluate(()=>scrollY)-top)<5,'background refresh preserves reading position');
   await revisit.waitForFunction(async({base})=>{const r=await(await caches.open('ogilga-bill-records-104-v2')).match(new URL('saved-bill/104?number=3527&type=SB',base).href);return r&&(await r.text()).includes('Freshly updated bill record');},{base});
   await revisit.getByRole('navigation',{name:'Bill records'}).getByRole('link',{name:'Full Text',exact:true}).click();
