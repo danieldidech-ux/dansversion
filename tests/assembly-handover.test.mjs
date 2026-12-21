@@ -65,3 +65,15 @@ test('a Public Acts page that lists only the 104th gives an empty 105th list, no
 });
 
 test.after(()=>{Date.now=realNow;});
+
+import {inSession, savedBillsAssembly} from '../web/classic/assembly-lifecycle.mjs';
+test('the quick new-bill check is hourly now and every 15 minutes in session', () => {
+  assert.equal(inSession(new Date('2026-12-21T03:00:00Z')), false);
+  assert.equal(inSession(new Date('2027-01-13T17:59:00Z')), false);
+  assert.equal(inSession(new Date('2027-01-13T18:00:00Z')), true);
+  assert.equal(inSession(new Date('2027-05-31T23:00:00Z')), true);
+  assert.equal(inSession(new Date('2027-07-15T12:00:00Z')), false);
+  assert.equal(inSession(new Date('2027-10-20T12:00:00Z')), true);
+  assert.equal(savedBillsAssembly(new Date('2026-12-21T03:00:00Z')), true);
+  assert.equal(savedBillsAssembly(new Date('2027-01-14T00:00:00Z')), false);
+});

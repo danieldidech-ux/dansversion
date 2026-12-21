@@ -1,0 +1,50 @@
+name: Check for new bills
+# A light check between daily full refreshes: reads ILGA's index and each type's newest
+# range, saves only newly filed bills, and publishes only when one was found.
+# The feed starts it (feed.mjs timetable): every 15 minutes in session, hourly otherwise.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  # Shared with the full refresh, so the two never write the saved bills at once.
+  group: refresh-bills
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Look for newly filed bills
+        env:
+          NEW_BILLS_ONLY: '1'
+          TEXT_LIMIT: '50'
+        run: node scripts/refresh-current-bills.mjs
+      - name: Keep the new bills
+        id: commit
+        run: |
+          git add web/classic/bill-snapshots web/classic/bill-index-data.mjs web/classic/sponsor-index-data.mjs web/classic/index.html
+          if git diff --cached --quiet; then echo "No new bills."; exit 0; fi
+          node --test reader.test.mjs tests/*.test.mjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Add newly filed bills ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git pull --rebase
+          git push
+          echo pushed=true >> "$GITHUB_OUTPUT"
+      - name: Publish the new bills
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          RENDER_DEPLOY_HOOK_SITE: ${{ secrets.RENDER_DEPLOY_HOOK_SITE }}
+          RENDER_DEPLOY_HOOK_FEED: ${{ secrets.RENDER_DEPLOY_HOOK_FEED }}
+        run: bash scripts/deploy-render.sh
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f refresh-report.json ]; then
+            node -e "const r=require('./refresh-report.json');console.log('New bills: '+r.newBills.length+' '+r.newBills.join(' ')+'\nFailures: '+r.failures.length);for(const f of r.failures.slice(0,30))console.log('  '+f.number+': '+f.error)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

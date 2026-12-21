@@ -34,3 +34,12 @@ export function currentSource(params,context){
 }
 // The closing assembly gets one final post-handover capture before becoming immutable.
 export const frozenSnapshot=(ga,retrievedAt,now=Date.now())=>historicalAssembly(ga,now)&&(Number(ga)!==104||Date.parse(retrievedAt)>=transition105);
+// Bills are filed most often from the new assembly's January swearing-in through May,
+// and in the fall veto session (October and November). The quick new-bill check runs
+// every 15 minutes then, and hourly otherwise.
+export function inSession(t=new Date()){
+ const month=t.getUTCMonth()+1;
+ return t.getTime()>=transition105&&(month<=5||month===10||month===11);
+}
+// Assemblies whose bills scripts/refresh-current-bills.mjs keeps a saved copy of.
+export const savedBillsAssembly=(t=new Date())=>currentAssembly(t.getTime())===104;
