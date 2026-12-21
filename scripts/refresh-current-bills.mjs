@@ -8,6 +8,10 @@
 // 3. Saves the current full text of bills that are still moving, so "Full Text"
 //    opens instantly.
 //
+// With NEW_BILLS_ONLY=1 (.github/workflows/refresh-new-bills.yml) it reads only the index
+// and each type's newest saved range onward, saves just the new bills, and writes nothing
+// when there are none, so a frequent check neither loads ILGA nor redeploys for nothing.
+//
 // A new bill is added to the saved catalog only once its overview and sponsors
 // are saved, so the saved data never lists a bill it cannot show. A failure
 // keeps the previous copy. Files are rewritten only when their content changed.
@@ -28,13 +32,14 @@ if (GA !== 104) {
   process.exit(0);
 }
 const LIMIT_TEXT = Number(process.env.TEXT_LIMIT || 400);
+const NEW_ONLY = process.env.NEW_BILLS_ONLY === '1';
 const port = 10000 + Math.floor(Math.random() * 1000), root = 'http://127.0.0.1:' + port, token = randomBytes(32).toString('hex');
 const feed = spawn(process.execPath, ['feed.mjs'], {env: {...process.env, PORT: String(port), ILGA_FEED_TOKEN: token, WARM_CACHE: '0'}, stdio: ['ignore', 'inherit', 'inherit']});
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const pad = n => String(n).padStart(4, '0');
 const day = Math.floor(Date.now() / 86400000) % 7;
 const bucket = number => createHash('sha1').update(number).digest()[0] % 7;
-const report = {startedAt: new Date().toISOString(), newBills: [], refreshed: 0, texts: 0, failures: []};
+const report = {startedAt: new Date().toISOString(), mode: NEW_ONLY ? 'new-bills' : 'full', newBills: [], refreshed: 0, texts: 0, failures: []};
 
 async function api(path, attempts = 3) {
   let error;
@@ -78,7 +83,10 @@ try {
   // 2. Every range listing.
   const oldRows = new Map(catalog.ranges.flatMap(r => r.bills.map(row => [r.type + pad(row[0]), {type: r.type, row}])));
   const listed = [];
+  // The newest saved number of each type; a quick check reads that range and any after it.
+  const newest = new Map(types.map(t => [t, Math.max(0, ...catalog.ranges.filter(r => r.type === t).flatMap(r => r.bills.map(([n]) => n)))]));
   for (const g of groups.values()) for (const [first, last] of g.ranges) {
+    if (NEW_ONLY && last < newest.get(g.type)) continue;
     // Appointment messages are numbered across ILGA's own uneven ranges.
     const [sf, sl] = g.type === 'AM' && first >= 1030499 && first <= 1030602 ? [1030499, 1030602] : [first, last];
     const data = await api('range?' + new URLSearchParams({type: g.type, number: sf, first: sf, last: sl}));
@@ -100,7 +108,7 @@ try {
   const work = [];
   for (const r of listed) for (const row of r.bills) {
     const number = r.type + pad(row[0]), isNew = !oldRows.has(number);
-    if (isNew || bucket(number) === day) work.push({r, row, number, isNew});
+    if (isNew || (!NEW_ONLY && bucket(number) === day)) work.push({r, row, number, isNew});
   }
   const accepted = new Set();
   let cursor = 0, texts = 0;
@@ -135,7 +143,19 @@ try {
   }));
 
   // 4. Catalog: keep every bill already saved; add new bills that were saved now.
-  const ranges = listed.map(r => ({...r, bills: r.bills.filter(([n]) => oldRows.has(r.type + pad(n)) || accepted.has(r.type + pad(n)))})).filter(r => r.bills.length);
+  writes: {
+  if (NEW_ONLY && !accepted.size) {
+    // Nothing new: leave every file as it is, so there is nothing to commit or deploy.
+    report.finishedAt = new Date().toISOString();
+    console.log('No new bills · checked', listed.length, 'ranges · failures', report.failures.length);
+    if (report.failures.length) process.exitCode = 1;
+    break writes;
+  }
+  const read = new Set(listed.map(r => r.type + ':' + r.first));
+  const fresh = listed.map(r => ({...r, bills: r.bills.filter(([n]) => oldRows.has(r.type + pad(n)) || accepted.has(r.type + pad(n)))}));
+  // A quick check keeps the older ranges it did not read exactly as saved.
+  const ranges = [...fresh, ...(NEW_ONLY ? catalog.ranges.filter(r => !read.has(r.type + ':' + r.first)) : [])]
+    .filter(r => r.bills.length).sort((a, b) => types.indexOf(a.type) - types.indexOf(b.type) || a.first - b.first);
   const kept = new Set(ranges.flatMap(r => r.bills.map(([n]) => r.type + pad(n))));
   for (const number of oldRows.keys()) if (!kept.has(number)) throw Error('A saved bill disappeared from ILGA\'s listing: ' + number);
   await writeFile('web/classic/bill-index-data.mjs', 'export default ' + JSON.stringify({version: 1, gaId: '18', sessionId: '114', ranges}) + ';\n');
@@ -155,6 +175,7 @@ try {
   // ILGA often answers a few requests with 502; those bills keep their saved copy and
   // are retried tomorrow. Only widespread failure marks the run as failed.
   if (report.failures.length > Math.max(25, work.length / 20)) process.exitCode = 1;
+  }
 } finally {
   await writeFile(process.env.REFRESH_REPORT || 'refresh-report.json', JSON.stringify(report, null, 1) + '\n');
   feed.kill('SIGTERM');
