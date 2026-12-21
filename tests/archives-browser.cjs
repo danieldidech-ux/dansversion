@@ -28,7 +28,7 @@ const path=(ga,source,extra={})=>base+'?'+new URLSearchParams({view:'archive',ga
   assert.deepEqual(await members.first().locator('td').allInnerTexts(),['Chairperson','Sam Yingling','D']);assert.deepEqual(await members.nth(1).locator('td').allInnerTexts(),['Republican Spokesperson','Brad Halbrook','R']);
   assert.equal(await page.locator('.archive-content .bar').count(),0,'member names are not navy bars');assert.equal(await page.getByText('Democrats:').count(),0);
   assert.equal(new URL(await members.first().getByRole('link').getAttribute('href'),base).searchParams.get('source'),'/House/Members/Details/2866');
-  await page.emulateMedia({media:'print'});assert.ok(await page.locator('.archive-content table').evaluate(t=>t.getBoundingClientRect().width)>(await page.viewportSize()).width*0.6,'printed committee table uses the full page width');assert.equal(await page.locator('.crumbs').isVisible(),false);await page.emulateMedia({media:'screen'});
+  await page.emulateMedia({media:'print'});assert.ok(await page.locator('.archive-content table').evaluate(t=>t.getBoundingClientRect().width)>(await page.viewportSize()).width*0.6,'printed committee table uses the full page width');assert.equal(await page.locator('#chamberPage .crumbs').isVisible(),false);await page.emulateMedia({media:'screen'});
   // ILGA's committee list has an icon-only Bills button per committee; it becomes a readable link.
   await page.goto(path(102,'/House/Committees'));const energy=page.locator('.archive-content tr',{hasText:'Energy & Environment'}).first();await energy.waitFor({timeout:3000});
   const bills=energy.getByRole('link',{name:'Bills',exact:true});assert.equal(new URL(await bills.getAttribute('href'),base).searchParams.get('source'),'/House/Committees/Bills/2711');
