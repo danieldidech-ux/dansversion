@@ -64,11 +64,11 @@ export function readBill(params){
  if(reading.has(id))return reading.get(id);
  const task=(async()=>{
   try{const response=await(await caches.open(cacheName)).match(storageUrl(id));if(response){const value=await response.json();if(valid(value.record,q)){putMemory(id,value);return value.record;}}}catch{}
-  // Bundled overview snapshots exist only for the 104th.
+  // Bundled overview snapshots exist for the 104th and, from the handover, the 105th.
   // A saved full text is used only for the exact document it was saved from.
-  if(GA!==104||q.has('parent'))return null;
+  if(![104,105].includes(GA)||q.has('parent'))return null;
   try{
-   const name='104-'+q.get('type')+q.get('number').padStart(4,'0')+(q.has('document')?'-text':'')+'.json.gz';
+   const name=GA+'-'+q.get('type')+q.get('number').padStart(4,'0')+(q.has('document')?'-text':'')+'.json.gz';
    const response=await fetch(new URL('./bill-snapshots/'+name,import.meta.url),{signal:AbortSignal.timeout(3000)});
    if(!response.ok)return null;
    const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();

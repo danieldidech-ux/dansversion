@@ -23,9 +23,18 @@ function call(path,reader,loadPage){
 
 test('the clock is past the handover', () => assert.equal(currentAssembly(),105));
 
-test('saved 104th sponsors and catalog never describe a 105th bill', () => {
-  assert.equal(savedSponsor('HB0001'),null);
-  assert.deepEqual(savedSponsorRange('HB:1:100'),[]);
+test('saved 104th sponsors and catalog never describe a 105th bill', async () => {
+  // Once the 105th's own bills are saved, HB1 is the 105th's HB1 and nothing else.
+  const {default:sponsors105}=await import('../web/classic/sponsor-index-data-105.mjs');
+  const {default:catalog105}=await import('../web/classic/bill-index-data-105.mjs');
+  for(const number of ['HB0001','SB0001']){
+    const record=sponsors105.records[number],found=savedSponsor(number);
+    if(!record)assert.equal(found,null);
+    else assert.equal(found.retrievedAt,sponsors105.strings[record[6]]);
+  }
+  const range=savedSponsorRange('HB:1:100'),saved=catalog105.ranges.find(r=>r.type==='HB'&&r.first===1);
+  assert.deepEqual(range.map(b=>b.number),(saved?.bills||[]).map(([n])=>'HB'+String(n).padStart(4,'0')));
+  for(const bill of range)assert.equal(new URL(bill.url).searchParams.get('GAID'),catalog105.gaId);
 });
 
 test('profile, committee and Public Act lists are keyed to the new assembly; statutes are not', () => {
@@ -67,7 +76,7 @@ test('a Public Acts page that lists only the 104th gives an empty 105th list, no
 test.after(()=>{Date.now=realNow;});
 
 import {inSession, savedBillsAssembly} from '../web/classic/assembly-lifecycle.mjs';
-test('the quick new-bill check is hourly now and every 15 minutes in session', () => {
+test('the quick new-bill check is hourly now and every 15 minutes in session, past the handover', () => {
   assert.equal(inSession(new Date('2026-12-21T03:00:00Z')), false);
   assert.equal(inSession(new Date('2027-01-13T17:59:00Z')), false);
   assert.equal(inSession(new Date('2027-01-13T18:00:00Z')), true);
@@ -75,5 +84,5 @@ test('the quick new-bill check is hourly now and every 15 minutes in session', (
   assert.equal(inSession(new Date('2027-07-15T12:00:00Z')), false);
   assert.equal(inSession(new Date('2027-10-20T12:00:00Z')), true);
   assert.equal(savedBillsAssembly(new Date('2026-12-21T03:00:00Z')), true);
-  assert.equal(savedBillsAssembly(new Date('2027-01-14T00:00:00Z')), false);
+  assert.equal(savedBillsAssembly(new Date('2027-01-14T00:00:00Z')), true, 'the 105th is saved from the handover');
 });

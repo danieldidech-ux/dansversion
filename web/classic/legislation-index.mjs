@@ -7,9 +7,11 @@ export function validIndex(data){
   return data?.version===1&&data.ga===GA&&(GA==='104'?data.sessionId==='114':/^\d{1,6}$/.test(data.sessionId||''))&&Number.isFinite(Date.parse(data.retrievedAt))&&Date.parse(data.retrievedAt)<Date.now()+300000&&
     Array.isArray(data.groups)&&data.groups.length===types.length&&new Set(data.groups.map(g=>g.type)).size===types.length&&data.groups.every(g=>types.includes(g.type)&&typeof g.label==='string'&&g.label.length<160&&Array.isArray(g.ranges)&&g.ranges.length<1000&&g.ranges.every(r=>Array.isArray(r)&&r.length===2&&r.every(Number.isSafeInteger)&&r[0]>0&&r[1]>=r[0]&&r[1]-r[0]<100&&r[1]<=9999999));
 }
-// The page carries the 104th's ranges. A later assembly starts from its own saved copy, or empty.
+// The page carries the ranges of the assembly whose bills were last saved (104th, then the
+// 105th once scripts/refresh-current-bills.mjs saves its first bills). Another assembly's
+// seed is never shown under the current heading: a new assembly starts from its own copy, or empty.
 const emptyIndex=()=>({version:1,ga:GA,sessionId:'',officialUrl:'https://www.ilga.gov/Legislation',retrievedAt:new Date(0).toISOString(),groups:types.map(type=>({type,label:type,ranges:[]}))});
-function seedIndex(){return GA==='104'?JSON.parse(document.getElementById('legislation-seed').textContent):emptyIndex();}
+function seedIndex(){try{const seed=JSON.parse(document.getElementById('legislation-seed').textContent);if(seed.ga===GA&&(GA==='104'||validIndex(seed)))return seed;}catch{}return emptyIndex();}
 export function readIndex(){
   const seed=seedIndex();
   try{const saved=JSON.parse(localStorage.getItem(key));if(validIndex(saved)&&Date.parse(saved.retrievedAt)>Date.parse(seed.retrievedAt))return saved;}catch{}

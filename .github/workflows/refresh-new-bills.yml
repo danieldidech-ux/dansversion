@@ -27,7 +27,7 @@ jobs:
       - name: Keep the new bills
         id: commit
         run: |
-          git add web/classic/bill-snapshots web/classic/bill-index-data.mjs web/classic/sponsor-index-data.mjs web/classic/index.html
+          git add web/classic/bill-snapshots web/classic/bill-index-data*.mjs web/classic/sponsor-index-data*.mjs web/classic/index.html
           if git diff --cached --quiet; then echo "No new bills."; exit 0; fi
           node --test reader.test.mjs tests/*.test.mjs
           git config user.name 'github-actions[bot]'
@@ -46,5 +46,5 @@ jobs:
         if: always()
         run: |
           if [ -f refresh-report.json ]; then
-            node -e "const r=require('./refresh-report.json');console.log('New bills: '+r.newBills.length+' '+r.newBills.join(' ')+'\nFailures: '+r.failures.length);for(const f of r.failures.slice(0,30))console.log('  '+f.number+': '+f.error)" | tee -a "$GITHUB_STEP_SUMMARY"
+            node -e "const r=require('./refresh-report.json');console.log((r.assembly?r.assembly+'th GA. ':'')+(r.waiting?r.waiting+'. ':'')+'New bills: '+r.newBills.length+' '+r.newBills.join(' ')+'\nFailures: '+r.failures.length);for(const f of r.failures.slice(0,30))console.log('  '+f.number+': '+f.error)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi

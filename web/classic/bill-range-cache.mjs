@@ -1,4 +1,4 @@
-import catalog from './bill-index-data.mjs';
+import catalog,{catalogAssembly,savedBillUrl} from './current-bill-index.mjs';
 import {currentAssembly} from './assembly-lifecycle.mjs';
 const key='ogilga:bill-ranges:'+currentAssembly()+':v1';
 const ranges=new Map();
@@ -11,8 +11,8 @@ function valid(data,type,first,last){
 }
 try{for(const [id,value] of JSON.parse(sessionStorage.getItem(key)||'[]'))ranges.set(id,value);}catch{}
 export function savedRange(type,first,last){
-  const snapshot=currentAssembly()===104&&catalog.ranges.find(r=>r.type===type&&r.first===first);
-  const base=snapshot&&{retrievedAt:snapshot.retrievedAt,bills:snapshot.bills.filter(([n])=>n<=last).map(([n,title,source])=>({number:type+String(n).padStart(4,'0'),title,url:/^\d+$/.test(source)?'https://ilga.gov/Legislation/BillStatus?'+new URLSearchParams({DocNum:n,GAID:'18',DocTypeID:type,LegId:source,SessionID:'114'}):source,stale:true}))};
+  const snapshot=catalogAssembly(catalog)===currentAssembly()&&catalog.ranges.find(r=>r.type===type&&r.first===first);
+  const base=snapshot&&{retrievedAt:snapshot.retrievedAt,bills:snapshot.bills.filter(([n])=>n<=last).map(([n,title,source])=>({number:type+String(n).padStart(4,'0'),title,url:savedBillUrl(catalog,type,n,source),stale:true}))};
   const saved=ranges.get(type+':'+first+':'+last);
   if(valid(saved,type,first,last)&&(!base||Date.parse(saved.retrievedAt)>=Date.parse(base.retrievedAt)))return structuredClone(saved);
   return base&&valid(base,type,first,last)?base:null;

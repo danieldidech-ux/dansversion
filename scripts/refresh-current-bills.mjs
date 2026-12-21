@@ -1,5 +1,7 @@
 // Daily refresh of the current assembly's saved bill data, run by
-// .github/workflows/refresh-bills.yml.
+// .github/workflows/refresh-bills.yml. It keeps the 104th's copy until the January 13, 2027
+// handover, then the 105th's in its own files (scripts/saved-bill-files.mjs), starting from
+// the first bills ILGA lists for the new assembly.
 //
 // 1. Reads ILGA's legislation index and every bill range, so newly filed bills
 //    join the saved catalog and the page's built-in range list.
@@ -19,18 +21,18 @@ import {spawn} from 'node:child_process';
 import {randomBytes, createHash} from 'node:crypto';
 import {readFile, writeFile} from 'node:fs/promises';
 import {gunzipSync, gzipSync} from 'node:zlib';
-import {currentAssembly} from '../web/classic/assembly-lifecycle.mjs';
-import catalog from '../web/classic/bill-index-data.mjs';
-import sponsorIndex from '../web/classic/sponsor-index-data.mjs';
+import {currentAssembly, savedBillAssemblies} from '../web/classic/assembly-lifecycle.mjs';
 import {writeLegislationSeed} from './legislation-seed.mjs';
+import {savedBillFiles, assemblyIds, canonicalBillUrl, catalogModule, sponsorModule} from './saved-bill-files.mjs';
 
 const GA = currentAssembly();
-if (GA !== 104) {
-  // The saved catalog format is the 104th's. The 105th starts from live data
-  // until this script is extended to it.
-  console.log('Current assembly is the ' + GA + 'th; the 104th catalog is frozen. Nothing to refresh.');
+if (!savedBillAssemblies.includes(GA)) {
+  console.log('No saved bill copy is kept for the ' + GA + 'th General Assembly. Nothing to refresh.');
   process.exit(0);
 }
+const files = savedBillFiles(GA);
+const catalog = (await import(new URL('../' + files.catalog, import.meta.url))).default;
+const sponsorIndex = (await import(new URL('../' + files.sponsors, import.meta.url))).default;
 const LIMIT_TEXT = Number(process.env.TEXT_LIMIT || 400);
 const NEW_ONLY = process.env.NEW_BILLS_ONLY === '1';
 const port = 10000 + Math.floor(Math.random() * 1000), root = 'http://127.0.0.1:' + port, token = randomBytes(32).toString('hex');
@@ -39,7 +41,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 const pad = n => String(n).padStart(4, '0');
 const day = Math.floor(Date.now() / 86400000) % 7;
 const bucket = number => createHash('sha1').update(number).digest()[0] % 7;
-const report = {startedAt: new Date().toISOString(), mode: NEW_ONLY ? 'new-bills' : 'full', newBills: [], refreshed: 0, texts: 0, failures: []};
+const report = {startedAt: new Date().toISOString(), assembly: GA, mode: NEW_ONLY ? 'new-bills' : 'full', newBills: [], refreshed: 0, texts: 0, failures: []};
 
 async function api(path, attempts = 3) {
   let error;
@@ -61,12 +63,21 @@ async function writeIfChanged(file, value, compare) {
   return true;
 }
 
-try {
+run: try {
   for (let i = 0; i < 30; i++) { try { if ((await fetch(root + '/health')).ok) break; } catch {} if (i === 29) throw Error('Local feed did not start'); await pause(1000); }
+
+  // 0. The assembly's official identifiers. Right after the handover ILGA may not have
+  // published the new assembly yet; then there is nothing to save, and that is not a failure.
+  const ids = assemblyIds(GA, await api('assembly-context'), catalog);
+  if (!ids) {
+    report.waiting = 'ILGA has not yet published the ' + GA + 'th General Assembly';
+    console.log(report.waiting + '. Nothing saved.');
+    break run;
+  }
 
   // 1. Ranges from ILGA's own legislation index.
   const index = await api('chamber?view=legislation');
-  if (!/104th\s+General Assembly/i.test(index.markup.replace(/<[^>]*>/g, ' '))) throw Error('Legislation index is not the 104th');
+  if (!new RegExp(GA + 'th\\s+General Assembly', 'i').test(index.markup.replace(/<[^>]*>/g, ' '))) throw Error('Legislation index is not the ' + GA + 'th');
   const types = ['SB', 'HB', 'SR', 'HR', 'SJR', 'HJR', 'SJRCA', 'HJRCA', 'EO', 'JSR', 'AM'];
   const groups = new Map(types.map(t => [t, {type: t, label: t, ranges: []}]));
   for (const m of index.markup.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
@@ -78,7 +89,13 @@ try {
     if (last >= first && last - first < 100000) for (let a = first; a <= last; a += 100) groups.get(type).ranges.push([a, Math.min(last, a + 99)]);
   }
   for (const g of groups.values()) g.ranges.sort((a, b) => a[0] - b[0]);
-  if (!groups.get('HB').ranges.length || !groups.get('SB').ranges.length) throw Error('Legislation index has no bill ranges');
+  // A new assembly's index can list no bills for its first hours.
+  if (!groups.get('HB').ranges.length && !groups.get('SB').ranges.length) {
+    if (GA === 104) throw Error('Legislation index has no bill ranges');
+    report.waiting = 'ILGA lists no ' + GA + 'th bills yet';
+    console.log(report.waiting + '. Nothing saved.');
+    break run;
+  }
 
   // 2. Every range listing.
   const oldRows = new Map(catalog.ranges.flatMap(r => r.bills.map(row => [r.type + pad(row[0]), {type: r.type, row}])));
@@ -90,13 +107,13 @@ try {
     // Appointment messages are numbered across ILGA's own uneven ranges.
     const [sf, sl] = g.type === 'AM' && first >= 1030499 && first <= 1030602 ? [1030499, 1030602] : [first, last];
     const data = await api('range?' + new URLSearchParams({type: g.type, number: sf, first: sf, last: sl}));
-    if (String(data.gaId) !== '18' || String(data.sessionId) !== '114') throw Error('Range is not the 104th: ' + g.type + first);
+    if (String(data.gaId) !== ids.gaId || String(data.sessionId) !== ids.sessionId) throw Error('Range is not the ' + GA + 'th: ' + g.type + first);
     const bills = [];
     for (const item of data.bills) {
       const n = Number(item.number.slice(g.type.length));
       if (n < first || n > last) continue;
       const u = new URL(item.url), legId = u.searchParams.get('LegId') || '';
-      const canonical = 'https://ilga.gov/Legislation/BillStatus?' + new URLSearchParams({DocNum: n, GAID: '18', DocTypeID: g.type, LegId: legId, SessionID: '114'});
+      const canonical = canonicalBillUrl(ids, g.type, n, legId);
       bills.push([n, item.title, item.url === canonical ? legId : item.url]);
     }
     listed.push({type: g.type, first, last, retrievedAt: data.retrievedAt, bills});
@@ -118,8 +135,8 @@ try {
       try {
         const record = await api('bill?' + new URLSearchParams({type: r.type, number: row[0]}));
         if (!/menuTabs/.test(record.markup) || !record.summary?.subject) throw Error('Incomplete overview');
-        const file = 'web/classic/bill-snapshots/104-' + number + '.json.gz';
-        await writeIfChanged(file, {...record, ga: 104}, d => [d.markup.replace(/<input\b(?=[^>]*\btype=["']hidden["'])[^>]*>/gi, ''), d.summary]);
+        if (record.ga !== undefined && Number(record.ga) !== GA) throw Error('Record is not the ' + GA + 'th');
+        await writeIfChanged(files.snapshot(number), {...record, ga: GA}, d => [d.markup.replace(/<input\b(?=[^>]*\btype=["']hidden["'])[^>]*>/gi, ''), d.summary]);
         const s = record.summary;
         records[number] = [intern(s.senateSponsor), intern(s.houseSponsor), intern(s.senateSponsorId), intern(s.houseSponsorId), intern(s.billStatus), !!s.bothChambers, intern(record.retrievedAt)];
         accepted.add(number);
@@ -132,7 +149,7 @@ try {
           const document = new URL(tab.replace(/&amp;/gi, '&'), record.officialUrl).href;
           const text = await api('bill?' + new URLSearchParams({type: r.type, number: row[0], document}));
           if (text.markup.replace(/<[^>]*>/g, '').trim().length > 500) {
-            const saved = await writeIfChanged('web/classic/bill-snapshots/104-' + number + '-text.json.gz', {...text, ga: 104, document}, d => [d.document, d.markup.replace(/<input\b(?=[^>]*\btype=["']hidden["'])[^>]*>/gi, '')]);
+            const saved = await writeIfChanged(files.snapshot(number, true), {...text, ga: GA, document}, d => [d.document, d.markup.replace(/<input\b(?=[^>]*\btype=["']hidden["'])[^>]*>/gi, '')]);
             if (saved) report.texts++;
           }
         }
@@ -158,12 +175,12 @@ try {
     .filter(r => r.bills.length).sort((a, b) => types.indexOf(a.type) - types.indexOf(b.type) || a.first - b.first);
   const kept = new Set(ranges.flatMap(r => r.bills.map(([n]) => r.type + pad(n))));
   for (const number of oldRows.keys()) if (!kept.has(number)) throw Error('A saved bill disappeared from ILGA\'s listing: ' + number);
-  await writeFile('web/classic/bill-index-data.mjs', 'export default ' + JSON.stringify({version: 1, gaId: '18', sessionId: '114', ranges}) + ';\n');
-  await writeFile('web/classic/sponsor-index-data.mjs', 'export default ' + JSON.stringify({version: 1, gaId: '18', sessionId: '114', strings, records}) + ';\n');
+  await writeFile(files.catalog, catalogModule(GA, ids, ranges));
+  await writeFile(files.sponsors, sponsorModule(GA, ids, strings, records));
 
   // The page's built-in range list, so a first visit shows the newest ranges.
   const html = await readFile('web/classic/index.html', 'utf8');
-  const seed = {version: 1, ga: '104', sessionId: '114', officialUrl: index.officialUrl, retrievedAt: index.retrievedAt,
+  const seed = {version: 1, ga: String(GA), sessionId: ids.sessionId, officialUrl: index.officialUrl, retrievedAt: index.retrievedAt,
     groups: types.map(t => ({type: t, label: groups.get(t).label, ranges: groups.get(t).ranges}))};
   // The seed and the page's ready-made range list are written together; a list left
   // behind once hid every bill filed after it was made.
