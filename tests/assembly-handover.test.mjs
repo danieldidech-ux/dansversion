@@ -23,9 +23,18 @@ function call(path,reader,loadPage){
 
 test('the clock is past the handover', () => assert.equal(currentAssembly(),105));
 
-test('saved 104th sponsors and catalog never describe a 105th bill', () => {
-  assert.equal(savedSponsor('HB0001'),null);
-  assert.deepEqual(savedSponsorRange('HB:1:100'),[]);
+test('saved 104th sponsors and catalog never describe a 105th bill', async () => {
+  // Once the 105th's own bills are saved, HB1 is the 105th's HB1 and nothing else.
+  const {default:sponsors105}=await import('../web/classic/sponsor-index-data-105.mjs');
+  const {default:catalog105}=await import('../web/classic/bill-index-data-105.mjs');
+  for(const number of ['HB0001','SB0001']){
+    const record=sponsors105.records[number],found=savedSponsor(number);
+    if(!record)assert.equal(found,null);
+    else assert.equal(found.retrievedAt,sponsors105.strings[record[6]]);
+  }
+  const range=savedSponsorRange('HB:1:100'),saved=catalog105.ranges.find(r=>r.type==='HB'&&r.first===1);
+  assert.deepEqual(range.map(b=>b.number),(saved?.bills||[]).map(([n])=>'HB'+String(n).padStart(4,'0')));
+  for(const bill of range)assert.equal(new URL(bill.url).searchParams.get('GAID'),catalog105.gaId);
 });
 
 test('profile, committee and Public Act lists are keyed to the new assembly; statutes are not', () => {

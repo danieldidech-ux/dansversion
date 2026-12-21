@@ -59,10 +59,21 @@ test('saved 105th catalogs and sponsors round-trip, and bill addresses use the 1
 });
 
 test('no 104th sponsor, floor stage or range ever describes a 105th bill', () => {
-  assert.equal(savedSponsor('HB0001'), null);
-  assert.equal(savedSponsor('SB0001'), null);
-  assert.deepEqual(savedSponsorRange('HB:1:100'), []);
-  assert.equal(savedRange('HB', 1, 100), null);
+  // Before the 105th's first bills are saved there is nothing; afterwards only the 105th's own.
+  for (const number of ['HB0001', 'SB0001', 'HB0100']) {
+    const record = sponsors105.records[number], found = savedSponsor(number);
+    if (!record) assert.equal(found, null, number);
+    else assert.equal(found.retrievedAt, sponsors105.strings[record[6]], number + ' comes from the 105th copy, not the 104th floor stages');
+  }
+  const saved = catalog105.ranges.find(r => r.type === 'HB' && r.first === 1);
+  const numbers = (saved?.bills || []).map(([n]) => 'HB' + String(n).padStart(4, '0'));
+  assert.deepEqual(savedSponsorRange('HB:1:100').map(b => b.number), numbers);
+  const range = savedRange('HB', 1, 100);
+  if (!saved) assert.equal(range, null);
+  else {
+    assert.deepEqual(range.bills.map(b => b.number), numbers);
+    for (const bill of range.bills) assert.equal(new URL(bill.url).searchParams.get('GAID'), catalog105.gaId);
+  }
 });
 
 test('every listed 105th bill has a complete, correctly scoped saved overview', () => {
