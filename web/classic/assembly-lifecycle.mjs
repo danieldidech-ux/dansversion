@@ -41,5 +41,7 @@ export function inSession(t=new Date()){
  const month=t.getUTCMonth()+1;
  return t.getTime()>=transition105&&(month<=5||month===10||month===11);
 }
-// Assemblies whose bills scripts/refresh-current-bills.mjs keeps a saved copy of.
-export const savedBillsAssembly=(t=new Date())=>currentAssembly(t.getTime())===104;
+// Assemblies whose bills scripts/refresh-current-bills.mjs keeps a saved copy of: the 104th
+// until the handover, then the 105th from its first filed bill.
+export const savedBillAssemblies=[104,105];
+export const savedBillsAssembly=(t=new Date())=>savedBillAssemblies.includes(currentAssembly(t.getTime()));

@@ -195,9 +195,8 @@ const timetable = [
   ['health-check.yml', t => t.getUTCMinutes() === 7 || t.getUTCMinutes() === 37],
   ['preserve-records.yml', t => (t.getUTCHours() === 6 || t.getUTCHours() === 18) && t.getUTCMinutes() === 17],
   ['refresh-bills.yml', t => t.getUTCHours() === 11 && t.getUTCMinutes() === 43],
-  // Quick new-bill check: every 15 minutes in session, hourly otherwise. It runs only for
-  // an assembly whose bills the saved copy covers (refresh-current-bills.mjs); the 105th
-  // is read live until the saved copy is extended to it.
+  // Quick new-bill check: every 15 minutes in session, hourly otherwise, for the assembly
+  // whose bills the saved copy covers (refresh-current-bills.mjs): the 104th, then the 105th.
   ['refresh-new-bills.yml', t => savedBillsAssembly(t) && t.getUTCMinutes() % (inSession(t) ? 15 : 60) === 2],
 ];
 const dispatched = new Set();

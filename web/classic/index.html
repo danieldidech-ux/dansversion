@@ -117,7 +117,9 @@ p[role=status]:empty+:is(.bill-content,.chamber-content,.act-content):empty::bef
   for(const id of ['home','bill','bills','members','statutes','acts','constitution']) document.getElementById(id).hidden=id!==view;
   const chamberPage=document.getElementById('chamberPage');
   const ranges=document.getElementById('legislation-ranges');
-  if(view==='legislation'&&document.documentElement.dataset.assembly!=='105') ranges.replaceWith(ranges.content);
+  // The ready-made list shows only under its own assembly's heading (the seed says whose it is).
+  let seedAssembly='';try{seedAssembly=JSON.parse(document.getElementById('legislation-seed').textContent).ga;}catch{}
+  if(view==='legislation'&&seedAssembly===(document.documentElement.dataset.assembly||'104')) ranges.replaceWith(ranges.content);
   else ranges.remove();
   chamberPage.hidden=!['legislation','committees','rules','profile'].includes(view);
   if(!chamberPage.hidden) {

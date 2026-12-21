@@ -1,17 +1,17 @@
 // Share bounded, completed snapshots across visitors. Partial refreshes never
 // replace a snapshot, and only two background requests reach ILGA at once.
-import catalog from './bill-index-data.mjs';
+import catalog,{catalogAssembly,savedBillUrl} from './current-bill-index.mjs';
 import {currentAssembly} from './assembly-lifecycle.mjs';
 import {savedSponsor,newestSponsor} from './sponsor-index.mjs';
 export function savedSponsorRange(key){
-  // The bundled catalog is the 104th's. Never seed another assembly's range from it.
-  if(currentAssembly()!==104)return [];
+  // Seed only from the current assembly's own catalog: HB1 of one assembly is not HB1 of the next.
+  if(catalogAssembly(catalog)!==currentAssembly())return [];
   const [type,start,end]=key.split(':'),first=Number(start),last=Number(end);
   if(!Number.isInteger(last)||last<first||last-first>=100)return [];
   const range=catalog.ranges.find(r=>r.type===type&&r.first===first);
   return (range?.bills||[]).filter(([n])=>n<=last).map(([n,title,source])=>{
     const number=type+String(n).padStart(4,'0');
-    const url=/^\d+$/.test(source)?'https://ilga.gov/Legislation/BillStatus?'+new URLSearchParams({DocNum:n,GAID:'18',DocTypeID:type,LegId:source,SessionID:'114'}):source;
+    const url=savedBillUrl(catalog,type,n,source);
     return {number,title,url,...savedSponsor(number)};
   });
 }
