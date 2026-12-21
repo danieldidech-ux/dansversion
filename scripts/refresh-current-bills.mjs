@@ -18,6 +18,7 @@ import {gunzipSync, gzipSync} from 'node:zlib';
 import {currentAssembly} from '../web/classic/assembly-lifecycle.mjs';
 import catalog from '../web/classic/bill-index-data.mjs';
 import sponsorIndex from '../web/classic/sponsor-index-data.mjs';
+import {writeLegislationSeed} from './legislation-seed.mjs';
 
 const GA = currentAssembly();
 if (GA !== 104) {
@@ -144,7 +145,9 @@ try {
   const html = await readFile('web/classic/index.html', 'utf8');
   const seed = {version: 1, ga: '104', sessionId: '114', officialUrl: index.officialUrl, retrievedAt: index.retrievedAt,
     groups: types.map(t => ({type: t, label: groups.get(t).label, ranges: groups.get(t).ranges}))};
-  const next = html.replace(/(<script type="application\/json" id="legislation-seed">)[\s\S]*?(<\/script>)/, (_, a, b) => a + JSON.stringify(seed) + b);
+  // The seed and the page's ready-made range list are written together; a list left
+  // behind once hid every bill filed after it was made.
+  const next = writeLegislationSeed(html, seed);
   if (next !== html) await writeFile('web/classic/index.html', next);
 
   report.finishedAt = new Date().toISOString();
