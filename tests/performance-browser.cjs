@@ -19,7 +19,10 @@ const withSponsors=bills.map(b=>({...b,retrievedAt:new Date(Date.now()+60000).to
    return route.abort();
   });
   await page.goto(base+'?view=legislation');
-  assert.equal(await page.locator('.range-grid a').count(),143);
+  // Every saved range shows at once, with the ILGA index unavailable.
+  const savedRanges=await page.evaluate(()=>JSON.parse(document.getElementById('legislation-seed').textContent).groups.reduce((n,g)=>n+g.ranges.length,0));
+  assert.ok(savedRanges>140);
+  assert.equal(await page.locator('.range-grid a').count(),savedRanges);
   assert.doesNotMatch(await page.locator('#chamberPage').innerText(),/Checking ILGA|Loading/);
   await page.getByRole('link',{name:'SB 0301–0400',exact:true}).click();
   await page.locator('#billRows tr').last().waitFor();
