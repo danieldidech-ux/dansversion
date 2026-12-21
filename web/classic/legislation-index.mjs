@@ -51,13 +51,25 @@ export function refreshIndex(force=false){
   })().finally(()=>{task=null;});
   return task;
 }
+const escapeText=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const rangeText=(first,last)=>String(first).padStart(4,'0')+'–'+String(last).padStart(4,'0');
+const rangeHref=(type,first,last)=>'?'+new URLSearchParams({view:'bills',type,first,last});
+// The page's built-in range list, as HTML. scripts/refresh-current-bills.mjs writes it into
+// index.html from the same ranges as the legislation-seed, so the two never disagree.
+export function rangeGridMarkup(groups){
+  return groups.filter(g=>g.ranges.length).map(g=>'<h2 class="bar">'+escapeText(g.label)+'</h2><div class="range-grid">'+
+    g.ranges.map(([first,last])=>'<a href="'+escapeText(rangeHref(g.type,first,last))+'" aria-label="'+g.type+' '+rangeText(first,last)+'">'+rangeText(first,last)+'</a>').join('')+'</div>').join('');
+}
+// The ranges a painted list links to, in order, so a list painted from an older copy is replaced.
+const paintedRanges=body=>[...body.querySelectorAll('.range-grid a')].map(a=>a.getAttribute('href'));
+const dataRanges=data=>data.groups.flatMap(g=>g.ranges.map(([first,last])=>rangeHref(g.type,first,last)));
 export function paintIndex(body,data){
   const fragment=document.createDocumentFragment();
   for(const g of data.groups){
     if(!g.ranges.length)continue;
     const h=document.createElement('h2');h.className='bar';h.textContent=g.label;fragment.append(h);
     const grid=document.createElement('div');grid.className='range-grid';
-    for(const [first,last] of g.ranges){const a=document.createElement('a'),text=String(first).padStart(4,'0')+'–'+String(last).padStart(4,'0');a.textContent=text;a.href='?'+new URLSearchParams({view:'bills',type:g.type,first,last});a.setAttribute('aria-label',g.type+' '+text);grid.append(a);}
+    for(const [first,last] of g.ranges){const a=document.createElement('a'),text=rangeText(first,last);a.textContent=text;a.href=rangeHref(g.type,first,last);a.setAttribute('aria-label',g.type+' '+text);grid.append(a);}
     fragment.append(grid);
   }
   const active=body.contains(document.activeElement)?document.activeElement.getAttribute('href'):null,top=scrollY;
@@ -67,10 +79,10 @@ export function paintIndex(body,data){
 }
 export function mountLegislation(root){
   const body=root.querySelector('.chamber-content'),status=root.querySelector('[role=status]');let data=readIndex();
-  if(JSON.stringify(data.groups)!==JSON.stringify(seedIndex().groups)||!body.querySelector('.range-grid'))paintIndex(body,data);
+  if(JSON.stringify(paintedRanges(body))!==JSON.stringify(dataRanges(data))||!body.querySelector('.range-grid'))paintIndex(body,data);
   status.replaceChildren(data.groups.some(g=>g.ranges.length)?'':'Loading bill ranges from ILGA…');document.title='Bills & Resolutions · OGILGA';
   body.addEventListener('click',e=>{const a=e.target.closest('a');if(a)history.replaceState({...history.state,chamberPlace:{top:scrollY,url:a.href}},'');});
   if(history.state?.chamberPlace)requestAnimationFrame(()=>{scrollTo(0,history.state.chamberPlace.top);[...body.querySelectorAll('a')].find(a=>a.href===history.state.chamberPlace.url)?.focus({preventScroll:true});});
-  async function refresh(force=false){try{const next=await refreshIndex(force);if(JSON.stringify(next.groups)!==JSON.stringify(data.groups)){paintIndex(body,next);data=next;}status.replaceChildren();}catch{const retry=document.createElement('button');retry.textContent='Update ranges';retry.onclick=()=>void refresh(true);status.replaceChildren('Showing saved ranges. ',retry);}}
+  async function refresh(force=false){try{const next=await refreshIndex(force);if(JSON.stringify(dataRanges(next))!==JSON.stringify(paintedRanges(body))||JSON.stringify(next.groups)!==JSON.stringify(data.groups)){paintIndex(body,next);data=next;}status.replaceChildren();}catch{const retry=document.createElement('button');retry.textContent='Update ranges';retry.onclick=()=>void refresh(true);status.replaceChildren('Showing saved ranges. ',retry);}}
   void refresh();
 }

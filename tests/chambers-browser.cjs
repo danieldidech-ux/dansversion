@@ -181,6 +181,12 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
       await pageBody.locator('.range-grid a').first().waitFor();
       const ranges=pageBody.locator('.range-grid a');
       assert.ok(await ranges.count()>120);
+      // The list must reach the newest saved range, not an older ready-made copy.
+      const seed=await page.evaluate(()=>JSON.parse(document.getElementById('legislation-seed').textContent));
+      for(const type of ['HB','SB','HR','SR']){
+        const [first,last]=seed.groups.find(g=>g.type===type).ranges.at(-1);
+        assert.equal(await pageBody.locator('.range-grid a[href="?view=bills&type='+type+'&first='+first+'&last='+last+'"]').count(),1,type+' newest range');
+      }
       await pageBody.getByRole('link',{name:/^AM 1040001/}).click();
       await page.locator('#billRows tr').first().waitFor();
       assert.match(await page.locator('#billRows tr').first().innerText(),/AM1040/);
