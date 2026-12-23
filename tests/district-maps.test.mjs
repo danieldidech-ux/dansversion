@@ -1,0 +1,65 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync,existsSync} from 'node:fs';
+import {districtFromCard,clampView,placeLabels,memberFor,mapsApply,layerChoice} from '../web/classic/district-map.mjs';
+
+const dir=new URL('../web/classic/district-maps/',import.meta.url);
+const read=name=>JSON.parse(readFileSync(new URL(name,dir),'utf8'));
+
+test('the district comes from the profile card',()=>{
+ assert.equal(districtFromCard(['Representative','January 2019 - Present','59th District']),59);
+ assert.equal(districtFromCard(['Senator','1st District']),1);
+ assert.equal(districtFromCard(['112th District']),112);
+ assert.equal(districtFromCard(['Representative']),null);
+});
+test('maps apply to the assemblies elected under the 2021 plans',()=>{
+ for(const n of [103,104,105,106,107])assert.ok(mapsApply(n));
+ for(const n of [102,108])assert.ok(!mapsApply(n));
+});
+test('neighbors link to the member who represents them',()=>{
+ const roster={members:[{name:'Bob Morgan',district:58,party:'D',url:'https://www.ilga.gov/House/Members/Details/3353'}]};
+ assert.deepEqual(memberFor('House',58,roster),{name:'Bob Morgan',party:'D',href:'?view=profile&chamber=House&id=3353'});
+ assert.equal(memberFor('House',60,roster),null);
+});
+test('the view stays inside the saved area and zoom limits',()=>{
+ const extent=[0,0,2400,2400],home=[600,600,1200,1200];
+ assert.deepEqual(clampView({x:-500,y:-500,w:1200,h:1200},extent,home),{x:0,y:0,w:1200,h:1200});
+ assert.equal(clampView({x:0,y:0,w:10,h:10},extent,home).w,150);
+ const wide=clampView({x:0,y:0,w:9000,h:4500},extent,home);
+ assert.equal(wide.w,4800);assert.equal(wide.h,2400);assert.equal(wide.x,-1200);
+ // A wide frame still shows all of a tall district.
+ const tall=clampView({x:900,y:0,w:2400*1.7,h:2400},extent,{0:1000,1:0,2:400,3:2400});
+ assert.equal(tall.h,2400);
+});
+test('boundary overlays default to counties and remember the reader choice',()=>{
+ assert.deepEqual(layerChoice(null),{counties:true,townships:false,municipalities:false,federal:false,state:false});
+ assert.deepEqual(layerChoice({townships:true,municipalities:'yes'}),{counties:true,townships:true,municipalities:false,federal:false,state:false});
+});
+test('labels never overlap and the first ones win',()=>{
+ const items=[{text:'Buffalo Grove',at:[100,100],size:14},{text:'Wheeling',at:[110,102],size:12},{text:'Lincolnshire',at:[100,300],size:12},{text:'Far away',at:[5000,5000],size:12}];
+ const shown=placeLabels(items,{x:0,y:0,w:1000,h:1000},1);
+ assert.deepEqual([...shown].map(i=>i.text),['Buffalo Grove','Lincolnshire']);
+});
+test('saved maps cover every district with drawable paths',{skip:!existsSync(new URL('overview.json',dir))},()=>{
+ const files=readdirSync(dir).filter(f=>f!=='overview.json'&&!f.endsWith('-roads.json'));
+ for(const [chamber,count] of [['House',118],['Senate',59]])for(let n=1;n<=count;n++){
+  const name=chamber+'-'+n+'.json';
+  assert.ok(files.includes(name),name);
+  const d=read(name);
+  assert.equal(d.chamber,chamber);assert.equal(d.district,n);
+  assert.match(d.district_path,/^M\d+ \d+l[\d -]+z/);
+  assert.ok(d.counties.length>0&&d.counties.every(c=>c.share>0&&c.share<=1));
+  assert.ok(Math.abs(d.counties.reduce((a,c)=>a+c.share,0)-1)<0.01,name+' county shares');
+  assert.ok(d.adjacent.length>0,name+' has neighbors');
+  for(const m of d.adjacent)assert.ok(d.neighbors.some(x=>x.n===m));
+  const [x,y,w,h]=d.box,[ex,ey,ew,eh]=d.extent;
+  assert.ok(x>=ex&&y>=ey&&x+w<=ex+ew&&y+h<=ey+eh,name+' view inside extent');
+  assert.ok(d.townships.length>0,name+' townships');
+  const roads=read(chamber+'-'+n+'-roads.json').roads;
+  assert.ok(roads.length>0&&roads.every(r=>['federal','state'].includes(r.kind)),name+' road kinds');
+  assert.ok(Array.isArray(d.municipal)&&d.municipal.every(m=>m.name&&/^M/.test(m.d)));
+  if(chamber==='Senate')assert.deepEqual(d.house_districts,[2*n-1,2*n]);
+  else assert.equal(d.senate_district,Math.ceil(n/2));
+ }
+ assert.equal(files.length,177);
+});

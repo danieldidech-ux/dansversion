@@ -44,6 +44,7 @@ await writeFile(resolve(target,'api-url.mjs'),'export const apiBase='+JSON.strin
 }
 
 await cp(new URL('./snapshots/',import.meta.url),resolve(target,'snapshots'),{recursive:true});
+await cp(new URL('./district-maps/',import.meta.url),resolve(target,'district-maps'),{recursive:true});
 
 await cp(new URL('./archive-snapshots/',import.meta.url),resolve(target,'archive-snapshots'),{recursive:true});
 

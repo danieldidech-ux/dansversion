@@ -8,6 +8,7 @@ import {nativeBillUrl,currentGaId} from './bill-url.mjs';
 import {paintBill,enrichBills,legend,sponsorsReady} from './bill-rows.mjs';
 import {apiBase} from './api-url.mjs';
 import {timestamp} from './reader-panels.mjs';
+import {districtMap,districtFromCard} from './district-map.mjs';
 
 const clean=value=>(value||'').replace(/\s+/g,' ').trim();
 const node=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text||''});
@@ -333,6 +334,7 @@ function profile(body,doc,base,chamber,id,primary) {
   const photo=official(card.querySelector('img')?.getAttribute('src'),base);
   if (photo) {const img=document.createElement('img');img.src=photo.href;img.alt='';body.append(img);}
   for (const p of card.querySelectorAll('p')) body.append(node('p',clean(p.textContent)));
+  districtMap(body,chamber,districtFromCard([...card.querySelectorAll('p')].map(p=>clean(p.textContent))));
   // Leadership titles replace 'Member Details' in ILGA's card heading.
   const contact=doc.querySelector('.member-info-col') || [...doc.querySelectorAll('h3')].find(h=>clean(h.textContent)==='Member Details')?.parentElement;
   for (const row of contact?.querySelectorAll('.card-body > .row') || []) {
