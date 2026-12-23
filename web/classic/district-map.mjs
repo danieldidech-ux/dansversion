@@ -120,6 +120,7 @@ function draw(frame,data,layers){
   frame.append(tools);
   const tip=html('div',null,'dmap-tip');tip.hidden=true;tip.setAttribute('role','status');
   frame.append(tip);
+  let hot=null,pointerType='mouse';
 
   let view,home;
   const aspect=()=>Math.max(.6,frame.clientWidth/Math.max(1,frame.clientHeight));
@@ -179,7 +180,6 @@ function draw(frame,data,layers){
   svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(Math.exp(e.deltaY*0.01),...toMap(e.clientX,e.clientY));},{passive:false});
   svg.addEventListener('dblclick',e=>{e.preventDefault();zoom(1/1.8,...toMap(e.clientX,e.clientY));});
   // What is under the pointer: the town, and which district it is in.
-  let hot=null,pointerType='mouse';
   function hideTip(){tip.hidden=true;hot?.classList.remove('dmap-hot');hot=null;}
   function showTip(cx,cy,withLink){
     const [x,y]=toMap(cx,cy),p=new DOMPoint(x,y);
