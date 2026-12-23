@@ -271,6 +271,9 @@ def build(src):
                                   'whole': c.geometry.area > 0 and inter / c.geometry.area > 0.98})
             cover.sort(key=lambda c: -c['share'])
             county_lines = unary_union([clip(c.boundary) for c in counties.iloc[counties.sindex.query(ctx)].geometry])
+            # Leave out the Lake Michigan shoreline: it is a county edge, but the water already shows it.
+            shore = unary_union([clip(s) for s in states.iloc[states.sindex.query(ctx)].geometry]).boundary
+            county_lines = county_lines.difference(shore.buffer(size * 0.004))
             near_twp = townships.iloc[townships.sindex.query(ctx)]
             township_lines = unary_union([clip(t.boundary.simplify(tol)) for t in near_twp.geometry]).difference(county_lines.buffer(size * 0.002))
             township_labels = []

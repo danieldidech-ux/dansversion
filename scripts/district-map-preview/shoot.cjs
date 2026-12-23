@@ -27,8 +27,11 @@ const [,,site,street,out]=process.argv;
       if(m.isPointInFill(new DOMPoint(x,y))&&document.querySelector('.dmap-district').isPointInFill(new DOMPoint(x,y))){const p=new DOMPoint(x,y).matrixTransform(ctm);return [p.x,p.y];}}
     const p=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(ctm);return [p.x,p.y];
   });
-  await page.mouse.move(spot[0],spot[1]);
+  page.on('pageerror',e=>console.log('page error:',e.message));
+  await page.mouse.move(spot[0]-20,spot[1]-20);
+  await page.mouse.move(spot[0],spot[1],{steps:5});
   await page.waitForTimeout(400);
+  console.log('tip:',spot,await page.evaluate(()=>{const t=document.querySelector('.dmap-tip');return [t.hidden,t.textContent];}).catch(e=>e.message));
   await page.locator('.dmap').screenshot({path:out+'/ogilga-map-hd59-all-boundaries.png'});
   await page.evaluate(()=>localStorage.clear());
   const phone=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});
