@@ -120,7 +120,9 @@ class Frame:
                     pts.append(p)
             if len(pts) < (3 if closed else 2):
                 return
-            out.append('M' + 'L'.join(f'{a} {b}' for a, b in pts) + ('Z' if closed else ''))
+            # Relative moves keep the numbers short: about half the size of absolute ones.
+            steps = ' '.join(f'{b[0]-a[0]} {b[1]-a[1]}' for a, b in zip(pts, pts[1:]))
+            out.append(f'M{pts[0][0]} {pts[0][1]}l{steps}' + ('z' if closed else ''))
 
         def walk(g):
             if g.is_empty:
@@ -270,7 +272,7 @@ def build(src):
             cover.sort(key=lambda c: -c['share'])
             county_lines = unary_union([clip(c.boundary) for c in counties.iloc[counties.sindex.query(ctx)].geometry])
             near_twp = townships.iloc[townships.sindex.query(ctx)]
-            township_lines = unary_union([clip(t.boundary) for t in near_twp.geometry]).difference(county_lines.buffer(size * 0.002))
+            township_lines = unary_union([clip(t.boundary.simplify(tol)) for t in near_twp.geometry]).difference(county_lines.buffer(size * 0.002))
             township_labels = []
             for _, t in near_twp.iterrows():
                 part = t.geometry.intersection(view)
@@ -279,10 +281,9 @@ def build(src):
                 lp = label_point(part)
                 township_labels.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'area': part.area})
             township_labels.sort(key=lambda t: -t.pop('area'))
-            near_munis = munis.iloc[munis.sindex.query(ctx)].geometry
-            muni_shapes = unary_union([clip(p) for p in near_munis])
-            # Separate lines too, so two towns that touch still show their shared border.
-            muni_lines = unary_union([clip(p.boundary) for p in near_munis])
+            # Each municipality as its own shape, so two towns that touch still show their shared border.
+            near_munis = [simp(clip(p), tol * 2) for p in munis.iloc[munis.sindex.query(ctx)].geometry]
+            muni_shapes = [m for m in near_munis if not m.is_empty and m.area > (size / 400) ** 2]
             county_labels = []
             for _, c in counties.iloc[counties.sindex.query(ctx)].iterrows():
                 part = c.geometry.intersection(view)
@@ -333,10 +334,9 @@ def build(src):
                 'district_path': f.path(simp(g)),
                 'land': land, 'neighbors': neighbors, 'adjacent': sorted(adjacent),
                 'townships': coverage(g, townships, 'label'),
-                'township_lines': f.path(township_lines.simplify(tol * 2), closed=False), 'township_labels': township_labels,
-                'municipal': f.path(simp(muni_shapes, tol * 1.5)),
-                'municipal_lines': f.path(muni_lines.simplify(tol * 1.5), closed=False),
-                'counties': cover, 'county_lines': f.path(county_lines.simplify(tol * 2), closed=False), 'county_labels': county_labels,
+                'township_lines': f.path(township_lines.simplify(tol * 3), closed=False), 'township_labels': township_labels,
+                'municipal': ''.join(f.path(m) for m in muni_shapes),
+                'counties': cover, 'county_lines': f.path(county_lines.simplify(tol * 3), closed=False), 'county_labels': county_labels,
                 'towns': towns, 'roads': road_out,
                 'overview': state_frame.path(g.simplify(800)),
                 'area_sq_mi': round(g.area / 2589988.11, 1),

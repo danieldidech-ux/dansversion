@@ -76,7 +76,7 @@ function draw(frame,data,layers){
   const svg=el('svg',{class:'dmap-svg',role:'img','aria-label':'Map of the '+data.title+' and its surroundings',preserveAspectRatio:'xMidYMid meet'});
   svg.append(el('rect',{class:'dmap-water',x:ex,y:ey,width:ew,height:eh}));
   for(const s of data.land)svg.append(el('path',{class:s.il?'dmap-land dmap-il':'dmap-land',d:s.d}));
-  svg.append(el('path',{class:'dmap-muni dmap-layer-municipalities',d:data.municipal||''}),el('path',{class:'dmap-muni-line dmap-layer-municipalities',d:data.municipal_lines||''}));
+  svg.append(el('path',{class:'dmap-muni dmap-layer-municipalities',d:data.municipal||''}));
   svg.append(el('path',{class:'dmap-township dmap-layer-townships',d:data.township_lines||''}));
   svg.append(el('path',{class:'dmap-county dmap-layer-counties',d:data.county_lines}));
   const neighbors=el('g',{class:'dmap-neighbors'});
