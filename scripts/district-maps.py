@@ -302,6 +302,12 @@ def build(src):
     print('wrote', written, 'district maps to', OUT)
 
 
+def preview(src, chamber='House', district='59', out='/tmp/district-preview.geojson'):
+    """One district in longitude/latitude, for the street-map comparison screenshot."""
+    g = gpd.read_file(src / f'{chamber}.geojson')
+    g[g['district'] == int(district)].to_file(out, driver='GeoJSON')
+
+
 if __name__ == '__main__':
     mode, src = sys.argv[1], Path(sys.argv[2])
-    {'fetch': fetch, 'build': build}[mode](src)
+    {'fetch': fetch, 'build': build, 'preview': preview}[mode](src, *sys.argv[3:])
