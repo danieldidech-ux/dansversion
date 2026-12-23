@@ -206,9 +206,9 @@ def build(src):
             x0, y0, x1, y1 = g.bounds
             size = max(x1 - x0, y1 - y0)
             view = box(x0, y0, x1, y1).buffer(size * 0.06, join_style=2)
-            ctx = box(x0, y0, x1, y1).buffer(size * 0.75, join_style=2)
+            ctx = box(x0, y0, x1, y1).buffer(size * 0.5, join_style=2)
             f = Frame(ctx)
-            tol = size / 1100
+            tol = size / 900
             simp = lambda geom, t=tol: geom.simplify(t, preserve_topology=True)
             clip = lambda geom: geom.intersection(ctx)
 
@@ -227,7 +227,7 @@ def build(src):
                 visible = part.intersection(view)
                 lp = label_point(visible if not visible.is_empty and visible.area > part.area * 0.15 else part)
                 touching = shared > border.length * 0.01
-                neighbors.append({'n': m, 'd': f.path(simp(part)), 'at': f.pt(lp.x, lp.y), 'adjacent': touching})
+                neighbors.append({'n': m, 'd': f.path(simp(part, tol * 1.6)), 'at': f.pt(lp.x, lp.y), 'adjacent': touching})
                 if touching:
                     adjacent.append(m)
 
@@ -254,13 +254,13 @@ def build(src):
             for _, p in munis.iloc[munis.sindex.query(ctx)].iterrows():
                 inside = p.geometry.intersection(g)
                 share = inside.area / p['area'] if p['area'] else 0
-                within = share >= 0.01 and inside.area > 2500
+                within = share >= 0.02 and inside.area > 20000
                 shown = (inside if within else p.geometry.intersection(view))
                 if shown.is_empty:
                     continue
                 lp = label_point(shown)
                 towns.append({'name': p['NAME'], 'pop': int(p['pop']), 'in': within,
-                              'part': within and share < 0.98, 'at': f.pt(lp.x, lp.y)})
+                              'part': within and share < 0.95, 'at': f.pt(lp.x, lp.y)})
             towns.sort(key=lambda t: (not t['in'], -t['pop'], t['name']))
             towns = [t for t in towns if t['in']] + [t for t in towns if not t['in']][:25]
 
@@ -274,14 +274,14 @@ def build(src):
                 highway.append((r['label'], r['RTTYP'], part))
             road_out = []
             for label in sorted({h[0] for h in highway}):
-                geom = unary_union([h[2] for h in highway if h[0] == label]).simplify(tol * 1.5)
+                geom = unary_union([h[2] for h in highway if h[0] == label]).simplify(tol * 2.5)
                 kind = next(h[1] for h in highway if h[0] == label)
                 inside = geom.intersection(view)
                 anchor = (inside if not inside.is_empty else geom)
                 lp = anchor.interpolate(0.5, normalized=True) if anchor.geom_type == 'LineString' else label_point(anchor.buffer(1)) if anchor.geom_type != 'MultiLineString' else max(anchor.geoms, key=lambda l: l.length).interpolate(0.5, normalized=True)
                 road_out.append({'name': label, 'kind': kind, 'd': f.path(geom, closed=False), 'at': f.pt(lp.x, lp.y)})
 
-            land = [{'name': s['STUSPS'], 'd': f.path(simp(clip(s.geometry))), 'il': s['STATEFP'] == IL}
+            land = [{'name': s['STUSPS'], 'd': f.path(simp(clip(s.geometry), tol * 2)), 'il': s['STATEFP'] == IL}
                     for _, s in states.iloc[states.sindex.query(ctx)].iterrows() if not clip(s.geometry).is_empty]
 
             out = {
@@ -290,7 +290,7 @@ def build(src):
                 'box': f.box(view), 'extent': f.box(ctx),
                 'district_path': f.path(simp(g)),
                 'land': land, 'neighbors': neighbors, 'adjacent': sorted(adjacent),
-                'counties': cover, 'county_lines': f.path(county_lines.simplify(tol), closed=False), 'county_labels': county_labels,
+                'counties': cover, 'county_lines': f.path(county_lines.simplify(tol * 2), closed=False), 'county_labels': county_labels,
                 'towns': towns, 'roads': road_out,
                 'overview': state_frame.path(g.simplify(800)),
                 'area_sq_mi': round(g.area / 2589988.11, 1),
@@ -298,7 +298,8 @@ def build(src):
                            'data': f'U.S. Census Bureau {vintage[chamber]} cartographic boundary files'},
             }
             if chamber == 'Senate':
-                inner = house[2 * n - 1].boundary.intersection(house[2 * n].boundary.buffer(5))
+                # The line between the two House districts: one district's edge inside the Senate district.
+                inner = house[2 * n - 1].boundary.intersection(g.buffer(-max(30, size * 0.002)))
                 out['house_districts'] = [2 * n - 1, 2 * n]
                 out['house_line'] = f.path(inner.simplify(tol), closed=False)
                 out['house_labels'] = [{'n': h, 'at': f.pt(*(lambda p: (p.x, p.y))(label_point(house[h])))} for h in (2 * n - 1, 2 * n)]

@@ -7,10 +7,10 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // Comparison only: the same district outline over a street-level background
-// (CARTO Voyager tiles, OpenStreetMap data), the way a Google Maps-style map looks.
+// (OpenStreetMap's standard tiles), the way a Google Maps-style map looks.
 fetch('district.geojson').then(r=>r.json()).then(gj=>{
   const map=L.map('map',{zoomControl:true});
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap contributors &copy; CARTO',subdomains:'abcd',maxZoom:19}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(map);
   const layer=L.geoJSON(gj,{style:{color:'#000080',weight:3,fillColor:'#000080',fillOpacity:.12}}).addTo(map);
   map.fitBounds(layer.getBounds(),{padding:[20,20]});
   map.whenReady(()=>setTimeout(()=>document.body.dataset.ready='1',4000));
