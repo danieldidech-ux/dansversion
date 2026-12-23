@@ -68,6 +68,14 @@ test('member roster carries districts and official links without former members 
   assert.equal(calls.length,1);
   assert.deepEqual(result.members,[{name:'Current',district:59,party:'D',url:'https://www.ilga.gov/House/Members/Details/1'}]);
 });
+test('member roster reads ILGA member cards, once per member, without former members',async()=>{
+  const card=(name,id,district)=>'<div class="member-card" onclick="goToURL(\'Details/'+id+'\')"><div class="member-overlay"><h2 class="h5 card-title"><a class="notranslate" href="/House/Members/Details/'+id+'">'+name+'</a> (D)</h2><p class="card-text">Representative<br />'+district+' District</p></div></div>';
+  const {reader}=setup(()=>card('Daniel Didech',3347,'59th')+card('Daniel Didech',3347,'59th')+card('Kam Buckner',3366,'26th')+'<h2 class="h4">Former Members</h2>'+card('Former',2,'1st'));
+  const result=await reader.members('House');
+  assert.deepEqual(result.members,[
+    {name:'Daniel Didech',district:59,party:'D',url:'https://www.ilga.gov/House/Members/Details/3347'},
+    {name:'Kam Buckner',district:26,party:'D',url:'https://www.ilga.gov/House/Members/Details/3366'}]);
+});
 test('expired index falls back to the last successfully verified official rows',async()=>{
   let html=index;
   const {reader,advance}=setup(()=>html);
