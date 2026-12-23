@@ -11,7 +11,7 @@ jobs:
         with: {node-version: 22}
       - name: Fetch member page
         run: |
-          curl -sS -A 'DansVersion-ILGA-Feed/1.0' -H 'accept: text/html' -o page.html -w 'status %{http_code} size %{size_download} type %{content_type}\n' 'https://www.ilga.gov/House/Members/Details/3347?Primary=True'
+          cat /etc/ssl/certs/ca-certificates.crt sectigo-ovr40.pem > ca.pem; curl -sS --cacert ca.pem -A 'DansVersion-ILGA-Feed/1.0' -H 'accept: text/html' -o page.html -w 'status %{http_code} size %{size_download} type %{content_type}\n' 'https://www.ilga.gov/House/Members/Details/3347?Primary=True'
           grep -n -o '.\{0,300\}member-photo.\{0,600\}' page.html | head -5 || true
           echo ----
           grep -n -o '.\{0,400\}Present.\{0,200\}' page.html | head -5 || true
