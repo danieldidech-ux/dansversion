@@ -184,7 +184,7 @@ def route_label(name):
             # A numbered county highway ("Co Hwy 21", "Co Rd A35"). Downstate grid roads
             # such as "Co Rd 1000 E" are named by the county grid, not county highways.
             rest = name[len(old):].strip()
-            return 'Co. Hwy ' + rest if re.fullmatch(r'[A-Z]?\d{1,3}[A-Z]?', rest) else None
+            return 'Co. Hwy ' + rest if re.fullmatch(r'[A-Z]?[1-9]\d?[A-DF-MO-RT-VX-Z]?', rest) else None
     for prefix in ('I-', 'US '):
         if name.startswith(prefix):
             num = name[len(prefix):].split()[0].strip('-')

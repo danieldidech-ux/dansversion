@@ -233,17 +233,18 @@ function facts(data){
   const join=(parts)=>parts.flatMap((p,i)=>i?[', ',p]:[p]);
   const counties=data.counties;
   row(counties.length===1?'County':'Counties',...join(counties.map(c=>counties.length===1?c.name+' County'+(c.whole?' (entire county)':''):c.name+(c.whole?' (entire county)':' ('+Math.max(1,Math.round(c.share*100))+'% of district)'))));
-  if(data.townships?.length)row(data.townships.length===1?'Township':'Townships',...join(data.townships.map(t=>t.name.replace(/ Township$/,'')+(t.whole?'':' (part)'))));
-  const towns=data.towns.filter(t=>t.in).map(t=>t.name+(t.part?' (part)':''));
-  if(towns.length){
-    const first=towns.slice(0,12);
-    const content=[...join(first)];
-    if(towns.length>first.length){
-      const more=html('details',null,'dmap-more');more.append(html('summary','and '+(towns.length-first.length)+' more'),html('span',towns.slice(first.length).join(', ')));
+  // Long lists show their first dozen, largest share first, with the rest one tap away.
+  const list=(one,many,names)=>{
+    if(!names.length)return;
+    const content=[...join(names.slice(0,12))];
+    if(names.length>12){
+      const more=html('details',null,'dmap-more');more.append(html('summary','and '+(names.length-12)+' more'),html('span',', '+names.slice(12).join(', ')));
       content.push(' ',more);
     }
-    row(towns.length===1?'Municipality':'Municipalities',...content);
-  }
+    row(names.length===1?one:many,...content);
+  };
+  list('Township','Townships',(data.townships||[]).map(t=>t.name.replace(/ Township$/,'')+(t.whole?'':' (part)')));
+  list('Municipality','Municipalities',data.towns.filter(t=>t.in).map(t=>t.name+(t.part?' (part)':'')));
   const link=(chamber,n)=>{const m=memberFor(chamber,n);const a=html('a',n+(m?' · '+m.name:''));a.href=m?.href||'?'+new URLSearchParams({view:'members',chamber});return a;};
   if(data.chamber==='Senate')row('House districts',...join(data.house_districts.map(n=>link('House',n))));
   row('Bordering districts',...join(data.adjacent.map(n=>link(data.chamber,n))));
