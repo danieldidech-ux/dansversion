@@ -26,7 +26,10 @@ test('the view stays inside the saved area and zoom limits',()=>{
  assert.deepEqual(clampView({x:-500,y:-500,w:1200,h:1200},extent,home),{x:0,y:0,w:1200,h:1200});
  assert.equal(clampView({x:0,y:0,w:10,h:10},extent,home).w,150);
  const wide=clampView({x:0,y:0,w:9000,h:4500},extent,home);
- assert.equal(wide.w,2400);assert.equal(wide.x,0);
+ assert.equal(wide.w,4800);assert.equal(wide.h,2400);assert.equal(wide.x,-1200);
+ // A wide frame still shows all of a tall district.
+ const tall=clampView({x:900,y:0,w:2400*1.7,h:2400},extent,{0:1000,1:0,2:400,3:2400});
+ assert.equal(tall.h,2400);
 });
 test('labels never overlap and the first ones win',()=>{
  const items=[{text:'Buffalo Grove',at:[100,100],size:14},{text:'Wheeling',at:[110,102],size:12},{text:'Lincolnshire',at:[100,300],size:12},{text:'Far away',at:[5000,5000],size:12}];

@@ -26,7 +26,8 @@ export function memberFor(chamber,district,roster=savedRoster(chamber)){
 
 // Keep the view inside the saved area and between the zoom limits.
 export function clampView(v,extent,home){
-  const minW=home[2]/8,maxW=extent[2];
+  // At most the whole saved area, which a wide frame shows with room at the sides.
+  const minW=home[2]/8,maxW=Math.max(extent[2],extent[3]*v.w/v.h);
   const w=Math.min(maxW,Math.max(minW,v.w)),h=w*v.h/v.w;
   const x=Math.min(extent[0]+extent[2]-w,Math.max(extent[0],v.x));
   const y=Math.min(extent[1]+extent[3]-Math.min(h,extent[3]),Math.max(extent[1],v.y));
@@ -109,7 +110,7 @@ function draw(frame,data){
     svg.style.setProperty('--u',unit);
     const shown=placeLabels(items,view,unit);
     labels.replaceChildren(...[...shown].map(i=>el('text',{x:i.at[0],y:i.at[1],class:i.cls,style:'font-size:'+(i.size*unit).toFixed(2)+'px'},i.text)));
-    zoomOut.disabled=view.w>=data.extent[2]-1;zoomIn.disabled=view.w<=home.w/8+1;
+    zoomOut.disabled=view.w>=Math.max(data.extent[2],data.extent[3]*view.w/view.h)-1;zoomIn.disabled=view.w<=home.w/8+1;
     frame.classList.toggle('dmap-zoomed',view.w<home.w*0.98);
     views.set(key,{...view,aspect:aspect()});
   }
