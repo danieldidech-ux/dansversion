@@ -282,8 +282,12 @@ def build(src):
                 township_labels.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'area': part.area})
             township_labels.sort(key=lambda t: -t.pop('area'))
             # Each municipality as its own shape, so two towns that touch still show their shared border.
-            near_munis = [simp(clip(p), tol * 2) for p in munis.iloc[munis.sindex.query(ctx)].geometry]
-            muni_shapes = [m for m in near_munis if not m.is_empty and m.area > (size / 400) ** 2]
+            muni_shapes = []
+            for _, p in munis.iloc[munis.sindex.query(ctx)].iterrows():
+                m = simp(clip(p.geometry), tol * 2)
+                if not m.is_empty and m.area > (size / 400) ** 2:
+                    muni_shapes.append({'name': p['NAME'], 'd': f.path(m)})
+            muni_shapes.sort(key=lambda m: m['name'])
             county_labels = []
             for _, c in counties.iloc[counties.sindex.query(ctx)].iterrows():
                 part = c.geometry.intersection(view)
@@ -335,7 +339,7 @@ def build(src):
                 'land': land, 'neighbors': neighbors, 'adjacent': sorted(adjacent),
                 'townships': coverage(g, townships, 'label'),
                 'township_lines': f.path(township_lines.simplify(tol * 3), closed=False), 'township_labels': township_labels,
-                'municipal': ''.join(f.path(m) for m in muni_shapes),
+                'municipal': muni_shapes,
                 'counties': cover, 'county_lines': f.path(county_lines.simplify(tol * 3), closed=False), 'county_labels': county_labels,
                 'towns': towns, 'roads': road_out,
                 'overview': state_frame.path(g.simplify(800)),

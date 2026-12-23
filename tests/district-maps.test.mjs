@@ -55,7 +55,7 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
   const [x,y,w,h]=d.box,[ex,ey,ew,eh]=d.extent;
   assert.ok(x>=ex&&y>=ey&&x+w<=ex+ew&&y+h<=ey+eh,name+' view inside extent');
   assert.ok(d.townships.length>0,name+' townships');
-  assert.equal(typeof d.municipal,'string');
+  assert.ok(Array.isArray(d.municipal)&&d.municipal.every(m=>m.name&&/^M/.test(m.d)));
   if(chamber==='Senate')assert.deepEqual(d.house_districts,[2*n-1,2*n]);
   else assert.equal(d.senate_district,Math.ceil(n/2));
  }

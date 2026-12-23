@@ -19,6 +19,16 @@ const [,,site,street,out]=process.argv;
   await page.locator('.dmap-facts').waitFor();
   for(const name of ['Townships','Municipalities'])await page.getByLabel(name,{exact:true}).check();
   await page.waitForTimeout(800);
+  // Point at Buffalo Grove so the screenshot shows a town name popping up.
+  const spot=await page.evaluate(()=>{
+    const m=[...document.querySelectorAll('.dmap-munis path')].find(p=>p.townName==='Buffalo Grove');
+    const b=m.getBBox(),ctm=m.getScreenCTM();
+    for(let i=0;i<40;i++){const x=b.x+b.width*(0.3+0.4*Math.random()),y=b.y+b.height*(0.3+0.4*Math.random());
+      if(m.isPointInFill(new DOMPoint(x,y))&&document.querySelector('.dmap-district').isPointInFill(new DOMPoint(x,y))){const p=new DOMPoint(x,y).matrixTransform(ctm);return [p.x,p.y];}}
+    const p=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(ctm);return [p.x,p.y];
+  });
+  await page.mouse.move(spot[0],spot[1]);
+  await page.waitForTimeout(400);
   await page.locator('.dmap').screenshot({path:out+'/ogilga-map-hd59-all-boundaries.png'});
   await page.evaluate(()=>localStorage.clear());
   const phone=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});

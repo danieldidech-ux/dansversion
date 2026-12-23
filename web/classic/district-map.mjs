@@ -76,34 +76,39 @@ function draw(frame,data,layers){
   const svg=el('svg',{class:'dmap-svg',role:'img','aria-label':'Map of the '+data.title+' and its surroundings',preserveAspectRatio:'xMidYMid meet'});
   svg.append(el('rect',{class:'dmap-water',x:ex,y:ey,width:ew,height:eh}));
   for(const s of data.land)svg.append(el('path',{class:s.il?'dmap-land dmap-il':'dmap-land',d:s.d}));
-  svg.append(el('path',{class:'dmap-muni dmap-layer-municipalities',d:data.municipal||''}));
+  // Municipal shapes stay in the map even when hidden: they name the town under the pointer.
+  const munis=el('g',{class:'dmap-munis'});
+  for(const m of Array.isArray(data.municipal)?data.municipal:[])munis.append(Object.assign(el('path',{d:m.d}),{townName:m.name}));
+  svg.append(munis);
   svg.append(el('path',{class:'dmap-township dmap-layer-townships',d:data.township_lines||''}));
   svg.append(el('path',{class:'dmap-county dmap-layer-counties',d:data.county_lines}));
+  const short=data.chamber==='House'?'HD ':'SD ';
   const neighbors=el('g',{class:'dmap-neighbors'});
   for(const n of data.neighbors){
     const member=data.chamber==='House'||data.chamber==='Senate'?memberFor(data.chamber,n.n):null;
     const label=(data.chamber==='House'?'House':'Senate')+' District '+n.n+(member?' · '+member.name+' ('+member.party+')':'');
     const a=el('a',{href:member?.href||'?'+new URLSearchParams({view:'members',chamber:data.chamber}),'aria-label':label});
-    a.append(el('title',{},label),el('path',{class:'dmap-neighbor',d:n.d}));
+    const shape=el('path',{class:'dmap-neighbor',d:n.d});shape.district={label:short+n.n,member,href:a.getAttribute('href')};
+    a.append(shape);
     neighbors.append(a);
   }
   svg.append(neighbors);
   for(const r of data.roads)svg.append(el('path',{class:'dmap-road dmap-road-'+r.kind,d:r.d}));
-  svg.append(el('path',{class:'dmap-district',d:data.district_path}));
+  const own=el('path',{class:'dmap-district',d:data.district_path});
+  svg.append(own);
   if(data.house_line)svg.append(el('path',{class:'dmap-house-line',d:data.house_line}));
   const labels=el('g',{class:'dmap-labels','aria-hidden':'true'});
   svg.append(labels);
 
-  // Label priority: the district's own towns by population, highways, neighbors, then the rest.
+  // Label priority: House districts (Senate maps), highways, neighbors, then boundaries.
+  // Town names are not printed on the map; they appear when the reader points at a town.
   const items=[];
   const add=(text,at,cls,size,layer)=>items.push({text,at,cls,size,layer});
   for(const h of data.house_labels||[])add('House '+h.n,h.at,'dmap-l-house',13);
-  data.towns.filter(t=>t.in).forEach((t,i)=>add(t.name,t.at,'dmap-l-town'+(i<4?' dmap-l-big':''),i<4?14:12.5));
   for(const r of data.roads)add(r.name,r.at,'dmap-l-road dmap-l-road-'+r.kind,11);
-  for(const n of data.neighbors)if(n.adjacent)add(String(n.n),n.at,'dmap-l-neighbor',12);
-  for(const c of data.county_labels)add(c.name,c.at,'dmap-l-county',12,'counties');
-  for(const t of data.township_labels||[])add(t.name,t.at,'dmap-l-township',11.5,'townships');
-  for(const t of data.towns)if(!t.in)add(t.name,t.at,'dmap-l-other',11.5);
+  for(const n of data.neighbors)if(n.adjacent)add(short+n.n,n.at,'dmap-l-neighbor',11.5);
+  for(const c of data.county_labels)add(c.name.replace(/ Co\.$/,' County').toUpperCase(),c.at,'dmap-l-county',11.5,'counties');
+  for(const t of data.township_labels||[])add(t.name.replace(/ Township$/,' Twp.'),t.at,'dmap-l-township',11.5,'townships');
 
   frame.replaceChildren(svg);
   const inset=el('svg',{class:'dmap-inset',viewBox:'-4 -4 '+(data.overviewBox[2]+8)+' '+(data.overviewBox[3]+8),'aria-hidden':'true'});
@@ -113,6 +118,8 @@ function draw(frame,data,layers){
   const tools=html('div',null,'dmap-tools');
   const button=(text,label,fn)=>{const b=html('button',text);b.type='button';b.setAttribute('aria-label',label);b.title=label;b.onclick=fn;tools.append(b);return b;};
   frame.append(tools);
+  const tip=html('div',null,'dmap-tip');tip.hidden=true;tip.setAttribute('role','status');
+  frame.append(tip);
 
   let view,home;
   const aspect=()=>Math.max(.6,frame.clientWidth/Math.max(1,frame.clientHeight));
@@ -126,7 +133,7 @@ function draw(frame,data,layers){
     frame.classList.toggle('dmap-zoomed',view.w<home.w*0.98);
     views.set(key,{...view,aspect:aspect()});
   }
-  const set=v=>{view=clampView(v,data.extent,data.box);paint();};
+  const set=v=>{view=clampView(v,data.extent,data.box);paint();hideTip();};
   const zoom=(f,cx=view.x+view.w/2,cy=view.y+view.h/2)=>set({x:cx-(cx-view.x)*f,y:cy-(cy-view.y)*f,w:view.w*f,h:view.h*f});
   const zoomIn=button('+','Zoom in',()=>zoom(1/1.6));
   const zoomOut=button('−','Zoom out',()=>zoom(1.6));
@@ -171,6 +178,30 @@ function draw(frame,data,layers){
   svg.addEventListener('click',e=>{if(moved>6){e.preventDefault();moved=0;}},true);
   svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(Math.exp(e.deltaY*0.01),...toMap(e.clientX,e.clientY));},{passive:false});
   svg.addEventListener('dblclick',e=>{e.preventDefault();zoom(1/1.8,...toMap(e.clientX,e.clientY));});
+  // What is under the pointer: the town, and which district it is in.
+  let hot=null,pointerType='mouse';
+  function hideTip(){tip.hidden=true;hot?.classList.remove('dmap-hot');hot=null;}
+  function showTip(cx,cy,withLink){
+    const [x,y]=toMap(cx,cy),p=new DOMPoint(x,y);
+    const town=[...munis.children].find(m=>m.isPointInFill(p));
+    const near=own.isPointInFill(p)?null:[...neighbors.querySelectorAll('.dmap-neighbor')].find(n=>n.isPointInFill(p));
+    hot?.classList.remove('dmap-hot');hot=town||null;hot?.classList.add('dmap-hot');
+    const lines=[html('strong',town?town.townName:'Unincorporated area')];
+    if(near){
+      const d=near.district,line=html('span',d.label+(d.member?' · '+d.member.name:''));
+      if(withLink){const a=html('a','Open');a.href=d.href;line.append(' ',a);}
+      lines.push(line);
+    }else if(own.isPointInFill(p))lines.push(html('span',data.title));
+    tip.replaceChildren(...lines);tip.hidden=false;
+    const r=frame.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+    tip.style.left=Math.min(r.width-w-6,Math.max(6,cx-r.left-w/2))+'px';
+    tip.style.top=(cy-r.top-h-14<6?cy-r.top+18:cy-r.top-h-14)+'px';
+  }
+  svg.addEventListener('pointerdown',e=>{pointerType=e.pointerType;moved=0;},true);
+  svg.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)showTip(e.clientX,e.clientY,false);});
+  svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideTip();});
+  // On a touch screen a tap names the town; the tip's Open link goes to a bordering district.
+  svg.addEventListener('click',e=>{if(pointerType!=='mouse'&&moved<=6){e.preventDefault();showTip(e.clientX,e.clientY,true);}});
   frame.tabIndex=0;
   frame.addEventListener('keydown',e=>{
     if(e.target!==frame)return;
@@ -226,14 +257,23 @@ export function districtMap(body,chamber,district){
   const controls=html('div',null,'dmap-layers');
   controls.setAttribute('role','group');controls.setAttribute('aria-labelledby','dmap-layers-label');
   const caption=html('strong','Show boundaries:');caption.id='dmap-layers-label';controls.append(caption);
+  // Each toggle carries a sample of its line, so the key and the switch are one thing.
+  const swatch=kind=>{const s=el('svg',{class:'dmap-swatch dmap-swatch-'+kind,viewBox:'0 0 30 14','aria-hidden':'true'});
+    s.append(kind==='district'||kind==='neighbor'||kind==='municipalities'?el('rect',{x:2,y:2,width:26,height:10,rx:1}):el('line',{x1:1,y1:7,x2:29,y2:7}));return s;};
   const show=()=>{for(const [id] of LAYERS)frame.classList.toggle('dmap-show-'+id,layers[id]);frame.repaint?.();};
   for(const [id,label] of LAYERS){
     const box=document.createElement('input');box.type='checkbox';box.id='dmap-layer-'+id;box.checked=layers[id];
     box.onchange=()=>{layers[id]=box.checked;saveLayers(layers);show();};
-    const l=html('label');l.htmlFor=box.id;l.append(box,' '+label);controls.append(l);
+    const l=html('label');l.htmlFor=box.id;l.append(box,swatch(id),label);controls.append(l);
   }
+  const legend=html('div',null,'dmap-key');
+  const item=(kind,text)=>{const k=html('span');k.append(swatch(kind),text);legend.append(k);};
+  item('district','This district');
+  item('neighbor','Bordering districts');
+  item('roads','Highways');
   show();
-  section.append(title,controls,frame);
+  const hint=html('p','Point at or tap the map to see town names. Click a bordering district to open its member page.','dmap-hint');
+  section.append(title,controls,frame,legend,hint);
   body.append(section);
   Promise.all([load(chamber,district),overview()]).then(([data,state])=>{
     if(!section.isConnected&&!body.contains(section))return;
