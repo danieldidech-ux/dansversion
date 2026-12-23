@@ -79,7 +79,7 @@ def fetch(src):
     places['pop'] = places['PLACEFP'].map(pop).fillna(0).astype(int) if pop else (places.to_crs(PROJ).geometry.area / 1e4).round().astype(int)
     places.to_crs(4326).to_file(src / 'places.geojson', driver='GeoJSON')
     counties, _ = census_zip(lambda y: f'https://www2.census.gov/geo/tiger/GENZ{y}/shp/cb_{y}_us_county_500k.zip', cache)
-    counties = counties[counties['STATEFP'].isin(NEIGHBOR_STATES)][['STATEFP', 'NAME', 'geometry']]
+    counties = counties[counties['STATEFP'].isin(NEIGHBOR_STATES)][['STATEFP', 'COUNTYFP', 'NAME', 'geometry']]
     counties.to_crs(4326).to_file(src / 'counties.geojson', driver='GeoJSON')
     # Townships (and the precincts that stand in for them in commission counties).
     cousub, _ = census_zip(genz(IL + '_cousub'), cache)
@@ -93,7 +93,17 @@ def fetch(src):
     roads, _ = census_zip(lambda y: f'https://www2.census.gov/geo/tiger/TIGER{y}/PRISECROADS/tl_{y}_{IL}_prisecroads.zip', cache)
     # Interstates, U.S. highways, state routes, and the county highways the Census
     # classes as primary or secondary roads (most county roads are local streets in its files).
-    roads = roads[roads['RTTYP'].isin(['I', 'U', 'S', 'C'])][['FULLNAME', 'RTTYP', 'geometry']]
+    roads = roads[roads['RTTYP'].isin(['I', 'U', 'S'])][['FULLNAME', 'RTTYP', 'geometry']]
+    # County highways: the main-road file has only scraps of them, so take every
+    # road the Census marks as a county route from each county's full road file.
+    county_roads = []
+    for cfp in sorted(counties.loc[counties['STATEFP'] == IL, 'COUNTYFP'] if 'COUNTYFP' in counties.columns else []):
+        r, _ = census_zip(lambda y, c=cfp: f'https://www2.census.gov/geo/tiger/TIGER{y}/ROADS/tl_{y}_{IL}{c}_roads.zip', cache)
+        county_roads.append(r[r['RTTYP'] == 'C'][['FULLNAME', 'RTTYP', 'geometry']].to_crs(roads.crs))
+        for z in cache.iterdir():
+            z.unlink()
+    if county_roads:
+        roads = pd.concat([roads, *county_roads], ignore_index=True)
     print('road segments by type:', roads['RTTYP'].value_counts().to_dict())
     roads.to_crs(4326).to_file(src / 'roads.geojson', driver='GeoJSON')
     (src / 'vintage.json').write_text(json.dumps(vintages))
@@ -169,10 +179,11 @@ def route_label(name):
         if name.startswith(old):
             num = name[len(old):].split()[0]
             return 'IL ' + num if num[:1].isdigit() else None
-    for old in ('Co Rd ', 'Co Hwy ', 'County Rd ', 'County Hwy ', 'County Road ', 'County Highway '):
+    for old, short in (('Co Rd ', 'Co. Rd '), ('Co Hwy ', 'Co. Hwy '), ('County Rd ', 'Co. Rd '), ('County Hwy ', 'Co. Hwy '),
+                       ('County Road ', 'Co. Rd '), ('County Highway ', 'Co. Hwy ')):
         if name.startswith(old):
-            num = name[len(old):].split()[0]
-            return 'Co. Hwy ' + num if num else None
+            rest = name[len(old):].strip()
+            return short + rest if rest else None
     for prefix in ('I-', 'US '):
         if name.startswith(prefix):
             num = name[len(prefix):].split()[0].strip('-')
@@ -360,7 +371,7 @@ def build(src):
                 'township_lines': f.path(township_lines.simplify(tol * 3), closed=False), 'township_labels': township_labels,
                 'municipal': muni_shapes,
                 'counties': cover, 'county_lines': f.path(county_lines.simplify(tol * 3), closed=False), 'county_labels': county_labels,
-                'towns': towns, 'roads': road_out,
+                'towns': towns,
                 'overview': state_frame.path(g.simplify(800)),
                 'area_sq_mi': round(g.area / 2589988.11, 1),
                 'source': {'plan': '2021 Illinois redistricting plan (first used in the 2022 election)',
@@ -375,6 +386,8 @@ def build(src):
             else:
                 out['senate_district'] = (n + 1) // 2
             (OUT / f'{chamber}-{n}.json').write_text(json.dumps(out, separators=(',', ':')))
+            # Roads load only when the reader turns on a road toggle.
+            (OUT / f'{chamber}-{n}-roads.json').write_text(json.dumps({'roads': road_out}, separators=(',', ':')))
             written += 1
     (OUT / 'overview.json').write_text(json.dumps(overview, separators=(',', ':')))
     print('wrote', written, 'district maps to', OUT)

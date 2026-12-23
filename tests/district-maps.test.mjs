@@ -41,7 +41,7 @@ test('labels never overlap and the first ones win',()=>{
  assert.deepEqual([...shown].map(i=>i.text),['Buffalo Grove','Lincolnshire']);
 });
 test('saved maps cover every district with drawable paths',{skip:!existsSync(new URL('overview.json',dir))},()=>{
- const files=readdirSync(dir).filter(f=>f!=='overview.json');
+ const files=readdirSync(dir).filter(f=>f!=='overview.json'&&!f.endsWith('-roads.json'));
  for(const [chamber,count] of [['House',118],['Senate',59]])for(let n=1;n<=count;n++){
   const name=chamber+'-'+n+'.json';
   assert.ok(files.includes(name),name);
@@ -55,7 +55,8 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
   const [x,y,w,h]=d.box,[ex,ey,ew,eh]=d.extent;
   assert.ok(x>=ex&&y>=ey&&x+w<=ex+ew&&y+h<=ey+eh,name+' view inside extent');
   assert.ok(d.townships.length>0,name+' townships');
-  assert.ok(d.roads.every(r=>['federal','state','county'].includes(r.kind)),name+' road kinds');
+  const roads=read(chamber+'-'+n+'-roads.json').roads;
+  assert.ok(roads.length>0&&roads.every(r=>['federal','state','county'].includes(r.kind)),name+' road kinds');
   assert.ok(Array.isArray(d.municipal)&&d.municipal.every(m=>m.name&&/^M/.test(m.d)));
   if(chamber==='Senate')assert.deepEqual(d.house_districts,[2*n-1,2*n]);
   else assert.equal(d.senate_district,Math.ceil(n/2));

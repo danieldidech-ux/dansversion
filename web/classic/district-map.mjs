@@ -95,7 +95,8 @@ function draw(frame,data,layers){
     neighbors.append(a);
   }
   svg.append(neighbors);
-  for(const r of data.roads)svg.append(el('path',{class:'dmap-road dmap-road-'+r.kind+(r.interstate?' dmap-interstate':'')+' dmap-layer-'+r.kind,d:r.d}));
+  const roadGroup=el('g',{class:'dmap-roads'});
+  svg.append(roadGroup);
   const own=el('path',{class:'dmap-district',d:data.district_path});
   svg.append(own);
   if(data.house_line)svg.append(el('path',{class:'dmap-house-line',d:data.house_line}));
@@ -107,10 +108,21 @@ function draw(frame,data,layers){
   const items=[];
   const add=(text,at,cls,size,layer)=>items.push({text,at,cls,size,layer});
   for(const h of data.house_labels||[])add('House '+h.n,h.at,'dmap-l-house',13);
-  for(const r of data.roads)add(r.name,r.at,'dmap-l-road dmap-l-road-'+r.kind,11,r.kind);
   for(const n of data.neighbors)if(n.adjacent)add(short+n.n,n.at,'dmap-l-neighbor',11.5);
   for(const c of data.county_labels)add(c.name.replace(/ Co\.$/,' County').toUpperCase(),c.at,'dmap-l-county',11.5,'counties');
   for(const t of data.township_labels||[])add(t.name.replace(/ Township$/,' Twp.'),t.at,'dmap-l-township',11.5,'townships');
+  // Roads arrive in their own file the first time a road toggle is turned on.
+  let roadsAdded=false;
+  frame.addRoads=list=>{
+    if(roadsAdded)return;roadsAdded=true;
+    for(const r of list)roadGroup.append(el('path',{class:'dmap-road dmap-road-'+r.kind+(r.interstate?' dmap-interstate':'')+' dmap-layer-'+r.kind,d:r.d}));
+    // Highway labels outrank neighbors and boundaries; county roads come last.
+    const major=list.filter(r=>r.kind!=='county').map(r=>({text:r.name,at:r.at,cls:'dmap-l-road dmap-l-road-'+r.kind,size:11,layer:r.kind}));
+    const minor=list.filter(r=>r.kind==='county').map(r=>({text:r.name,at:r.at,cls:'dmap-l-road dmap-l-road-county',size:10.5,layer:'county'}));
+    items.splice(items.findIndex(i=>i.cls==='dmap-l-neighbor')>=0?items.findIndex(i=>i.cls==='dmap-l-neighbor'):items.length,0,...major);
+    items.push(...minor);
+    frame.repaint?.();
+  };
 
   frame.replaceChildren(svg);
   const inset=el('svg',{class:'dmap-inset',viewBox:'-4 -4 '+(data.overviewBox[2]+8)+' '+(data.overviewBox[3]+8),'aria-hidden':'true'});
@@ -262,7 +274,11 @@ export function districtMap(body,chamber,district){
   // Each toggle carries a sample of its line, so the key and the switch are one thing.
   const swatch=kind=>{const s=el('svg',{class:'dmap-swatch dmap-swatch-'+kind,viewBox:'0 0 30 14','aria-hidden':'true'});
     s.append(kind==='district'||kind==='neighbor'||kind==='municipalities'?el('rect',{x:2,y:2,width:26,height:10,rx:1}):el('line',{x1:1,y1:7,x2:29,y2:7}));return s;};
-  const show=()=>{for(const [id] of LAYERS)frame.classList.toggle('dmap-show-'+id,layers[id]);frame.repaint?.();};
+  const show=()=>{
+    for(const [id] of LAYERS)frame.classList.toggle('dmap-show-'+id,layers[id]);
+    if(frame.addRoads&&[...ROAD_LAYERS].some(id=>layers[id]))loadRoads(chamber,district).then(r=>frame.addRoads(r.roads)).catch(()=>{});
+    frame.repaint?.();
+  };
   let roadRow=null;
   for(const [id,label] of LAYERS){
     const box=document.createElement('input');box.type='checkbox';box.id='dmap-layer-'+id;box.checked=layers[id];
@@ -291,5 +307,6 @@ export function districtMap(body,chamber,district){
   }).catch(()=>{frame.replaceChildren(html('p','The district map could not load.','dmap-error'));});
   return section;
 }
+function loadRoads(chamber,district){return load(chamber,district+'-roads');}
 let state;
 function overview(){return state||=fetch(new URL('./district-maps/overview.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('No overview');return r.json();}).catch(e=>{state=null;throw e;});}
