@@ -106,7 +106,8 @@ function parseSummary(page,url) {
 }
 function parseMembers(page, chamber) {
   const members = new Map();
-  for (const match of page.html.split(/Former Members/i)[0].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+  const current = page.html.split(/Former Members/i)[0];
+  for (const match of current.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
     const cells = [...match[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(m=>m[1]);
     if (cells.length < 2) continue;
     const link = cells[0].match(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);
@@ -116,6 +117,17 @@ function parseMembers(page, chamber) {
     const district = Number(clean(cells[1])), name = clean(link[2]);
     if (!Number.isInteger(district) || district<1 || !name) continue;
     members.set(url.href,{name,district,party:clean(cells[2]),url:url.href});
+  }
+  // ILGA's roster moved from a table to member cards in December 2026; each card appears twice (desktop and mobile).
+  if (!members.size) for (const card of current.matchAll(/<div\b[^>]*class=["'][^"']*\bmember-overlay\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi)) {
+    const link = card[1].match(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>\s*\(([^)<]*)\)/i);
+    const district = card[1].match(/(\d{1,3})(?:st|nd|rd|th)\s+District/i);
+    if (!link || !district) continue;
+    const url = officialUrl(new URL(link[1].replace(/&amp;/gi,'&'),page.officialUrl));
+    if (!new RegExp('^/'+chamber+'/members/details/','i').test(url.pathname)) continue;
+    const name = clean(link[2]), number = Number(district[1]);
+    if (!name || number<1) continue;
+    members.set(url.href,{name,district:number,party:clean(link[3]),url:url.href});
   }
   if (!members.size) throw new Error('Member directory unavailable');
   return [...members.values()];
