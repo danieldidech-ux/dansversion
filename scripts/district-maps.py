@@ -10,7 +10,7 @@ legislative district files. Counties, municipalities, neighboring states and
 the main highways give each map its bearings. Everything is projected and
 simplified here, so a member page only draws ready-made SVG paths.
 """
-import json, math, sys, urllib.request, zipfile, io
+import json, math, re, sys, urllib.request, zipfile, io
 from pathlib import Path
 
 import geopandas as gpd
@@ -179,11 +179,12 @@ def route_label(name):
         if name.startswith(old):
             num = name[len(old):].split()[0]
             return 'IL ' + num if num[:1].isdigit() else None
-    for old, short in (('Co Rd ', 'Co. Rd '), ('Co Hwy ', 'Co. Hwy '), ('County Rd ', 'Co. Rd '), ('County Hwy ', 'Co. Hwy '),
-                       ('County Road ', 'Co. Rd '), ('County Highway ', 'Co. Hwy ')):
+    for old in ('Co Rd ', 'Co Hwy ', 'County Rd ', 'County Hwy ', 'County Road ', 'County Highway '):
         if name.startswith(old):
+            # A numbered county highway ("Co Hwy 21", "Co Rd A35"). Downstate grid roads
+            # such as "Co Rd 1000 E" are named by the county grid, not county highways.
             rest = name[len(old):].strip()
-            return short + rest if rest else None
+            return 'Co. Hwy ' + rest if re.fullmatch(r'[A-Z]?\d{1,3}[A-Z]?', rest) else None
     for prefix in ('I-', 'US '):
         if name.startswith(prefix):
             num = name[len(prefix):].split()[0].strip('-')
