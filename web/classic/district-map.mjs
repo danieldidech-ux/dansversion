@@ -8,7 +8,9 @@ const PLAN_ASSEMBLIES=[103,107];
 const SVG='http://www.w3.org/2000/svg';
 const files=new Map(),views=new Map();
 // Boundary overlays the reader can turn on and off; the choice is remembered.
-export const LAYERS=[['counties','Counties',true],['townships','Townships',false],['municipalities','Municipalities',false]];
+export const LAYERS=[['counties','Counties',true],['townships','Townships',false],['municipalities','Municipalities',false],
+  ['federal','Interstates and U.S. highways',false],['state','State routes',false],['county','County highways',false]];
+const ROAD_LAYERS=new Set(['federal','state','county']);
 const layerKey='ogilga:district-map-layers:v1';
 export function layerChoice(saved){
   const out={};for(const [id,,on] of LAYERS)out[id]=typeof saved?.[id]==='boolean'?saved[id]:on;
@@ -93,7 +95,7 @@ function draw(frame,data,layers){
     neighbors.append(a);
   }
   svg.append(neighbors);
-  for(const r of data.roads)svg.append(el('path',{class:'dmap-road dmap-road-'+r.kind,d:r.d}));
+  for(const r of data.roads)svg.append(el('path',{class:'dmap-road dmap-road-'+r.kind+(r.interstate?' dmap-interstate':'')+' dmap-layer-'+r.kind,d:r.d}));
   const own=el('path',{class:'dmap-district',d:data.district_path});
   svg.append(own);
   if(data.house_line)svg.append(el('path',{class:'dmap-house-line',d:data.house_line}));
@@ -105,7 +107,7 @@ function draw(frame,data,layers){
   const items=[];
   const add=(text,at,cls,size,layer)=>items.push({text,at,cls,size,layer});
   for(const h of data.house_labels||[])add('House '+h.n,h.at,'dmap-l-house',13);
-  for(const r of data.roads)add(r.name,r.at,'dmap-l-road dmap-l-road-'+r.kind,11);
+  for(const r of data.roads)add(r.name,r.at,'dmap-l-road dmap-l-road-'+r.kind,11,r.kind);
   for(const n of data.neighbors)if(n.adjacent)add(short+n.n,n.at,'dmap-l-neighbor',11.5);
   for(const c of data.county_labels)add(c.name.replace(/ Co\.$/,' County').toUpperCase(),c.at,'dmap-l-county',11.5,'counties');
   for(const t of data.township_labels||[])add(t.name.replace(/ Township$/,' Twp.'),t.at,'dmap-l-township',11.5,'townships');
@@ -261,19 +263,24 @@ export function districtMap(body,chamber,district){
   const swatch=kind=>{const s=el('svg',{class:'dmap-swatch dmap-swatch-'+kind,viewBox:'0 0 30 14','aria-hidden':'true'});
     s.append(kind==='district'||kind==='neighbor'||kind==='municipalities'?el('rect',{x:2,y:2,width:26,height:10,rx:1}):el('line',{x1:1,y1:7,x2:29,y2:7}));return s;};
   const show=()=>{for(const [id] of LAYERS)frame.classList.toggle('dmap-show-'+id,layers[id]);frame.repaint?.();};
+  let roadRow=null;
   for(const [id,label] of LAYERS){
     const box=document.createElement('input');box.type='checkbox';box.id='dmap-layer-'+id;box.checked=layers[id];
     box.onchange=()=>{layers[id]=box.checked;saveLayers(layers);show();};
-    const l=html('label');l.htmlFor=box.id;l.append(box,swatch(id),label);controls.append(l);
+    const l=html('label');l.htmlFor=box.id;l.append(box,swatch(id),label);
+    if(ROAD_LAYERS.has(id)){
+      if(!roadRow){roadRow=html('div',null,'dmap-layers');roadRow.setAttribute('role','group');roadRow.setAttribute('aria-labelledby','dmap-roads-label');
+        const c=html('strong','Show roads:');c.id='dmap-roads-label';roadRow.append(c);}
+      roadRow.append(l);
+    }else controls.append(l);
   }
   const legend=html('div',null,'dmap-key');
   const item=(kind,text)=>{const k=html('span');k.append(swatch(kind),text);legend.append(k);};
   item('district','This district');
   item('neighbor','Bordering districts');
-  item('roads','Highways');
   show();
   const hint=html('p','Point at or tap the map to see town names. Click a bordering district to open its member page.','dmap-hint');
-  section.append(title,controls,frame,legend,hint);
+  section.append(title,controls,roadRow,frame,legend,hint);
   body.append(section);
   Promise.all([load(chamber,district),overview()]).then(([data,state])=>{
     if(!section.isConnected&&!body.contains(section))return;

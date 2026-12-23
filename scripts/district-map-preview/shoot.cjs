@@ -36,6 +36,20 @@ const [,,site,street,out]=process.argv;
   // Clip from the page as it stands, so the pointer stays where it is.
   const box=await page.locator('.dmap').boundingBox();
   await page.screenshot({path:out+'/ogilga-map-hd59-all-boundaries.png',clip:{x:box.x,y:Math.max(0,box.y),width:box.width,height:Math.min(box.height,1000-Math.max(0,box.y))}});
+  // Roads instead of local boundaries.
+  for(const name of ['Townships','Municipalities'])await page.getByLabel(name,{exact:true}).uncheck();
+  for(const name of ['Interstates and U.S. highways','State routes','County highways'])await page.getByLabel(name,{exact:true}).check();
+  await page.mouse.move(5,5);
+  await page.waitForTimeout(500);
+  const box2=await page.locator('.dmap').boundingBox();
+  await page.screenshot({path:out+'/ogilga-map-hd59-roads.png',clip:{x:box2.x,y:Math.max(0,box2.y),width:box2.width,height:Math.min(box2.height,1000-Math.max(0,box2.y))}});
+  // A rural district, to show how complete the county highways are downstate.
+  await page.goto(site+'?view=profile&chamber=House&id=3365');
+  await page.locator('.dmap-facts').waitFor();
+  await page.evaluate(()=>document.querySelector('.dmap').scrollIntoView({block:'start'}));
+  await page.waitForTimeout(800);
+  const box3=await page.locator('.dmap').boundingBox();
+  await page.screenshot({path:out+'/ogilga-map-hd110-roads.png',clip:{x:box3.x,y:Math.max(0,box3.y),width:box3.width,height:Math.min(box3.height,1000-Math.max(0,box3.y))}});
   await page.evaluate(()=>localStorage.clear());
   const phone=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});
   await phone.goto(site+'?view=profile&chamber=House&id=3347');

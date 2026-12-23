@@ -91,7 +91,10 @@ def fetch(src):
     states = states[states['STATEFP'].isin(NEIGHBOR_STATES)][['STATEFP', 'STUSPS', 'NAME', 'geometry']]
     states.to_crs(4326).to_file(src / 'states.geojson', driver='GeoJSON')
     roads, _ = census_zip(lambda y: f'https://www2.census.gov/geo/tiger/TIGER{y}/PRISECROADS/tl_{y}_{IL}_prisecroads.zip', cache)
-    roads = roads[roads['RTTYP'].isin(['I', 'U'])][['FULLNAME', 'RTTYP', 'geometry']]
+    # Interstates, U.S. highways, state routes, and the county highways the Census
+    # classes as primary or secondary roads (most county roads are local streets in its files).
+    roads = roads[roads['RTTYP'].isin(['I', 'U', 'S', 'C'])][['FULLNAME', 'RTTYP', 'geometry']]
+    print('road segments by type:', roads['RTTYP'].value_counts().to_dict())
     roads.to_crs(4326).to_file(src / 'roads.geojson', driver='GeoJSON')
     (src / 'vintage.json').write_text(json.dumps(vintages))
     for z in cache.iterdir():
@@ -162,6 +165,14 @@ def route_label(name):
     if not isinstance(name, str):
         return None
     name = name.replace('Interstate', 'I-').replace('I- ', 'I-').replace('US Hwy', 'US').strip()
+    for old in ('State Rte ', 'State Hwy ', 'State Route ', 'IL Hwy ', 'IL- '):
+        if name.startswith(old):
+            num = name[len(old):].split()[0]
+            return 'IL ' + num if num[:1].isdigit() else None
+    for old in ('Co Rd ', 'Co Hwy ', 'County Rd ', 'County Hwy ', 'County Road ', 'County Highway '):
+        if name.startswith(old):
+            num = name[len(old):].split()[0]
+            return 'Co. Hwy ' + num if num else None
     for prefix in ('I-', 'US '):
         if name.startswith(prefix):
             num = name[len(prefix):].split()[0].strip('-')
@@ -207,6 +218,11 @@ def build(src):
     munis = places[places['LSAD'].isin(MUNICIPAL)].copy()
     munis['area'] = munis.geometry.area
     roads['label'] = roads['FULLNAME'].map(route_label)
+    labeled = roads[roads['label'].map(lambda v: isinstance(v, str))]
+    print('labeled road segments by type:', labeled['RTTYP'].value_counts().to_dict())
+    if 'C' in set(labeled['RTTYP']):
+        with_county = gpd.sjoin(labeled[labeled['RTTYP'] == 'C'], counties[counties['STATEFP'] == IL], predicate='intersects')
+        print('counties with county highways in the Census file:', with_county['NAME'].nunique(), 'of 102')
 
     for chamber, layer in layers.items():
         layer = layer.dissolve('district').reset_index()
@@ -329,7 +345,7 @@ def build(src):
                 inside = geom.intersection(view)
                 anchor = (inside if not inside.is_empty else geom)
                 lp = anchor.interpolate(0.5, normalized=True) if anchor.geom_type == 'LineString' else label_point(anchor.buffer(1)) if anchor.geom_type != 'MultiLineString' else max(anchor.geoms, key=lambda l: l.length).interpolate(0.5, normalized=True)
-                road_out.append({'name': label, 'kind': kind, 'd': f.path(geom, closed=False), 'at': f.pt(lp.x, lp.y)})
+                road_out.append({'name': label, 'kind': {'I': 'federal', 'U': 'federal', 'S': 'state', 'C': 'county'}[kind], 'interstate': kind == 'I', 'd': f.path(geom, closed=False), 'at': f.pt(lp.x, lp.y)})
 
             land = [{'name': s['STUSPS'], 'd': f.path(simp(clip(s.geometry), tol * 2)), 'il': s['STATEFP'] == IL}
                     for _, s in states.iloc[states.sindex.query(ctx)].iterrows() if not clip(s.geometry).is_empty]

@@ -32,8 +32,8 @@ test('the view stays inside the saved area and zoom limits',()=>{
  assert.equal(tall.h,2400);
 });
 test('boundary overlays default to counties and remember the reader choice',()=>{
- assert.deepEqual(layerChoice(null),{counties:true,townships:false,municipalities:false});
- assert.deepEqual(layerChoice({townships:true,municipalities:'yes'}),{counties:true,townships:true,municipalities:false});
+ assert.deepEqual(layerChoice(null),{counties:true,townships:false,municipalities:false,federal:false,state:false,county:false});
+ assert.deepEqual(layerChoice({townships:true,municipalities:'yes'}),{counties:true,townships:true,municipalities:false,federal:false,state:false,county:false});
 });
 test('labels never overlap and the first ones win',()=>{
  const items=[{text:'Buffalo Grove',at:[100,100],size:14},{text:'Wheeling',at:[110,102],size:12},{text:'Lincolnshire',at:[100,300],size:12},{text:'Far away',at:[5000,5000],size:12}];
@@ -55,6 +55,7 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
   const [x,y,w,h]=d.box,[ex,ey,ew,eh]=d.extent;
   assert.ok(x>=ex&&y>=ey&&x+w<=ex+ew&&y+h<=ey+eh,name+' view inside extent');
   assert.ok(d.townships.length>0,name+' townships');
+  assert.ok(d.roads.every(r=>['federal','state','county'].includes(r.kind)),name+' road kinds');
   assert.ok(Array.isArray(d.municipal)&&d.municipal.every(m=>m.name&&/^M/.test(m.d)));
   if(chamber==='Senate')assert.deepEqual(d.house_districts,[2*n-1,2*n]);
   else assert.equal(d.senate_district,Math.ceil(n/2));
