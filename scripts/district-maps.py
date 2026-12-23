@@ -64,13 +64,19 @@ def fetch(src):
     places, y = census_zip(genz(IL + '_place'), cache)
     places = places[['PLACEFP', 'NAME', 'LSAD', 'geometry']]
     # 2020 Census population ranks the town labels; the map still works without it.
-    try:
-        rows = json.loads(download('https://api.census.gov/data/2020/dec/pl?get=P1_001N&for=place:*&in=state:17'))
-        pop = {r[2]: int(r[0]) for r in rows[1:]}
-    except Exception as e:
-        print('population lookup failed', e)
-        pop = {}
-    places['pop'] = places['PLACEFP'].map(pop).fillna(0).astype(int)
+    pop = {}
+    for url in ['https://api.census.gov/data/2020/dec/pl?get=P1_001N&for=place:*&in=state:17',
+                'https://api.census.gov/data/2020/dec/dhc?get=P1_001N&for=place:*&in=state:17']:
+        try:
+            body = download(url)
+            rows = json.loads(body)
+            pop = {r[-1]: int(r[0]) for r in rows[1:]}
+            break
+        except Exception as e:
+            print('population lookup failed', url, e, body[:200] if 'body' in dir() else '')
+    if not pop:  # rank towns by land area instead
+        print('no population; labels ranked by area')
+    places['pop'] = places['PLACEFP'].map(pop).fillna(0).astype(int) if pop else (places.to_crs(PROJ).geometry.area / 1e4).round().astype(int)
     places.to_crs(4326).to_file(src / 'places.geojson', driver='GeoJSON')
     counties, _ = census_zip(lambda y: f'https://www2.census.gov/geo/tiger/GENZ{y}/shp/cb_{y}_us_county_500k.zip', cache)
     counties = counties[counties['STATEFP'].isin(NEIGHBOR_STATES)][['STATEFP', 'NAME', 'geometry']]
@@ -145,7 +151,9 @@ def label_point(geom):
 
 
 def route_label(name):
-    name = (name or '').replace('Interstate', 'I-').replace('I- ', 'I-').replace('US Hwy', 'US').strip()
+    if not isinstance(name, str):
+        return None
+    name = name.replace('Interstate', 'I-').replace('I- ', 'I-').replace('US Hwy', 'US').strip()
     for prefix in ('I-', 'US '):
         if name.startswith(prefix):
             num = name[len(prefix):].split()[0].strip('-')
@@ -258,7 +266,7 @@ def build(src):
 
             highway = []
             for _, r in roads.iloc[roads.sindex.query(ctx)].iterrows():
-                if not r['label']:
+                if not isinstance(r['label'], str):
                     continue
                 part = clip(r.geometry)
                 if part.is_empty:
