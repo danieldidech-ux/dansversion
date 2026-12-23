@@ -29,7 +29,7 @@ jobs:
       - name: Members list markup
         run: |
           curl -sS --cacert ca.pem -A 'DansVersion-ILGA-Feed/1.0' -o list.html 'https://www.ilga.gov/House/Members/List'
-          grep -n -i -c '<tr' list.html; grep -n -i 'Former Members' list.html | head -3
+          set +e; wc -c list.html; grep -i -c '<tr' list.html; grep -n -i 'Former Members' list.html | head -3; grep -n -o -i 'api/[A-Za-z/]*' list.html | sort -u | head
           grep -n -o -i '.\{0,500\}Members/Details/3347.\{0,700\}' list.html | head -2
           node --input-type=module -e "
           import {createReader} from './reader.mjs';
