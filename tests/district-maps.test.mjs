@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
-import {districtFromCard,clampView,placeLabels,memberFor,mapsApply} from '../web/classic/district-map.mjs';
+import {districtFromCard,clampView,placeLabels,memberFor,mapsApply,layerChoice} from '../web/classic/district-map.mjs';
 
 const dir=new URL('../web/classic/district-maps/',import.meta.url);
 const read=name=>JSON.parse(readFileSync(new URL(name,dir),'utf8'));
@@ -31,6 +31,10 @@ test('the view stays inside the saved area and zoom limits',()=>{
  const tall=clampView({x:900,y:0,w:2400*1.7,h:2400},extent,{0:1000,1:0,2:400,3:2400});
  assert.equal(tall.h,2400);
 });
+test('boundary overlays default to counties and remember the reader choice',()=>{
+ assert.deepEqual(layerChoice(null),{counties:true,townships:false,municipalities:false});
+ assert.deepEqual(layerChoice({townships:true,municipalities:'yes'}),{counties:true,townships:true,municipalities:false});
+});
 test('labels never overlap and the first ones win',()=>{
  const items=[{text:'Buffalo Grove',at:[100,100],size:14},{text:'Wheeling',at:[110,102],size:12},{text:'Lincolnshire',at:[100,300],size:12},{text:'Far away',at:[5000,5000],size:12}];
  const shown=placeLabels(items,{x:0,y:0,w:1000,h:1000},1);
@@ -50,6 +54,8 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
   for(const m of d.adjacent)assert.ok(d.neighbors.some(x=>x.n===m));
   const [x,y,w,h]=d.box,[ex,ey,ew,eh]=d.extent;
   assert.ok(x>=ex&&y>=ey&&x+w<=ex+ew&&y+h<=ey+eh,name+' view inside extent');
+  assert.ok(d.townships.length>0,name+' townships');
+  assert.equal(typeof d.municipal_lines,'string');
   if(chamber==='Senate')assert.deepEqual(d.house_districts,[2*n-1,2*n]);
   else assert.equal(d.senate_district,Math.ceil(n/2));
  }

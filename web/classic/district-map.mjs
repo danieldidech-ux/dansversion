@@ -7,6 +7,15 @@ import {currentAssembly} from './assembly-lifecycle.mjs';
 const PLAN_ASSEMBLIES=[103,107];
 const SVG='http://www.w3.org/2000/svg';
 const files=new Map(),views=new Map();
+// Boundary overlays the reader can turn on and off; the choice is remembered.
+export const LAYERS=[['counties','Counties',true],['townships','Townships',false],['municipalities','Municipalities',false]];
+const layerKey='ogilga:district-map-layers:v1';
+export function layerChoice(saved){
+  const out={};for(const [id,,on] of LAYERS)out[id]=typeof saved?.[id]==='boolean'?saved[id]:on;
+  return out;
+}
+function savedLayers(){try{return layerChoice(JSON.parse(localStorage.getItem(layerKey)||'null'));}catch{return layerChoice(null);}}
+function saveLayers(v){try{localStorage.setItem(layerKey,JSON.stringify(v));}catch{}}
 const ordinal=n=>n+(n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th');
 const el=(tag,attrs={},text)=>{const e=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))if(v!=null)e.setAttribute(k,v);if(text!=null)e.textContent=text;return e;};
 const html=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -61,13 +70,15 @@ async function load(chamber,district){
   return files.get(key);
 }
 
-function draw(frame,data){
+function draw(frame,data,layers){
   const key=data.chamber+'-'+data.district;
   const [ex,ey,ew,eh]=data.extent;
   const svg=el('svg',{class:'dmap-svg',role:'img','aria-label':'Map of the '+data.title+' and its surroundings',preserveAspectRatio:'xMidYMid meet'});
   svg.append(el('rect',{class:'dmap-water',x:ex,y:ey,width:ew,height:eh}));
   for(const s of data.land)svg.append(el('path',{class:s.il?'dmap-land dmap-il':'dmap-land',d:s.d}));
-  svg.append(el('path',{class:'dmap-county',d:data.county_lines}));
+  svg.append(el('path',{class:'dmap-muni dmap-layer-municipalities',d:data.municipal||''}),el('path',{class:'dmap-muni-line dmap-layer-municipalities',d:data.municipal_lines||''}));
+  svg.append(el('path',{class:'dmap-township dmap-layer-townships',d:data.township_lines||''}));
+  svg.append(el('path',{class:'dmap-county dmap-layer-counties',d:data.county_lines}));
   const neighbors=el('g',{class:'dmap-neighbors'});
   for(const n of data.neighbors){
     const member=data.chamber==='House'||data.chamber==='Senate'?memberFor(data.chamber,n.n):null;
@@ -85,12 +96,13 @@ function draw(frame,data){
 
   // Label priority: the district's own towns by population, highways, neighbors, then the rest.
   const items=[];
-  const add=(text,at,cls,size)=>items.push({text,at,cls,size});
+  const add=(text,at,cls,size,layer)=>items.push({text,at,cls,size,layer});
   for(const h of data.house_labels||[])add('House '+h.n,h.at,'dmap-l-house',13);
   data.towns.filter(t=>t.in).forEach((t,i)=>add(t.name,t.at,'dmap-l-town'+(i<4?' dmap-l-big':''),i<4?14:12.5));
   for(const r of data.roads)add(r.name,r.at,'dmap-l-road dmap-l-road-'+r.kind,11);
   for(const n of data.neighbors)if(n.adjacent)add(String(n.n),n.at,'dmap-l-neighbor',12);
-  for(const c of data.county_labels)add(c.name,c.at,'dmap-l-county',12);
+  for(const c of data.county_labels)add(c.name,c.at,'dmap-l-county',12,'counties');
+  for(const t of data.township_labels||[])add(t.name,t.at,'dmap-l-township',11.5,'townships');
   for(const t of data.towns)if(!t.in)add(t.name,t.at,'dmap-l-other',11.5);
 
   frame.replaceChildren(svg);
@@ -108,7 +120,7 @@ function draw(frame,data){
     svg.setAttribute('viewBox',[view.x,view.y,view.w,view.h].map(v=>v.toFixed(1)).join(' '));
     const unit=view.w/Math.max(1,frame.clientWidth);
     svg.style.setProperty('--u',unit);
-    const shown=placeLabels(items,view,unit);
+    const shown=placeLabels(items.filter(i=>!i.layer||layers[i.layer]),view,unit);
     labels.replaceChildren(...[...shown].map(i=>el('text',{x:i.at[0],y:i.at[1],class:i.cls,style:'font-size:'+(i.size*unit).toFixed(2)+'px'},i.text)));
     zoomOut.disabled=view.w>=Math.max(data.extent[2],data.extent[3]*view.w/view.h)-1;zoomIn.disabled=view.w<=home.w/8+1;
     frame.classList.toggle('dmap-zoomed',view.w<home.w*0.98);
@@ -126,6 +138,7 @@ function draw(frame,data){
     set(kept&&Math.abs(kept.aspect-aspect())<.01?kept:home);
   }
   layout();
+  frame.repaint=paint;
   new ResizeObserver(()=>{if(frame.isConnected)layout();}).observe(frame);
 
   // Pointer: drag to pan, two fingers or ctrl/⌘ + wheel (a trackpad pinch) to zoom,
@@ -175,6 +188,7 @@ function facts(data){
   const join=(parts)=>parts.flatMap((p,i)=>i?[', ',p]:[p]);
   const counties=data.counties;
   row(counties.length===1?'County':'Counties',...join(counties.map(c=>counties.length===1?c.name+' County'+(c.whole?' (entire county)':''):c.name+(c.whole?' (entire county)':' ('+Math.max(1,Math.round(c.share*100))+'% of district)'))));
+  if(data.townships?.length)row(data.townships.length===1?'Township':'Townships',...join(data.townships.map(t=>t.name.replace(/ Township$/,'')+(t.whole?'':' (part)'))));
   const towns=data.towns.filter(t=>t.in).map(t=>t.name+(t.part?' (part)':''));
   if(towns.length){
     const first=towns.slice(0,12);
@@ -208,11 +222,23 @@ export function districtMap(body,chamber,district){
   title.id='district-map-title';
   const frame=html('div',null,'dmap-frame');
   frame.setAttribute('aria-label','District map. Use the buttons or arrow keys to move and zoom.');
-  section.append(title,frame);
+  const layers=savedLayers();
+  const controls=html('div',null,'dmap-layers');
+  controls.setAttribute('role','group');controls.setAttribute('aria-labelledby','dmap-layers-label');
+  const caption=html('strong','Show boundaries:');caption.id='dmap-layers-label';controls.append(caption);
+  const show=()=>{for(const [id] of LAYERS)frame.classList.toggle('dmap-show-'+id,layers[id]);frame.repaint?.();};
+  for(const [id,label] of LAYERS){
+    const box=document.createElement('input');box.type='checkbox';box.id='dmap-layer-'+id;box.checked=layers[id];
+    box.onchange=()=>{layers[id]=box.checked;saveLayers(layers);show();};
+    const l=html('label');l.htmlFor=box.id;l.append(box,' '+label);controls.append(l);
+  }
+  show();
+  section.append(title,controls,frame);
   body.append(section);
   Promise.all([load(chamber,district),overview()]).then(([data,state])=>{
     if(!section.isConnected&&!body.contains(section))return;
-    draw(frame,{...data,overviewState:state.illinois,overviewBox:state.box});
+    draw(frame,{...data,overviewState:state.illinois,overviewBox:state.box},layers);
+    show();
     section.append(facts(data));
     sections.clear();sections.set(key,section);
   }).catch(()=>{frame.replaceChildren(html('p','The district map could not load.','dmap-error'));});

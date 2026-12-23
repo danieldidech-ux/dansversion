@@ -81,6 +81,12 @@ def fetch(src):
     counties, _ = census_zip(lambda y: f'https://www2.census.gov/geo/tiger/GENZ{y}/shp/cb_{y}_us_county_500k.zip', cache)
     counties = counties[counties['STATEFP'].isin(NEIGHBOR_STATES)][['STATEFP', 'NAME', 'geometry']]
     counties.to_crs(4326).to_file(src / 'counties.geojson', driver='GeoJSON')
+    # Townships (and the precincts that stand in for them in commission counties).
+    cousub, _ = census_zip(genz(IL + '_cousub'), cache)
+    keep = [c for c in ('NAME', 'NAMELSAD', 'LSAD', 'COUNTYFP') if c in cousub.columns]
+    cousub = cousub[keep + ['geometry']]
+    cousub = cousub[~cousub['NAME'].str.contains('not defined', case=False, na=True)]
+    cousub.to_crs(4326).to_file(src / 'townships.geojson', driver='GeoJSON')
     states, _ = census_zip(lambda y: f'https://www2.census.gov/geo/tiger/GENZ{y}/shp/cb_{y}_us_state_500k.zip', cache)
     states = states[states['STATEFP'].isin(NEIGHBOR_STATES)][['STATEFP', 'STUSPS', 'NAME', 'geometry']]
     states.to_crs(4326).to_file(src / 'states.geojson', driver='GeoJSON')
@@ -162,6 +168,26 @@ def route_label(name):
     return None
 
 
+def township_name(row):
+    name, full = row.get('NAME') or '', row.get('NAMELSAD') or ''
+    if full.lower().endswith(' township'):
+        return name + ' Township'
+    return full or name
+
+
+def coverage(g, layer, label):
+    """Each area of a layer the district covers, largest share first."""
+    out = []
+    for _, c in layer.iloc[layer.sindex.query(g)].iterrows():
+        inter = g.intersection(c.geometry).area
+        share = inter / g.area
+        if share >= 0.002:
+            out.append({'name': c[label], 'share': round(share, 4),
+                        'whole': c.geometry.area > 0 and inter / c.geometry.area > 0.95})
+    out.sort(key=lambda c: -c['share'])
+    return out
+
+
 def ordinal(n):
     return str(n) + ('th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th'))
 
@@ -171,6 +197,8 @@ def build(src):
     rd = lambda name: gpd.read_file(src / name).to_crs(PROJ)
     layers = {c: rd(f'{c}.geojson') for c in ('House', 'Senate')}
     places, counties, states, roads = rd('places.geojson'), rd('counties.geojson'), rd('states.geojson'), rd('roads.geojson')
+    townships = rd('townships.geojson')
+    townships['label'] = [township_name(r) for _, r in townships.iterrows()]
     vintage = json.loads((src / 'vintage.json').read_text())
     il = states[states['STATEFP'] == IL].geometry.iloc[0]
     il_counties = counties[counties['STATEFP'] == IL].copy()
@@ -241,6 +269,20 @@ def build(src):
                                   'whole': c.geometry.area > 0 and inter / c.geometry.area > 0.98})
             cover.sort(key=lambda c: -c['share'])
             county_lines = unary_union([clip(c.boundary) for c in counties.iloc[counties.sindex.query(ctx)].geometry])
+            near_twp = townships.iloc[townships.sindex.query(ctx)]
+            township_lines = unary_union([clip(t.boundary) for t in near_twp.geometry]).difference(county_lines.buffer(size * 0.002))
+            township_labels = []
+            for _, t in near_twp.iterrows():
+                part = t.geometry.intersection(view)
+                if part.is_empty or part.area < view.area * 0.012:
+                    continue
+                lp = label_point(part)
+                township_labels.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'area': part.area})
+            township_labels.sort(key=lambda t: -t.pop('area'))
+            near_munis = munis.iloc[munis.sindex.query(ctx)].geometry
+            muni_shapes = unary_union([clip(p) for p in near_munis])
+            # Separate lines too, so two towns that touch still show their shared border.
+            muni_lines = unary_union([clip(p.boundary) for p in near_munis])
             county_labels = []
             for _, c in counties.iloc[counties.sindex.query(ctx)].iterrows():
                 part = c.geometry.intersection(view)
@@ -290,6 +332,10 @@ def build(src):
                 'box': f.box(view), 'extent': f.box(ctx),
                 'district_path': f.path(simp(g)),
                 'land': land, 'neighbors': neighbors, 'adjacent': sorted(adjacent),
+                'townships': coverage(g, townships, 'label'),
+                'township_lines': f.path(township_lines.simplify(tol * 2), closed=False), 'township_labels': township_labels,
+                'municipal': f.path(simp(muni_shapes, tol * 1.5)),
+                'municipal_lines': f.path(muni_lines.simplify(tol * 1.5), closed=False),
                 'counties': cover, 'county_lines': f.path(county_lines.simplify(tol * 2), closed=False), 'county_labels': county_labels,
                 'towns': towns, 'roads': road_out,
                 'overview': state_frame.path(g.simplify(800)),

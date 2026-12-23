@@ -14,6 +14,13 @@ const [,,site,street,out]=process.argv;
   await page.locator('.dmap-facts').waitFor();
   await page.waitForTimeout(800);
   await page.locator('.dmap').screenshot({path:out+'/ogilga-map-sd30.png'});
+  // HD 59 with every boundary overlay on.
+  await page.goto(site+'?view=profile&chamber=House&id=3347');
+  await page.locator('.dmap-facts').waitFor();
+  for(const name of ['Townships','Municipalities'])await page.getByLabel(name,{exact:true}).check();
+  await page.waitForTimeout(800);
+  await page.locator('.dmap').screenshot({path:out+'/ogilga-map-hd59-all-boundaries.png'});
+  await page.evaluate(()=>localStorage.clear());
   const phone=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});
   await phone.goto(site+'?view=profile&chamber=House&id=3347');
   await phone.locator('.dmap-facts').waitFor();
