@@ -195,8 +195,13 @@ function facts(data){
 
 // Adds the map section to a member page. The section reserves its space at
 // once, so nothing on the page moves when the map arrives.
+const sections=new Map();
 export function districtMap(body,chamber,district){
   if(!district||!mapsApply())return null;
+  // When fresh data from ILGA redraws the page, the finished map moves into
+  // the new page as it is: no blank frame, and the reader keeps their place.
+  const key=chamber+'-'+district,ready=sections.get(key);
+  if(ready){body.append(ready);return ready;}
   const section=html('section',null,'dmap');
   section.setAttribute('aria-labelledby','district-map-title');
   const title=html('h2',ordinal(district)+' '+(chamber==='House'?'Representative':'Legislative')+' District','bar');
@@ -209,6 +214,7 @@ export function districtMap(body,chamber,district){
     if(!section.isConnected&&!body.contains(section))return;
     draw(frame,{...data,overviewState:state.illinois,overviewBox:state.box});
     section.append(facts(data));
+    sections.clear();sections.set(key,section);
   }).catch(()=>{frame.replaceChildren(html('p','The district map could not load.','dmap-error'));});
   return section;
 }
