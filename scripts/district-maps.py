@@ -275,7 +275,7 @@ def build(src):
             shore = unary_union([clip(s) for s in states.iloc[states.sindex.query(ctx)].geometry]).boundary
             county_lines = county_lines.difference(shore.buffer(size * 0.004))
             near_twp = townships.iloc[townships.sindex.query(ctx)]
-            township_lines = unary_union([clip(t.boundary.simplify(tol)) for t in near_twp.geometry]).difference(county_lines.buffer(size * 0.002))
+            township_lines = unary_union([clip(t.boundary.simplify(tol)) for t in near_twp.geometry]).difference(county_lines.buffer(size * 0.002)).difference(shore.buffer(size * 0.004))
             township_labels = []
             for _, t in near_twp.iterrows():
                 part = t.geometry.intersection(view)
