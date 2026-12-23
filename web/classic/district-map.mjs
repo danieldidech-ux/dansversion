@@ -9,8 +9,8 @@ const SVG='http://www.w3.org/2000/svg';
 const files=new Map(),views=new Map();
 // Boundary overlays the reader can turn on and off; the choice is remembered.
 export const LAYERS=[['counties','Counties',true],['townships','Townships',false],['municipalities','Municipalities',false],
-  ['federal','Interstates and U.S. highways',false],['state','State routes',false],['county','County highways',false]];
-const ROAD_LAYERS=new Set(['federal','state','county']);
+  ['federal','Interstates and U.S. highways',false],['state','State routes',false]];
+const ROAD_LAYERS=new Set(['federal','state']);
 const layerKey='ogilga:district-map-layers:v1';
 export function layerChoice(saved){
   const out={};for(const [id,,on] of LAYERS)out[id]=typeof saved?.[id]==='boolean'?saved[id]:on;
@@ -116,11 +116,10 @@ function draw(frame,data,layers){
   frame.addRoads=list=>{
     if(roadsAdded)return;roadsAdded=true;
     for(const r of list)roadGroup.append(el('path',{class:'dmap-road dmap-road-'+r.kind+(r.interstate?' dmap-interstate':'')+' dmap-layer-'+r.kind,d:r.d}));
-    // Highway labels outrank neighbors and boundaries; county roads come last.
-    const major=list.filter(r=>r.kind!=='county').map(r=>({text:r.name,at:r.at,cls:'dmap-l-road dmap-l-road-'+r.kind,size:11,layer:r.kind}));
-    const minor=list.filter(r=>r.kind==='county').map(r=>({text:r.name,at:r.at,cls:'dmap-l-road dmap-l-road-county',size:10.5,layer:'county'}));
-    items.splice(items.findIndex(i=>i.cls==='dmap-l-neighbor')>=0?items.findIndex(i=>i.cls==='dmap-l-neighbor'):items.length,0,...major);
-    items.push(...minor);
+    // Highway labels outrank neighbors and boundaries.
+    const major=list.map(r=>({text:r.name,at:r.at,cls:'dmap-l-road dmap-l-road-'+r.kind,size:11,layer:r.kind}));
+    const at=items.findIndex(i=>i.cls==='dmap-l-neighbor');
+    items.splice(at>=0?at:items.length,0,...major);
     frame.repaint?.();
   };
 
