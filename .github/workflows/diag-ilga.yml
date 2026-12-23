@@ -1,0 +1,28 @@
+name: diag-ilga
+on:
+  push:
+    branches: [diag/ilga-service]
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Fetch member page
+        run: |
+          curl -sS -A 'DansVersion-ILGA-Feed/1.0' -H 'accept: text/html' -o page.html -w 'status %{http_code} size %{size_download} type %{content_type}\n' 'https://www.ilga.gov/House/Members/Details/3347?Primary=True'
+          grep -n -o '.\{0,300\}member-photo.\{0,600\}' page.html | head -5 || true
+          echo ----
+          grep -n -o '.\{0,400\}Present.\{0,200\}' page.html | head -5 || true
+          echo ----
+          grep -n -o '<title>[^<]*' page.html
+      - name: Run reader
+        run: |
+          node --input-type=module -e "
+          import {createReader} from './reader.mjs';
+          import {readFileSync} from 'node:fs';
+          const html=readFileSync('page.html','utf8');
+          const r=createReader(async url=>({html,officialUrl:url,retrievedAt:new Date().toISOString()}));
+          try{console.log(JSON.stringify(await r.service('https://www.ilga.gov/House/Members/Details/3347')))}catch(e){console.log('ERROR',e.message)}
+          "
