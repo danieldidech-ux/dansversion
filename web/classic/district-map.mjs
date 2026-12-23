@@ -203,7 +203,7 @@ function facts(data){
   if(data.chamber==='Senate')row('House districts',...join(data.house_districts.map(n=>link('House',n))));
   row('Bordering districts',...join(data.adjacent.map(n=>link(data.chamber,n))));
   row('Area',data.area_sq_mi.toLocaleString('en-US')+' square miles');
-  box.append(html('p','District lines: '+data.source.plan+'. Map from '+data.source.data+'; county lines, municipalities and highways from the same source.','dmap-source'));
+  box.append(html('p','District lines: '+data.source.plan+'. Map from '+data.source.data+'; county, township and municipal lines and highways from the same source.','dmap-source'));
   return box;
 }
 

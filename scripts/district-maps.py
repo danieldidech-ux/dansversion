@@ -183,7 +183,7 @@ def coverage(g, layer, label):
     for _, c in layer.iloc[layer.sindex.query(g)].iterrows():
         inter = g.intersection(c.geometry).area
         share = inter / g.area
-        if share >= 0.002:
+        if share >= 0.01:  # smaller overlaps are mostly where generalized lines disagree
             out.append({'name': c[label], 'share': round(share, 4),
                         'whole': c.geometry.area > 0 and inter / c.geometry.area > 0.95})
     out.sort(key=lambda c: -c['share'])
