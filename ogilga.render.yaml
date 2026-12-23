@@ -16,6 +16,10 @@ services:
         value: public, max-age=86400, stale-while-revalidate=2592000
       # A preserved journal or transcript file never changes once saved
       # (capture-records.mjs verifies its checksum and never rewrites it).
+      # Saved district maps change only when the maps are rebuilt.
+      - path: /district-maps/*
+        name: Cache-Control
+        value: public, max-age=86400, stale-while-revalidate=2592000
       - path: /records/files/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
