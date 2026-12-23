@@ -31,3 +31,14 @@ jobs:
           for u in 'House/Members/Details/3347?Primary=True' 'House/Members/Details/3347' 'House/Members/List' 'Senate/Members/Details/3378?Primary=True'; do
             for i in 1 2; do curl -sS --cacert ca.pem -A 'DansVersion-ILGA-Feed/1.0' -o /dev/null -w "$u status %{http_code} size %{size_download} time %{time_total} ttfb %{time_starttransfer}\n" "https://www.ilga.gov/$u"; done
           done
+      - name: Query the feed API
+        run: |
+          export ILGA_FEED_TOKEN="$(openssl rand -hex 32)"
+          PORT=10009 node feed.mjs > feed.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
+          for r in 'members?chamber=House' 'service?chamber=House&id=3347' 'service?chamber=House&id=3347' 'service?chamber=Senate&id=3378'; do
+            echo "== $r"; curl -sS -m 70 -w "\nstatus %{http_code} time %{time_total}\n" "http://127.0.0.1:10009/classic/api/$r" | tail -c 600; echo
+          done
+          curl -sS -H "authorization: Bearer $ILGA_FEED_TOKEN" "http://127.0.0.1:10009/member-service?url=https://www.ilga.gov/House/Members/Details/3347" | head -c 600; echo
+          curl -sS -H "authorization: Bearer $ILGA_FEED_TOKEN" "http://127.0.0.1:10009/status"; echo
+          cat feed.log | tail -40
