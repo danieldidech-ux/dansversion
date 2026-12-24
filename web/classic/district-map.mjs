@@ -350,7 +350,6 @@ function facts(data,frame,section){
       // A quieter note after the name, such as a township's county.
       const sub=note?.(r);if(sub)name.append(' ',html('span','('+sub+')','dmap-sub'));
       if(r.whole&&counted){const w=html('span','all','dmap-whole');w.title='The whole '+one.toLowerCase()+' is in this district';name.append(' ',w);}
-      if(r.former){const w=html('span','former','dmap-former');w.title='Dissolved in '+r.former+'; the municipality took over its duties. The Census still counts it as a township.';name.append(' ',w);}
       tr.append(name);
       if(counted&&r.pop===0&&r.acres!=null)name.append(html('span',' no residents · '+people(r.acres)+' acres','dmap-empty'));
       if(counted){tr.append(html('td',r.pop!=null?people(r.pop):'—','dmap-num'),html('td',shown?shown[i]:r.pop?percent(r.pop_share):'—','dmap-num'));}

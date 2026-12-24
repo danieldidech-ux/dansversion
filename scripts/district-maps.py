@@ -138,10 +138,9 @@ COTERMINOUS_TOWNSHIPS = {'Oak Park village': 'Oak Park Township', 'Cicero town':
 
 # Townships that shared their borders with a city or village and were later dissolved, the city
 # or village taking over their duties. The Census still keeps each as a county subdivision under
-# the municipality's name, so their residents are counted here as the township, marked former.
+# the municipality's name, so their residents are counted here as the township.
 FORMER_TOWNSHIPS = {'Evanston city': ('Evanston Township', 2014), 'Belleville city': ('Belleville Township', 2017),
                     'Godfrey village': ('Godfrey Township', 2019), 'West Peoria city': ('West Peoria Township', 2021)}
-FORMER_YEAR = {label: year for label, year in FORMER_TOWNSHIPS.values()}
 
 
 def township_label(namelsad, name):
@@ -400,8 +399,7 @@ def build(src):
             label = {'ward': lambda v: int(v), 'place': lambda v: place_names.get(v, v), 'township': lambda v: v.split('|')[0]}.get(key, lambda v: v)(name)
             # With no residents, say how much ground it shares (acres, from today's lines).
             empty = {'acres': round(overlap.get((chamber_key, n_key, key, name), r['aland']) / 4046.86)} if r['pop'] <= 0 else {}
-            former = {'former': FORMER_YEAR[label]} if key == 'township' and label in FORMER_YEAR else {}
-            rows.append({'name': label, **empty, **former, **({'key': name} if key in ('place', 'township') else {}),
+            rows.append({'name': label, **empty, **({'key': name} if key in ('place', 'township') else {}),
                          **({'county': name.split('|')[1]} if key == 'township' else {}), 'pop': int(r['pop']),
                          'pop_share': round(r['pop'] / district_pop, 4) if district_pop else 0,
                          'share': round(r['aland'] / district_land, 4) if district_land else 0,
