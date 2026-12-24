@@ -331,22 +331,37 @@ function committeeAssignments(source,base) {
 function profile(body,doc,base,chamber,id,primary) {
   const card=doc.querySelector('.member-photo')?.parentElement || doc.querySelector('h5')?.parentElement;
   if (!card) throw Error('No profile');
+  // Layout: a summary card on top, then the district map beside the offices and
+  // contacts on wide screens, then the biography and the longer lists.
+  const hero=node('div');hero.className='mp-hero';
   const photo=official(card.querySelector('img')?.getAttribute('src'),base);
-  if (photo) {const img=document.createElement('img');img.src=photo.href;img.alt='';body.append(img);}
-  for (const p of card.querySelectorAll('p')) body.append(node('p',clean(p.textContent)));
-  districtMap(body,chamber,districtFromCard([...card.querySelectorAll('p')].map(p=>clean(p.textContent))));
+  if (photo) {const img=document.createElement('img');img.src=photo.href;img.alt='';hero.append(img);}
+  const facts=node('div');facts.className='mp-facts';
+  for (const p of card.querySelectorAll('p')) facts.append(node('p',clean(p.textContent)));
+  hero.append(facts);body.append(hero);
+  const grid=node('div');grid.className='mp-grid';
+  const main=node('div');main.className='mp-main';
+  const aside=node('div');aside.className='mp-aside';
+  grid.append(main,aside);body.append(grid);
+  districtMap(main,chamber,districtFromCard([...card.querySelectorAll('p')].map(p=>clean(p.textContent))));
   // Leadership titles replace 'Member Details' in ILGA's card heading.
   const contact=doc.querySelector('.member-info-col') || [...doc.querySelectorAll('h3')].find(h=>clean(h.textContent)==='Member Details')?.parentElement;
+  let bio=null;
   for (const row of contact?.querySelectorAll('.card-body > .row') || []) {
     const heading=row.querySelector('.fw-bold,h3'),details=row.querySelector('.col-sm-8,p');
     if (!heading || !details) continue;
     const label=clean(heading.textContent),block=node('section');
     block.append(bar(label.replace(/:$/,'')));
-    const content=node('div');cellContents(content,details,base);block.append(content);body.append(block);
+    const content=node('div');cellContents(content,details,base);block.append(content);
+    if (/^Biography/i.test(label)) {block.className='mp-bio';bio=block;}
+    else {block.className='mp-card';aside.append(block);}
   }
+  // Without a map the offices fill the page width.
+  if (!main.childElementCount) grid.classList.add('mp-nomap');
+  if (bio) body.append(bio);
   for (const [label,selector] of [['Committee assignments','#pane-Committees'],['Sponsored legislation','#pane-Bills']]) {
     const source=doc.querySelector(selector+' table') || tables(doc).find(t=>label==='Committee assignments'?/Committee\s+Code/i.test(clean(t.rows[0]?.textContent)):/Bill #/i.test(t.rows[0]?.textContent));
-    const details=node('details');details.append(node('summary',label));
+    const details=node('details');details.className='mp-more';details.append(node('summary',label));
     if (label==='Sponsored legislation') {
       details.open=primary;
       details.append(link(primary?'Show all sponsored bills':'Show primary sponsorships',href({view:'profile',chamber,id,...(primary?{}:{primary:1})})));
