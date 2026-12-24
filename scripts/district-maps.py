@@ -310,19 +310,22 @@ def build(src):
             county_lines = county_lines.difference(shore.buffer(size * 0.004))
             near_twp = townships.iloc[townships.sindex.query(ctx)]
             township_lines = unary_union([clip(t.boundary.simplify(tol)) for t in near_twp.geometry]).difference(county_lines.buffer(size * 0.002)).difference(shore.buffer(size * 0.004))
-            # The district's own townships come first, each labeled inside its part of the district;
-            # other townships in view follow, labeled in the part the map shows.
+            # The district's own townships come first; every label sits at the center of the whole
+            # township, or at the center of the part the map shows when that center is off the map.
+            def twp_point(geom):
+                lp = label_point(geom)
+                return lp if view.contains(lp) else label_point(geom.intersection(view))
             own_twp, other_twp = [], []
             for _, t in near_twp.iterrows():
                 inside = g.intersection(t.geometry)
                 if not inside.is_empty and real_overlap(inside, inside.area / g.area):
-                    lp = label_point(inside)
+                    lp = twp_point(t.geometry)
                     own_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'in': True, 'area': inside.area})
                     continue
                 part = t.geometry.intersection(view)
                 if part.is_empty or part.area < view.area * 0.012:
                     continue
-                lp = label_point(part)
+                lp = twp_point(t.geometry)
                 other_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'area': part.area})
             township_labels = sorted(own_twp, key=lambda t: -t['area']) + sorted(other_twp, key=lambda t: -t['area'])
             for t in township_labels:
