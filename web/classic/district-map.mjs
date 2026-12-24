@@ -384,9 +384,9 @@ function facts(data,frame,section){
   const other=data.township_other||{};
   const twpExtras=counted?[other.chicago&&{label:'City of Chicago (by ward'+(data.wards?.length?', below)':')'),...other.chicago},
     other.none&&{label:'No township (commission county)',...other.none}].filter(Boolean):[];
-  // In a district of more than one county, each township shows its county in grey.
+  // In a district of more than one county, each township shows its county's name in grey.
   const manyCounties=data.counties.length>1;
-  table('Townships','Township','township',twps,{label:r=>r.name.replace(/ Township$/,''),note:r=>r.county&&(manyCounties||dup(r.name))?r.county+' County':'',extras:twpExtras,total:counted});
+  table('Townships','Township','township',twps,{label:r=>r.name.replace(/ Township$/,''),note:r=>r.county&&(manyCounties||dup(r.name))?r.county:'',extras:twpExtras,total:counted});
   if(data.wards?.length)table('Chicago wards','Ward','ward',data.wards.map(w=>({...w,name:w.ward})),{label:r=>'Ward '+r.name});
   const muniExtras=counted&&data.unincorporated?.pop?[{label:'Unincorporated areas',...data.unincorporated}]:[];
   table('Municipalities','Municipality','municipality',munis,{extras:muniExtras,total:counted});
