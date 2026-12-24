@@ -331,18 +331,19 @@ function committeeAssignments(source,base) {
 function profile(body,doc,base,chamber,id,primary) {
   const card=doc.querySelector('.member-photo')?.parentElement || doc.querySelector('h5')?.parentElement;
   if (!card) throw Error('No profile');
-  // Layout: one summary box on top with the photo, role and district, then the
-  // offices, contact info and associated legislators; the district map below it;
-  // then the biography and the longer lists.
+  // Layout: one summary box on top with the photo, role, district and the
+  // member's name; the offices, contact info and associated legislators under
+  // their own heading; the district map; then the biography and longer lists.
   const hero=node('div');hero.className='mp-hero';
-  const head=node('div');head.className='mp-head';
   const photo=official(card.querySelector('img')?.getAttribute('src'),base);
-  if (photo) {const img=document.createElement('img');img.src=photo.href;img.alt='';head.append(img);}
+  if (photo) {const img=document.createElement('img');img.src=photo.href;img.alt='';hero.append(img);}
   const facts=node('div');facts.className='mp-facts';
   for (const p of card.querySelectorAll('p')) facts.append(node('p',clean(p.textContent)));
-  head.append(facts);hero.append(head);
+  const name=node('div');name.className='mp-name';
+  hero.append(facts,name);body.append(hero);
   const contacts=node('div');contacts.className='mp-contacts';
-  hero.append(contacts);body.append(hero);
+  const offices=node('div');offices.className='mp-offices';
+  offices.append(bar('Offices and contact'),contacts);body.append(offices);
   // Leadership titles replace 'Member Details' in ILGA's card heading.
   const contact=doc.querySelector('.member-info-col') || [...doc.querySelectorAll('h3')].find(h=>clean(h.textContent)==='Member Details')?.parentElement;
   let bio=null;
@@ -354,7 +355,7 @@ function profile(body,doc,base,chamber,id,primary) {
     if (/^Biography/i.test(label)) {block.className='mp-bio';block.append(bar(label),content);bio=block;}
     else {const h=node('h2',label);h.className='mp-label';block.className='mp-contact';block.append(h,content);contacts.append(block);}
   }
-  if (!contacts.childElementCount) contacts.remove();
+  if (!contacts.childElementCount) offices.remove();
   districtMap(body,chamber,districtFromCard([...card.querySelectorAll('p')].map(p=>clean(p.textContent))));
   if (bio) body.append(bio);
   for (const [label,selector] of [['Committee assignments','#pane-Committees'],['Sponsored legislation','#pane-Bills']]) {
@@ -397,6 +398,14 @@ export async function mountChamber(root,params) {
       if (view==='rules') rules(content,doc,data.officialUrl);
       if (view==='profile') profile(content,doc,data.officialUrl,chamber,id,params.get('primary')==='1');
       body.replaceChildren(content);
+      // On member pages the name and General Assembly sit inside the summary box.
+      const slot=view==='profile'&&body.querySelector('.mp-name');
+      if (slot) {
+        const [who,ga]=title.textContent.split(/\s+-\s+(?=\d+\w*\s+General Assembly)/);
+        title.replaceChildren(node('span',who));
+        if (ga) {const g=node('span',ga);g.className='mp-ga';title.append(g);}
+        slot.append(title);
+      }
       live?.paint();
       if (view==='profile' && location.hash==='#committee-assignments') body.querySelector('#committee-assignments')?.scrollIntoView();
       status.replaceChildren(timestamp(data),' · ',link('Official ILGA source',data.officialUrl));
