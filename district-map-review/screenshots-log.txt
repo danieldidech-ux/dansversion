@@ -1,8 +1,9 @@
 hd59-desktop ok: Population108,549 | Land area38.2 sq mi | Counties2 | Municipalities12 | Senate district30 · Adriane L. Johnson
 hd59-ipad-standard ok: Population108,549 | Land area38.2 sq mi | Counties2 | Municipalities12 | Senate district30 · Adriane L. Johnson
 hd59-phone ok: Population108,549 | Land area38.2 sq mi | Counties2 | Municipalities12 | Senate district30 · Adriane L. Johnson
-hd59-desktop-pick-buffalo-grove failed: locator.click: Timeout 60000ms exceeded.
+hd59-desktop-pick-buffalo-grove ok: Population108,549 | Land area38.2 sq mi | Counties2 | Municipalities12 | Senate district30 · Adriane L. Johnson
+hd59-ipad-pick-vernon-township ok: Population108,549 | Land area38.2 sq mi | Counties2 | Municipalities12 | Senate district30 · Adriane L. Johnson
 hd59-ipad-full-screen ok: Population108,549 | Land area38.2 sq mi | Counties2 | Municipalities12 | Senate district30 · Adriane L. Johnson
-hd26-chicago-ipad-detailed ok: Population108,741 | Land area7.1 sq mi | County1 | Municipality1 | Senate district13 · Robert Peters
+hd26-chicago-ipad-detailed ok: Population108,741 | Land area7.1 sq mi | County1 | Chicago wards10 | Senate district13 · Robert Peters
 sd51-downstate-desktop-standard ok: Population217,169 | Land area5,118.6 sq mi | Counties13 | Municipalities81 | House districts101 · Chris Miller, 102 · Adam M. Niemerg
 hd118-phone-standard ok: Population108,520 | Land area1,244.4 sq mi | Counties5 | Municipalities35 | Senate district59 · Paul Jacobs
