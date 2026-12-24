@@ -56,6 +56,15 @@ const [,,site,street,out]=process.argv;
   await phone.locator('.dmap-facts').waitFor();
   await phone.waitForTimeout(800);
   await phone.locator('.dmap').screenshot({path:out+'/ogilga-map-hd59-phone.png'});
+  // Whole member pages at desktop, iPad and phone widths, for the page layout.
+  for(const [name,viewport,extra] of [['desktop',{width:1280,height:1000},{}],['ipad',{width:820,height:1180},{isMobile:true,hasTouch:true}],['phone',{width:390,height:844},{isMobile:true,hasTouch:true}]]){
+    const p=await browser.newPage({viewport,deviceScaleFactor:2,...extra});
+    await p.goto(site+'?view=profile&chamber=House&id=3347');
+    await p.locator('.dmap-facts').waitFor();
+    await p.waitForTimeout(1200);
+    await p.screenshot({path:out+'/member-page-'+name+'.png',fullPage:true});
+    await p.close();
+  }
   const s=await browser.newPage({viewport:{width:850,height:500},deviceScaleFactor:2});
   await s.goto(street);
   await s.waitForFunction(()=>document.body.dataset.ready==='1');
