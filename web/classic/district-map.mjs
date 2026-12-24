@@ -120,6 +120,7 @@ function draw(frame,data,layers){
     const major=list.map(r=>({text:r.name,at:r.at,cls:'dmap-l-road dmap-l-road-'+r.kind,size:11,layer:r.kind}));
     const at=items.findIndex(i=>i.cls==='dmap-l-neighbor');
     items.splice(at>=0?at:items.length,0,...major);
+    if(!layers.municipalities)frame.hideTip?.();
     frame.repaint?.();
   };
 
@@ -192,29 +193,29 @@ function draw(frame,data,layers){
   svg.addEventListener('click',e=>{if(moved>6){e.preventDefault();moved=0;}},true);
   svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(Math.exp(e.deltaY*0.01),...toMap(e.clientX,e.clientY));},{passive:false});
   svg.addEventListener('dblclick',e=>{e.preventDefault();zoom(1/1.8,...toMap(e.clientX,e.clientY));});
-  // What is under the pointer: the town, and which district it is in.
+  // Town names show only while the Municipalities layer is on, and name the town alone.
+  const townsOn=()=>frame.classList.contains('dmap-show-municipalities');
   function hideTip(){tip.hidden=true;hot?.classList.remove('dmap-hot');hot=null;}
-  function showTip(cx,cy,withLink){
+  function townAt(cx,cy){
+    if(!townsOn())return null;
     const [x,y]=toMap(cx,cy),p=new DOMPoint(x,y);
-    const town=[...munis.children].find(m=>m.isPointInFill(p));
-    const near=own.isPointInFill(p)?null:[...neighbors.querySelectorAll('.dmap-neighbor')].find(n=>n.isPointInFill(p));
-    hot?.classList.remove('dmap-hot');hot=town||null;hot?.classList.add('dmap-hot');
-    const lines=[html('strong',town?town.townName:'Unincorporated area')];
-    if(near){
-      const d=near.district,line=html('span',d.label+(d.member?' · '+d.member.name:''));
-      if(withLink){const a=html('a','Open');a.href=d.href;line.append(' ',a);}
-      lines.push(line);
-    }else if(own.isPointInFill(p))lines.push(html('span',data.title));
-    tip.replaceChildren(...lines);tip.hidden=false;
+    return [...munis.children].find(m=>m.isPointInFill(p))||null;
+  }
+  function showTip(cx,cy){
+    const town=townAt(cx,cy);
+    if(!town)return hideTip();
+    hot?.classList.remove('dmap-hot');hot=town;hot.classList.add('dmap-hot');
+    tip.replaceChildren(html('strong',town.townName));tip.hidden=false;
     const r=frame.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
     tip.style.left=Math.min(r.width-w-6,Math.max(6,cx-r.left-w/2))+'px';
     tip.style.top=(cy-r.top-h-14<6?cy-r.top+18:cy-r.top-h-14)+'px';
   }
+  frame.hideTip=hideTip;
   svg.addEventListener('pointerdown',e=>{pointerType=e.pointerType;moved=0;},true);
-  svg.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)showTip(e.clientX,e.clientY,false);});
+  svg.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)showTip(e.clientX,e.clientY);});
   svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideTip();});
-  // On a touch screen a tap names the town; the tip's Open link goes to a bordering district.
-  svg.addEventListener('click',e=>{if(pointerType!=='mouse'&&moved<=6){e.preventDefault();showTip(e.clientX,e.clientY,true);}});
+  // On a touch screen a tap on a town names it; anywhere else a tap works as a click.
+  svg.addEventListener('click',e=>{if(pointerType!=='mouse'&&moved<=6&&townAt(e.clientX,e.clientY)){e.preventDefault();showTip(e.clientX,e.clientY);}});
   frame.tabIndex=0;
   frame.addEventListener('keydown',e=>{
     if(e.target!==frame)return;
@@ -277,6 +278,7 @@ export function districtMap(body,chamber,district){
   const show=()=>{
     for(const [id] of LAYERS)frame.classList.toggle('dmap-show-'+id,layers[id]);
     if(frame.addRoads&&[...ROAD_LAYERS].some(id=>layers[id]))loadRoads(chamber,district).then(r=>frame.addRoads(r.roads)).catch(()=>{});
+    if(!layers.municipalities)frame.hideTip?.();
     frame.repaint?.();
   };
   let roadRow=null;
@@ -295,7 +297,7 @@ export function districtMap(body,chamber,district){
   item('district','This district');
   item('neighbor','Bordering districts');
   show();
-  const hint=html('p','Point at or tap the map to see town names. Click a bordering district to open its member page.','dmap-hint');
+  const hint=html('p','With Municipalities on, point at or tap a town to see its name. Click a bordering district to open its member page.','dmap-hint');
   section.append(title,controls,roadRow,frame,legend,hint);
   body.append(section);
   Promise.all([load(chamber,district),overview()]).then(([data,state])=>{
