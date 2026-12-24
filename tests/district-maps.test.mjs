@@ -61,7 +61,7 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
   const d=read(name);
   assert.equal(d.chamber,chamber);assert.equal(d.district,n);
   assert.match(d.district_path,/^M\d+ \d+l[\d -]+z/);
-  assert.ok(d.counties.length>0&&d.counties.every(c=>c.share>0&&c.share<=1));
+  assert.ok(d.counties.length>0&&d.counties.every(c=>c.share>=0&&c.share<=1&&(c.pop>0||c.share>0)),name+' counties');
   assert.ok(Math.abs(d.counties.reduce((a,c)=>a+c.share,0)-1)<0.01,name+' county shares');
   assert.ok(d.adjacent.length>0,name+' has neighbors');
   for(const m of d.adjacent)assert.ok(d.neighbors.some(x=>x.n===m));

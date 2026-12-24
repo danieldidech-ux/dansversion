@@ -383,7 +383,7 @@ def build(src):
                 m2 = overlap.get((chamber_key, n_key, key, name), 0)
                 if not ((r['pop'] > 0 and m2 >= 5_000) or m2 >= 250_000):
                     continue
-            elif key == 'ward' and r['pop'] <= 0 and r['aland'] < 250_000:
+            elif key in ('ward', 'county') and r['pop'] <= 0 and r['aland'] < 250_000:
                 continue
             t = totals[key].loc[name]
             label = {'ward': lambda v: int(v), 'place': lambda v: place_names.get(v, v), 'township': lambda v: v.split('|')[0]}.get(key, lambda v: v)(name)
