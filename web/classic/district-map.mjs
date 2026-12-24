@@ -108,9 +108,11 @@ function fitHome(box,aspect){
   return {x,y,w,h};
 }
 
+// Map files carry the same build version as this module, so a new build never shows last build's maps.
+const dataUrl=name=>new URL('./district-maps/'+name+'.json'+new URL(import.meta.url).search,import.meta.url);
 async function load(chamber,district){
   const key=chamber+'-'+district;
-  if(!files.has(key))files.set(key,fetch(new URL('./district-maps/'+key+'.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('No map');return r.json();}).catch(e=>{files.delete(key);throw e;}));
+  if(!files.has(key))files.set(key,fetch(dataUrl(key)).then(r=>{if(!r.ok)throw Error('No map');return r.json();}).catch(e=>{files.delete(key);throw e;}));
   return files.get(key);
 }
 
@@ -490,4 +492,4 @@ export function districtMap(body,chamber,district){
 }
 function loadRoads(chamber,district){return load(chamber,district+'-roads');}
 let state;
-function overview(){return state||=fetch(new URL('./district-maps/overview.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('No overview');return r.json();}).catch(e=>{state=null;throw e;});}
+function overview(){return state||=fetch(dataUrl('overview')).then(r=>{if(!r.ok)throw Error('No overview');return r.json();}).catch(e=>{state=null;throw e;});}
