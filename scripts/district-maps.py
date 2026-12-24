@@ -10,6 +10,7 @@ legislative district files. Counties, municipalities, neighboring states and
 the main highways give each map its bearings. Everything is projected and
 simplified here, so a member page only draws ready-made SVG paths.
 """
+import os
 import json, math, sys, urllib.request, zipfile, io
 from pathlib import Path
 
@@ -285,14 +286,28 @@ def build(src):
             county_lines = county_lines.difference(shore.buffer(size * 0.004))
             near_twp = townships.iloc[townships.sindex.query(ctx)]
             township_lines = unary_union([clip(t.boundary.simplify(tol)) for t in near_twp.geometry]).difference(county_lines.buffer(size * 0.002)).difference(shore.buffer(size * 0.004))
-            township_labels = []
+            # The district's own townships come first, each labeled inside its part of the district;
+            # other townships in view follow, labeled in the part the map shows.
+            own_twp, other_twp = [], []
             for _, t in near_twp.iterrows():
+                inside = g.intersection(t.geometry)
+                if not inside.is_empty and inside.area / g.area >= 0.01:
+                    lp = label_point(inside)
+                    own_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'in': True, 'area': inside.area})
+                    continue
                 part = t.geometry.intersection(view)
                 if part.is_empty or part.area < view.area * 0.012:
                     continue
                 lp = label_point(part)
-                township_labels.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'area': part.area})
-            township_labels.sort(key=lambda t: -t.pop('area'))
+                other_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'area': part.area})
+            township_labels = sorted(own_twp, key=lambda t: -t['area']) + sorted(other_twp, key=lambda t: -t['area'])
+            for t in township_labels:
+                t.pop('area')
+            if os.environ.get('DEBUG_DISTRICT') == f'{chamber}-{n}':
+                for _, t in near_twp.iterrows():
+                    share = g.intersection(t.geometry).area / g.area
+                    if share > 0:
+                        print(f'{chamber} {n} township {t["label"]}: {share:.5f} of district')
             # Each municipality as its own shape, so two towns that touch still show their shared border.
             muni_shapes = []
             for _, p in munis.iloc[munis.sindex.query(ctx)].iterrows():

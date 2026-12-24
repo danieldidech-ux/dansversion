@@ -55,6 +55,11 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
   const [x,y,w,h]=d.box,[ex,ey,ew,eh]=d.extent;
   assert.ok(x>=ex&&y>=ey&&x+w<=ex+ew&&y+h<=ey+eh,name+' view inside extent');
   assert.ok(d.townships.length>0,name+' townships');
+  // Every township the district covers gets its own label, placed inside the district's box.
+  const own=d.township_labels.filter(t=>t.in);
+  assert.deepEqual(own.map(t=>t.name).sort(),d.townships.map(t=>t.name).sort(),name+' own township labels');
+  assert.ok(own.every(t=>t.at[0]>=x&&t.at[0]<=x+w&&t.at[1]>=y&&t.at[1]<=y+h),name+' own township labels inside');
+  assert.ok(d.township_labels.findIndex(t=>!t.in)<0||d.township_labels.findIndex(t=>!t.in)>=own.length,name+' own townships first');
   const roads=read(chamber+'-'+n+'-roads.json').roads;
   assert.ok(roads.length>0&&roads.every(r=>['federal','state'].includes(r.kind)),name+' road kinds');
   assert.ok(Array.isArray(d.municipal)&&d.municipal.every(m=>m.name&&/^M/.test(m.d)));

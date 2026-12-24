@@ -103,14 +103,17 @@ function draw(frame,data,layers){
   const labels=el('g',{class:'dmap-labels','aria-hidden':'true'});
   svg.append(labels);
 
-  // Label priority: House districts (Senate maps), highways, neighbors, then boundaries.
+  // Label priority: House districts (Senate maps), the district's own townships, neighbors, then other boundaries.
   // Town names are not printed on the map; they appear when the reader points at a town.
   const items=[];
   const add=(text,at,cls,size,layer)=>items.push({text,at,cls,size,layer});
+  const twp=t=>add(t.name.replace(/ Township$/,' Twp.'),t.at,'dmap-l-township',11.5,'townships');
   for(const h of data.house_labels||[])add('House '+h.n,h.at,'dmap-l-house',13);
+  // The district's own townships outrank everything but House districts, so they always show.
+  for(const t of data.township_labels||[])if(t.in)twp(t);
   for(const n of data.neighbors)if(n.adjacent)add(short+n.n,n.at,'dmap-l-neighbor',11.5);
   for(const c of data.county_labels)add(c.name.replace(/ Co\.$/,' County').toUpperCase(),c.at,'dmap-l-county',11.5,'counties');
-  for(const t of data.township_labels||[])add(t.name.replace(/ Township$/,' Twp.'),t.at,'dmap-l-township',11.5,'townships');
+  for(const t of data.township_labels||[])if(!t.in)twp(t);
   // Roads arrive in their own file the first time a road toggle is turned on.
   let roadsAdded=false;
   frame.addRoads=list=>{

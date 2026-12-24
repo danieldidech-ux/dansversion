@@ -27,6 +27,7 @@ jobs:
       - name: Download Census boundary files
         run: python scripts/district-maps.py fetch /tmp/district-sources
       - name: Build maps
+        env: {DEBUG_DISTRICT: House-59}
         run: python scripts/district-maps.py build /tmp/district-sources
       - name: Check maps
         run: node --test tests/district-maps.test.mjs
