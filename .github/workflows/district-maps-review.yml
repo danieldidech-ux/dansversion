@@ -1,0 +1,58 @@
+name: District map review build
+# Test branch only: rebuilds the saved maps with exact Census block counts, writes an audit
+# against the live maps, and takes review screenshots. Nothing here deploys.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['review/district-maps-fresh-eyes']
+    paths: ['scripts/district-maps.py', 'scripts/district-map-review/**', 'web/classic/district-map.mjs', 'web/classic/index.html', '.github/workflows/district-maps-review.yml']
+permissions:
+  contents: write
+concurrency:
+  group: district-maps-review
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python -m pip install geopandas==1.1.1 shapely==2.1.1 pyogrio==0.11.1 pyproj==3.7.1
+      - name: Keep the live maps for the audit
+        run: git fetch --depth=1 origin main && mkdir -p /tmp/live-maps && git archive FETCH_HEAD web/classic/district-maps | tar -x -C /tmp/live-maps
+      - name: Download Census files
+        run: python scripts/district-maps.py fetch /tmp/district-sources
+      - name: Build maps
+        run: python scripts/district-maps.py build /tmp/district-sources
+      - name: Audit against the live maps
+        run: python scripts/district-maps.py audit /tmp/district-sources /tmp/live-maps/web/classic/district-maps district-map-review/audit.md
+      - name: Check maps
+        run: node --test tests/district-maps.test.mjs
+      - name: Screenshots
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --only-shell chromium
+          export ILGA_FEED_TOKEN="$(openssl rand -hex 32)"
+          PORT=10009 node feed.mjs &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
+          mkdir -p district-map-review
+          node scripts/district-map-review/shoot.cjs http://127.0.0.1:10009/classic/ district-map-review
+      - name: Save maps and review files
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/classic/district-maps district-map-review || true
+          if ! git diff --cached --quiet; then
+            git commit -m 'Rebuild district maps with Census block counts; review audit and screenshots'
+            git pull --rebase
+            git push
+          fi

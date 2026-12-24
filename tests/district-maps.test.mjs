@@ -54,7 +54,13 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
   for(const m of d.adjacent)assert.ok(d.neighbors.some(x=>x.n===m));
   const [x,y,w,h]=d.box,[ex,ey,ew,eh]=d.extent;
   assert.ok(x>=ex&&y>=ey&&x+w<=ex+ew&&y+h<=ey+eh,name+' view inside extent');
-  assert.ok(d.townships.length>0,name+' townships');
+  // People counted from the 2020 Census blocks: every person is in exactly one county and is
+  // either in one municipality or unincorporated.
+  assert.ok(d.population>90000*(chamber==='Senate'?2:1)&&d.population<125000*(chamber==='Senate'?2:1),name+' population '+d.population);
+  assert.equal(d.counties.reduce((a,c)=>a+c.pop,0),d.population,name+' county people');
+  assert.equal(d.municipalities.reduce((a,m)=>a+m.pop,0)+d.unincorporated.pop,d.population,name+' municipal people');
+  assert.ok(d.townships.every(t=>/Township$/.test(t.name)),name+' only real townships');
+  assert.ok(d.towns.filter(t=>t.in).length===d.municipalities.length,name+' town labels match the list');
   // Every township the district covers gets its own label, placed where the map can show it.
   const own=d.township_labels.filter(t=>t.in);
   assert.deepEqual(own.map(t=>t.name).sort(),d.townships.map(t=>t.name).sort(),name+' own township labels');
