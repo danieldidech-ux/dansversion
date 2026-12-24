@@ -409,7 +409,13 @@ def build(src):
             x0, y0, x1, y1 = g.bounds
             size = max(x1 - x0, y1 - y0)
             view = box(x0, y0, x1, y1).buffer(size * 0.06, join_style=2)
-            ctx = box(x0, y0, x1, y1).buffer(size * 0.5, join_style=2)
+            # The saved area reaches far enough to fill a wide desktop frame beside a tall district,
+            # and a tall phone frame above and below a wide one, so the map never ends in a blank band.
+            vx0, vy0, vx1, vy1 = view.bounds
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            half_w = max((x1 - x0) / 2 + size * 0.5, (vy1 - vy0) * 1.25)
+            half_h = max((y1 - y0) / 2 + size * 0.5, (vx1 - vx0) / 0.6 / 2 * 1.05)
+            ctx = box(cx - half_w, cy - half_h, cx + half_w, cy + half_h)
             f = Frame(ctx)
             tol = size / 900
             sub = blocks[blocks['house' if chamber == 'House' else 'senate'] == n]

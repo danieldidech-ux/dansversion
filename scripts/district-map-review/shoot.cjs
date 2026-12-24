@@ -8,6 +8,7 @@ const shots=[
   {name:'hd59-ipad-standard',chamber:'House',id:3347,vp:[820,1180,2],touch:true,level:'Standard'},
   {name:'hd59-phone',chamber:'House',id:3347,vp:[390,844,3],touch:true},
   {name:'hd59-desktop-pick-buffalo-grove',chamber:'House',id:3347,vp:[1280,900,2],pick:'Buffalo Grove'},
+  {name:'hd59-ipad-pick-vernon-township',chamber:'House',id:3347,vp:[820,1180,2],touch:true,pick:'Vernon'},
   {name:'hd59-ipad-full-screen',chamber:'House',id:3347,vp:[820,1180,2],touch:true,level:'Detailed',full:true},
   {name:'hd26-chicago-ipad-detailed',chamber:'House',id:3366,vp:[820,1180,2],touch:true,level:'Detailed'},
   {name:'sd51-downstate-desktop-standard',chamber:'Senate',id:3295,vp:[1280,900,2],level:'Standard'},
