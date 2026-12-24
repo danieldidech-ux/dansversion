@@ -16,10 +16,25 @@ export function layerChoice(saved){
   const out={};for(const [id,,on] of LAYERS)out[id]=typeof saved?.[id]==='boolean'?saved[id]:on;
   return out;
 }
-// One tap picks a level of detail; Customize sets each layer by hand.
-export const PRESETS=[['basic','Basic',['counties']],['standard','Standard',['counties','townships','municipalities','federal']],
-  ['detailed','Detailed',['counties','townships','municipalities','wards','federal','state']]];
-export function presetLayers(id){const p=PRESETS.find(x=>x[0]===id);const out={};for(const [l] of LAYERS)out[l]=!!p&&p[2].includes(l);return out;}
+// One tap picks a level of detail; Customize sets each layer by hand. Each level
+// adds one kind of thing to the one before it: lines, then local government, then roads.
+// [id, button name, what it adds, layers]
+export const PRESETS=[['basic','Basic','County lines',['counties']],
+  ['local','Local','+ Townships and towns',['counties','townships','municipalities','wards']],
+  ['roads','Roads','+ Highways and state routes',['counties','townships','municipalities','wards','federal','state']]];
+// What a level adds, as the button says it. Chicago maps add their wards with the towns.
+export function presetHint(id,hasWards=false){
+  const p=PRESETS.find(x=>x[0]===id);if(!p)return '';
+  return id==='local'&&hasWards?'+ Townships, towns and wards':p[2];
+}
+export function presetLayers(id){const p=PRESETS.find(x=>x[0]===id);const out={};for(const [l] of LAYERS)out[l]=!!p&&p[3].includes(l);return out;}
+// Layers saved under the old levels (Standard, Detailed) move to the levels that now match them.
+export function migrateLayers(layers){
+  const on=LAYERS.filter(([l])=>l!=='wards'&&layers[l]).map(([l])=>l).join();
+  if(on==='counties,townships,municipalities,federal')return presetLayers('local');
+  if(on==='counties,townships,municipalities,federal,state')return presetLayers('roads');
+  return layers;
+}
 // Which preset the layers match. Chicago wards count only on maps that have them.
 export function presetOf(layers,hasWards=true){
   for(const [id] of PRESETS){const want=presetLayers(id);if(LAYERS.every(([l])=>(l==='wards'&&!hasWards)||!!layers[l]===want[l]))return id;}
@@ -32,8 +47,18 @@ export function scaleBar(metersPerPixel,max=110){
   return {px:0.1*mile/metersPerPixel,label:'0.1 miles'};
 }
 export const people=n=>Number(n).toLocaleString('en-US');
+// Shares of one table, rounded so they add up to exactly 100%: the largest remainders round up.
+// A part with people that rounds to nothing reads "under 1%".
+export function tableShares(pops,total=pops.reduce((a,b)=>a+b,0)){
+  if(!total)return pops.map(()=>'—');
+  const raw=pops.map(p=>p*100/total),whole=raw.map(Math.floor);
+  let left=100-whole.reduce((a,b)=>a+b,0);
+  for(const i of raw.map((r,i)=>[r-whole[i],i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1])){if(left<=0)break;whole[i]++;left--;}
+  const others=i=>pops.some((p,j)=>j!==i&&p>0);
+  return whole.map((w,i)=>!pops[i]?'—':w===0?'under 1%':w>=100&&others(i)?'over 99%':w+'%');
+}
 export function percent(share){const p=share*100;return p>0&&p<1?'under 1%':p>99&&p<100?'over 99%':Math.round(p)+'%';}
-function savedLayers(){try{return layerChoice(JSON.parse(localStorage.getItem(layerKey)||'null'));}catch{return layerChoice(null);}}
+function savedLayers(){try{return migrateLayers(layerChoice(JSON.parse(localStorage.getItem(layerKey)||'null')));}catch{return layerChoice(null);}}
 function saveLayers(v){try{localStorage.setItem(layerKey,JSON.stringify(v));}catch{}}
 const ordinal=n=>n+(n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th');
 const el=(tag,attrs={},text)=>{const e=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))if(v!=null)e.setAttribute(k,v);if(text!=null)e.textContent=text;return e;};
@@ -302,8 +327,10 @@ function facts(data,frame,section){
   const pick=(kind,item,text)=>{
     if(frame.highlight?.(kind,item,text)){const r=frame.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)frame.scrollIntoView({block:'center',behavior:'smooth'});}
   };
-  const table=(title,one,kind,rows,{label=r=>String(r.name),extra}={})=>{
-    if(!rows.length)return;
+  const table=(title,one,kind,rows,{label=r=>String(r.name),note,extras=[],total=false}={})=>{
+    if(!rows.length&&!extras.length)return;
+    // In a table that covers the whole district, shares add up to 100% with its extra rows.
+    const shown=total?tableShares([...rows,...extras].map(r=>r.pop||0),data.population):null;
     const d=html('div',null,'dmap-list');
     const sum=html('h3',null,'dmap-list-head');sum.append(html('span',title),html('span',' '+rows.length,'dmap-count'));d.append(sum);
     const t=html('table');
@@ -318,29 +345,50 @@ function facts(data,frame,section){
       if(kind){const b=html('button',text,'dmap-pick');b.type='button';
         b.title='Show '+text+' on the map';b.onclick=()=>pick(kind,r,text+(counted&&r.pop!=null?' · '+people(r.pop)+' people in district':''));name.append(b);}
       else name.append(text);
+      // A quieter note after the name, such as a township's county.
+      const sub=note?.(r);if(sub)name.append(' ',html('span','('+sub+')','dmap-sub'));
       if(r.whole&&counted){const w=html('span','all','dmap-whole');w.title='The whole '+one.toLowerCase()+' is in this district';name.append(' ',w);}
+      if(r.former){const w=html('span','former','dmap-former');w.title='Dissolved in '+r.former+'; the municipality took over its duties. The Census still counts it as a township.';name.append(' ',w);}
       tr.append(name);
       if(counted&&r.pop===0&&r.acres!=null)name.append(html('span',' no residents · '+people(r.acres)+' acres','dmap-empty'));
-      if(counted){tr.append(html('td',r.pop!=null?people(r.pop):'—','dmap-num'),html('td',r.pop?percent(r.pop_share):'—','dmap-num'));}
+      if(counted){tr.append(html('td',r.pop!=null?people(r.pop):'—','dmap-num'),html('td',shown?shown[i]:r.pop?percent(r.pop_share):'—','dmap-num'));}
       body.append(tr);
     }
-    if(extra)body.append(extra);
+    // Rows outside any listed area (unincorporated land, Chicago, commission counties), then the total.
+    for(const [j,x] of extras.entries()){
+      const tr=html('tr','','dmap-uninc');
+      tr.append(html('td',x.label),html('td',people(x.pop),'dmap-num'),html('td',shown?shown[rows.length+j]:percent(x.pop_share),'dmap-num'));
+      body.append(tr);
+    }
+    if(total&&counted){
+      const sum=[...rows,...extras].reduce((a,r)=>a+(r.pop||0),0);
+      const tr=html('tr','','dmap-total');
+      tr.append(html('td','Total'),html('td',people(sum),'dmap-num'),html('td',sum===data.population?'100%':percent(sum/data.population),'dmap-num'));
+      tfoot=tr;
+    }
     if(rows.length>limit+2){
       const tr=html('tr','','dmap-show'),td=html('td');td.colSpan=3;
       const b=html('button','Show all '+rows.length,'dmap-pick');b.type='button';
       b.onclick=()=>{for(const x of body.querySelectorAll('.dmap-extra'))x.hidden=false;tr.remove();};
       td.append(b);tr.append(td);body.append(tr);
     }
-    t.append(body);d.append(t);box.append(d);
+    t.append(body);
+    if(tfoot){const f=html('tfoot');f.append(tfoot);t.append(f);tfoot=null;}
+    d.append(t);box.append(d);
   };
-  table('Counties','County','county',data.counties,{label:r=>r.name+' County'});
+  let tfoot=null;
+  table('Counties','County','county',data.counties,{label:r=>r.name+' County',total:counted});
   // Two townships with one name (Spring Bay in Peoria and Woodford) are told apart by county.
   const twps=data.townships||[],dup=n=>twps.filter(t=>t.name===n).length>1;
-  table('Townships','Township','township',twps,{label:r=>r.name.replace(/ Township$/,'')+(dup(r.name)?' ('+r.county+' County)':'')});
+  const other=data.township_other||{};
+  const twpExtras=counted?[other.chicago&&{label:'City of Chicago (by ward'+(data.wards?.length?', below)':')'),...other.chicago},
+    other.none&&{label:'No township (commission county)',...other.none}].filter(Boolean):[];
+  // In a district of more than one county, each township shows its county in grey.
+  const manyCounties=data.counties.length>1;
+  table('Townships','Township','township',twps,{label:r=>r.name.replace(/ Township$/,''),note:r=>r.county&&(manyCounties||dup(r.name))?r.county+' County':'',extras:twpExtras,total:counted});
   if(data.wards?.length)table('Chicago wards','Ward','ward',data.wards.map(w=>({...w,name:w.ward})),{label:r=>'Ward '+r.name});
-  let extra=null;
-  if(counted&&data.unincorporated?.pop){extra=html('tr','', 'dmap-uninc');extra.append(html('td','Unincorporated areas'),html('td',people(data.unincorporated.pop),'dmap-num'),html('td',percent(data.unincorporated.pop_share),'dmap-num'));}
-  table('Municipalities','Municipality','municipality',munis,{extra});
+  const muniExtras=counted&&data.unincorporated?.pop?[{label:'Unincorporated areas',...data.unincorporated}]:[];
+  table('Municipalities','Municipality','municipality',munis,{extras:muniExtras,total:counted});
   const p=html('p');p.append(html('strong','Bordering districts: '),...join(data.adjacent.map(n=>link(data.chamber,n))));box.append(p);
   const note=counted?' People are 2020 Census counts by block; "all" means the whole area is in the district.':'';
   box.append(html('p','District lines: '+data.source.plan+'. Map from '+data.source.data+(data.source.counts?'; people and memberships from '+data.source.counts:'')+(data.wards?.length?'. Chicago ward lines from the City of Chicago\'s 2023 ward map':'')+'.'+note,'dmap-source'));
@@ -367,12 +415,15 @@ export function districtMap(body,chamber,district){
   // Detail: one tap for a level, or Customize for each layer.
   const bar=html('div',null,'dmap-bar');
   const levels=html('div',null,'dmap-levels');levels.setAttribute('role','group');levels.setAttribute('aria-label','Map detail');
-  levels.append(html('span','Detail','dmap-bar-label'));
-  const levelButtons=new Map();
+  levels.append(html('span','Map detail','dmap-bar-label'));
+  // Each button names its level and says what it adds to the one before.
+  const levelButtons=new Map(),levelHints=new Map();
   for(const [id,label] of PRESETS){
-    const b=html('button',label);b.type='button';
+    const b=html('button',null,'dmap-level');b.type='button';
+    const hint=html('span',presetHint(id),'dmap-level-hint');
+    b.append(html('span',label,'dmap-level-name'),hint);
     b.onclick=()=>{Object.assign(layers,presetLayers(id));saveLayers(layers);sync();show();};
-    levelButtons.set(id,b);levels.append(b);
+    levelButtons.set(id,b);levelHints.set(id,hint);levels.append(b);
   }
   const customize=html('button','Customize','dmap-customize');customize.type='button';customize.setAttribute('aria-expanded','false');
   levels.append(customize);
@@ -400,6 +451,7 @@ export function districtMap(body,chamber,district){
   function sync(){
     const now=presetOf(layers,hasWards);
     for(const [id,b] of levelButtons)b.setAttribute('aria-pressed',String(id===now));
+    for(const [id,h] of levelHints)h.textContent=presetHint(id,hasWards);
     customize.classList.toggle('dmap-active',now==='custom');
     for(const [id,input] of boxes)input.checked=layers[id];
     legend.replaceChildren();

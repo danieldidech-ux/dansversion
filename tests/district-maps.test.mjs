@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
-import {districtFromCard,clampView,placeLabels,memberFor,mapsApply,layerChoice,presetLayers,presetOf,scaleBar,percent} from '../web/classic/district-map.mjs';
+import {districtFromCard,clampView,placeLabels,memberFor,mapsApply,layerChoice,presetLayers,presetOf,presetHint,migrateLayers,tableShares,scaleBar,percent} from '../web/classic/district-map.mjs';
 
 const dir=new URL('../web/classic/district-maps/',import.meta.url);
 const read=name=>JSON.parse(readFileSync(new URL(name,dir),'utf8'));
@@ -37,11 +37,33 @@ test('boundary overlays default to counties and remember the reader choice',()=>
 });
 test('detail levels set the layers in one tap and are recognized again',()=>{
  assert.equal(presetOf(layerChoice(null)),'basic');
- assert.equal(presetOf(presetLayers('standard')),'standard');
- assert.equal(presetOf(presetLayers('detailed')),'detailed');
+ assert.equal(presetOf(presetLayers('local')),'local');
+ assert.equal(presetOf(presetLayers('roads')),'roads');
  // Outside Chicago the wards switch is hidden, so it does not decide the level.
- assert.equal(presetOf({...presetLayers('detailed'),wards:false},false),'detailed');
+ assert.equal(presetOf({...presetLayers('local'),wards:false},false),'local');
  assert.equal(presetOf({...presetLayers('basic'),state:true}),'custom');
+});
+test('each level adds its own kind of layer and says so',()=>{
+ const on=id=>Object.entries(presetLayers(id)).filter(([,v])=>v).map(([k])=>k);
+ assert.deepEqual(on('basic'),['counties']);
+ assert.deepEqual(on('local').filter(l=>!on('basic').includes(l)),['townships','municipalities','wards']);
+ assert.deepEqual(on('roads').filter(l=>!on('local').includes(l)),['federal','state']);
+ assert.equal(presetHint('local'),'+ Townships and towns');
+ assert.equal(presetHint('local',true),'+ Townships, towns and wards');
+ assert.equal(presetHint('roads'),'+ Highways and state routes');
+});
+test('layers saved under the old levels move to the new ones',()=>{
+ const oldStandard={counties:true,townships:true,municipalities:true,wards:false,federal:true,state:false};
+ assert.equal(presetOf(migrateLayers(oldStandard)),'local');
+ const oldDetailed={counties:true,townships:true,municipalities:true,wards:true,federal:true,state:true};
+ assert.equal(presetOf(migrateLayers(oldDetailed)),'roads');
+ const own={...layerChoice(null),federal:true};
+ assert.deepEqual(migrateLayers(own),own);
+});
+test('table shares add up to 100% and never hide a part with people',()=>{
+ assert.deepEqual(tableShares([333,333,334]),['33%','33%','34%']);
+ assert.deepEqual(tableShares([1,999,0]),['under 1%','over 99%','—']);
+ assert.deepEqual(tableShares([108549],108549),['100%']);
 });
 test('the scale bar picks a round length and shares read plainly',()=>{
  assert.deepEqual(scaleBar(1609.344/50),{px:100,label:'2 miles'});
@@ -73,6 +95,11 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
   assert.equal(d.counties.reduce((a,c)=>a+c.pop,0),d.population,name+' county people');
   assert.equal(d.municipalities.reduce((a,m)=>a+m.pop,0)+d.unincorporated.pop,d.population,name+' municipal people');
   assert.ok(d.townships.every(t=>/Township$/.test(t.name)),name+' only real townships');
+  // Townships add up too: everyone is in one township, in Chicago (counted by ward), or in a
+  // commission county, which has no townships.
+  const other=d.township_other||{};
+  assert.equal(d.townships.reduce((a,t)=>a+t.pop,0)+(other.chicago?.pop||0)+(other.none?.pop||0),d.population,name+' township people');
+  assert.ok(!other.none||other.none.pop>0,name+' no-township row only with people');
   assert.ok(d.towns.filter(t=>t.in).length===d.municipalities.length,name+' town labels match the list');
   assert.ok(!(chamber==='House'&&n===59)||!d.municipalities.some(m=>m.name==='Long Grove'),'House 59 never takes in Long Grove');
   // Every township the district covers gets its own label, placed where the map can show it.

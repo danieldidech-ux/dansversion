@@ -136,9 +136,19 @@ COTERMINOUS_TOWNSHIPS = {'Oak Park village': 'Oak Park Township', 'Cicero town':
                          'Berwyn city': 'Berwyn Township', 'Peoria city': 'City of Peoria Township'}
 
 
+# Townships that shared their borders with a city or village and were later dissolved, the city
+# or village taking over their duties. The Census still keeps each as a county subdivision under
+# the municipality's name, so their residents are counted here as the township, marked former.
+FORMER_TOWNSHIPS = {'Evanston city': ('Evanston Township', 2014), 'Belleville city': ('Belleville Township', 2017),
+                    'Godfrey village': ('Godfrey Township', 2019), 'West Peoria city': ('West Peoria Township', 2021)}
+FORMER_YEAR = {label: year for label, year in FORMER_TOWNSHIPS.values()}
+
+
 def township_label(namelsad, name):
     if namelsad in COTERMINOUS_TOWNSHIPS:
         return COTERMINOUS_TOWNSHIPS[namelsad], 'township'
+    if namelsad in FORMER_TOWNSHIPS:
+        return FORMER_TOWNSHIPS[namelsad][0], 'township'
     kind = cousub_kind(namelsad)
     return (name + ' Township' if kind == 'township' else namelsad or name), kind
 
@@ -319,8 +329,8 @@ def build(src):
     townships = rd('townships.geojson')
     townships['label'] = [township_name(r) for _, r in townships.iterrows()]
     townships['kind'] = [township_label(r.get('NAMELSAD') or '', r.get('NAME') or '')[1] for _, r in townships.iterrows()]
-    # Only real townships are drawn and listed. Commission counties have none; the Census
-    # election-precinct stand-ins there, and Chicago and Evanston, are not townships.
+    # Only townships are drawn and listed (former coterminous ones included). Commission counties
+    # have none, so the Census election-precinct stand-ins there are left out, and so is Chicago.
     townships = townships[townships['kind'] == 'township'].reset_index(drop=True)
     county_names = dict(zip(counties.loc[counties['STATEFP'] == IL, 'COUNTYFP'], counties.loc[counties['STATEFP'] == IL, 'NAME']))
     townships['key'] = townships['label'] + '|' + townships['COUNTYFP'].map(county_names).fillna('')
@@ -379,9 +389,10 @@ def build(src):
                 continue
             # Towns and townships: residents and at least half a hectare of shared land, or with no
             # residents, a quarter of a square kilometer (about 60 acres) of shared land.
+            # Every township with residents in the district stays, so the township table adds up.
             if key in ('place', 'township'):
                 m2 = overlap.get((chamber_key, n_key, key, name), 0)
-                if not ((r['pop'] > 0 and m2 >= 5_000) or m2 >= 250_000):
+                if not ((r['pop'] > 0 and (m2 >= 5_000 or key == 'township')) or m2 >= 250_000):
                     continue
             elif key in ('ward', 'county') and r['pop'] <= 0 and r['aland'] < 250_000:
                 continue
@@ -389,7 +400,8 @@ def build(src):
             label = {'ward': lambda v: int(v), 'place': lambda v: place_names.get(v, v), 'township': lambda v: v.split('|')[0]}.get(key, lambda v: v)(name)
             # With no residents, say how much ground it shares (acres, from today's lines).
             empty = {'acres': round(overlap.get((chamber_key, n_key, key, name), r['aland']) / 4046.86)} if r['pop'] <= 0 else {}
-            rows.append({'name': label, **empty, **({'key': name} if key in ('place', 'township') else {}),
+            former = {'former': FORMER_YEAR[label]} if key == 'township' and label in FORMER_YEAR else {}
+            rows.append({'name': label, **empty, **former, **({'key': name} if key in ('place', 'township') else {}),
                          **({'county': name.split('|')[1]} if key == 'township' else {}), 'pop': int(r['pop']),
                          'pop_share': round(r['pop'] / district_pop, 4) if district_pop else 0,
                          'share': round(r['aland'] / district_land, 4) if district_land else 0,
@@ -427,6 +439,11 @@ def build(src):
             ward_rows = tally(sub, 'ward', dpop, dland)
             # Everyone not counted in a listed town; a dropped sliver town has no residents by rule.
             unincorporated = dpop - sum(r['pop'] for r in muni_rows)
+            # Residents outside any township: Chicago (counted by ward instead) and commission counties.
+            share = lambda v: {'pop': int(v), 'pop_share': round(v / dpop, 4) if dpop else 0}
+            in_chicago = int(sub.loc[sub['cousub'].eq('Chicago city'), 'pop'].sum())
+            no_township = dpop - sum(r['pop'] for r in township_rows) - in_chicago
+            township_other = {k: share(v) for k, v in (('chicago', in_chicago), ('none', no_township)) if v}
             own_towns = {r.pop('key') for r in muni_rows}
             own_townships = {r.pop('key') for r in township_rows}
             own_wards = {r['name'] for r in ward_rows}
@@ -586,7 +603,7 @@ def build(src):
                 'district_path': f.path(simp(g)),
                 'land': land, 'neighbors': neighbors, 'adjacent': sorted(adjacent),
                 'population': dpop, 'land_sq_mi': round(dland / 2589988.11, 1),
-                'townships': township_rows,
+                'townships': township_rows, 'township_other': township_other,
                 'municipalities': muni_rows, 'unincorporated': {'pop': unincorporated, 'pop_share': round(unincorporated / dpop, 4) if dpop else 0},
                 'shapes': highlight, 'unit_m': round(1 / f.s, 3),
                 'township_lines': f.path(township_lines.simplify(tol * 3), closed=False), 'township_labels': township_labels,
