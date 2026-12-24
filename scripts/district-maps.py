@@ -387,7 +387,9 @@ def build(src):
                 continue
             t = totals[key].loc[name]
             label = {'ward': lambda v: int(v), 'place': lambda v: place_names.get(v, v), 'township': lambda v: v.split('|')[0]}.get(key, lambda v: v)(name)
-            rows.append({'name': label, **({'key': name} if key in ('place', 'township') else {}),
+            # With no residents, say how much ground it shares (acres, from today's lines).
+            empty = {'acres': round(overlap.get((chamber_key, n_key, key, name), r['aland']) / 4046.86)} if r['pop'] <= 0 else {}
+            rows.append({'name': label, **empty, **({'key': name} if key in ('place', 'township') else {}),
                          **({'county': name.split('|')[1]} if key == 'township' else {}), 'pop': int(r['pop']),
                          'pop_share': round(r['pop'] / district_pop, 4) if district_pop else 0,
                          'share': round(r['aland'] / district_land, 4) if district_land else 0,

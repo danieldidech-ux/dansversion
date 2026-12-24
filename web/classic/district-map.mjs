@@ -315,6 +315,7 @@ function facts(data,frame,section){
       else name.append(text);
       if(r.whole&&counted){const w=html('span','all','dmap-whole');w.title='The whole '+one.toLowerCase()+' is in this district';name.append(' ',w);}
       tr.append(name);
+      if(counted&&r.pop===0&&r.acres!=null)name.append(html('span',' no residents · '+people(r.acres)+' acres','dmap-empty'));
       if(counted){tr.append(html('td',r.pop!=null?people(r.pop):'—','dmap-num'),html('td',r.pop?percent(r.pop_share):'—','dmap-num'));}
       body.append(tr);
     }
