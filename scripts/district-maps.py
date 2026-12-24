@@ -185,13 +185,20 @@ def township_name(row):
     return full or name
 
 
+def real_overlap(inside, share):
+    """At least 1% of the district, or a smaller piece that is solid ground rather than a thin
+    sliver where two generalized lines disagree: it keeps 0.1 km2 after trimming 100 m off every edge."""
+    return share >= 0.01 or (not inside.is_empty and inside.buffer(-100).area >= 100_000)
+
+
 def coverage(g, layer, label):
     """Each area of a layer the district covers, largest share first."""
     out = []
     for _, c in layer.iloc[layer.sindex.query(g)].iterrows():
-        inter = g.intersection(c.geometry).area
+        piece = g.intersection(c.geometry)
+        inter = piece.area
         share = inter / g.area
-        if share >= 0.01:  # smaller overlaps are mostly where generalized lines disagree
+        if real_overlap(piece, share):
             out.append({'name': c[label], 'share': round(share, 4),
                         'whole': c.geometry.area > 0 and inter / c.geometry.area > 0.95})
     out.sort(key=lambda c: -c['share'])
@@ -291,7 +298,7 @@ def build(src):
             own_twp, other_twp = [], []
             for _, t in near_twp.iterrows():
                 inside = g.intersection(t.geometry)
-                if not inside.is_empty and inside.area / g.area >= 0.01:
+                if not inside.is_empty and real_overlap(inside, inside.area / g.area):
                     lp = label_point(inside)
                     own_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'in': True, 'area': inside.area})
                     continue
@@ -305,9 +312,10 @@ def build(src):
                 t.pop('area')
             if os.environ.get('DEBUG_DISTRICT') == f'{chamber}-{n}':
                 for _, t in near_twp.iterrows():
-                    share = g.intersection(t.geometry).area / g.area
-                    if share > 0:
-                        print(f'{chamber} {n} township {t["label"]}: {share:.5f} of district')
+                    piece = g.intersection(t.geometry)
+                    if piece.area > 0:
+                        print(f'{chamber} {n} township {t["label"]}: {piece.area / g.area:.5f} of district, '
+                              f'{piece.area / 1e6:.3f} km2, {piece.buffer(-100).area / 1e6:.3f} km2 after trimming')
             # Each municipality as its own shape, so two towns that touch still show their shared border.
             muni_shapes = []
             for _, p in munis.iloc[munis.sindex.query(ctx)].iterrows():
