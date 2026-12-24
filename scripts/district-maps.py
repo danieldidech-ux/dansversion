@@ -172,7 +172,9 @@ def fetch_blocks(src, cache, counties):
         out[chamber] = assign(g, [col])[col].fillna('0').astype(int)
     places, year = census_zip(tiger('PLACE', 'place'), cache)
     places = places[places['LSAD'].isin(MUNICIPAL)]
-    out['place'] = assign(places, ['NAME'])['NAME'].fillna('')
+    got = assign(places, ['PLACEFP', 'NAME'])
+    out['place'] = got['PLACEFP'].fillna('')
+    out['place_name'] = got['NAME'].fillna('')
     cousub, _ = census_zip(tiger('COUSUB', 'cousub'), cache)
     labels = [township_label(r['NAMELSAD'], r['NAME']) for _, r in cousub.iterrows()]
     cousub['label'] = [l for l, _ in labels]
@@ -303,9 +305,11 @@ def build(src):
     # Only real townships are drawn and listed. Commission counties have none; the Census
     # election-precinct stand-ins there, and Chicago and Evanston, are not townships.
     townships = townships[townships['kind'] == 'township'].reset_index(drop=True)
+    county_names = dict(zip(counties.loc[counties['STATEFP'] == IL, 'COUNTYFP'], counties.loc[counties['STATEFP'] == IL, 'NAME']))
+    townships['key'] = townships['label'] + '|' + townships['COUNTYFP'].map(county_names).fillna('')
     wards = rd('wards.geojson') if (src / 'wards.geojson').exists() else None
     blocks = pd.read_csv(src / 'blocks.csv', keep_default_na=False,
-                         dtype={'place': str, 'cousub': str, 'cousub_kind': str, 'county': str})
+                         dtype={'place': str, 'place_name': str, 'cousub': str, 'cousub_kind': str, 'county': str})
     if wards is not None:
         pts = gpd.GeoDataFrame(geometry=gpd.points_from_xy(blocks['lon'], blocks['lat']), crs=4269).to_crs(PROJ)
         hit = gpd.sjoin(pts, wards[['ward', 'geometry']], how='left', predicate='within')
@@ -313,7 +317,9 @@ def build(src):
         blocks['ward'] = hit['ward'].fillna(0).astype(int).values
     else:
         blocks['ward'] = 0
-    blocks['township'] = blocks['cousub'].where(blocks['cousub_kind'] == 'township', '')
+    # Many townships share a name (there are dozens of Union Townships), so each is keyed by its county too.
+    blocks['township'] = (blocks['cousub'] + '|' + blocks['county']).where(blocks['cousub_kind'] == 'township', '')
+    place_names = dict(zip(blocks['place'], blocks['place_name']))
     totals = {key: blocks[blocks[key].astype(str).ne('') & blocks[key].astype(str).ne('0')].groupby(key)[['pop', 'aland']].sum()
               for key in ('county', 'township', 'place', 'ward')}
     place_pop = totals['place']['pop'].to_dict()
@@ -323,7 +329,7 @@ def build(src):
     munis = places[places['LSAD'].isin(MUNICIPAL)].copy()
     munis['area'] = munis.geometry.area
     # Label ranking: 2020 Census population inside today's town limits, counted from the blocks.
-    munis['pop'] = munis['NAME'].map(place_pop).fillna(0).astype(int)
+    munis['pop'] = munis['PLACEFP'].map(place_pop).fillna(0).astype(int)
     roads['label'] = roads['FULLNAME'].map(route_label)
     labeled = roads[roads['label'].map(lambda v: isinstance(v, str))]
     print('labeled road segments by type:', labeled['RTTYP'].value_counts().to_dict())
@@ -353,7 +359,9 @@ def build(src):
             if r['pop'] <= 0 and r['aland'] <= 0:
                 continue
             t = totals[key].loc[name]
-            rows.append({'name': name if key != 'ward' else int(name), 'pop': int(r['pop']),
+            label = {'ward': lambda v: int(v), 'place': lambda v: place_names.get(v, v), 'township': lambda v: v.split('|')[0]}.get(key, lambda v: v)(name)
+            rows.append({'name': label, **({'key': name} if key in ('place', 'township') else {}),
+                         **({'county': name.split('|')[1]} if key == 'township' else {}), 'pop': int(r['pop']),
                          'pop_share': round(r['pop'] / district_pop, 4) if district_pop else 0,
                          'share': round(r['aland'] / district_land, 4) if district_land else 0,
                          'whole': bool(r['pop'] >= t['pop'] and r['aland'] >= t['aland'] * 0.999)})
@@ -382,8 +390,8 @@ def build(src):
             muni_rows = tally(sub, 'place', dpop, dland)
             ward_rows = tally(sub, 'ward', dpop, dland)
             unincorporated = int(sub.loc[sub['place'] == '', 'pop'].sum())
-            own_towns = {r['name'] for r in muni_rows}
-            own_townships = {r['name'] for r in township_rows}
+            own_towns = {r.pop('key') for r in muni_rows}
+            own_townships = {r.pop('key') for r in township_rows}
             own_wards = {r['name'] for r in ward_rows}
             simp = lambda geom, t=tol: geom.simplify(t, preserve_topology=True)
             clip = lambda geom: geom.intersection(ctx)
@@ -418,10 +426,13 @@ def build(src):
             # township, or at the center of the part the map shows when that center is off the map.
             def twp_point(geom):
                 lp = label_point(geom)
-                return lp if view.contains(lp) else label_point(geom.intersection(view))
+                if view.contains(lp):
+                    return lp
+                part = geom.intersection(view)
+                return label_point(part) if not part.is_empty and part.area > 0 else lp
             own_twp, other_twp = [], []
             for _, t in near_twp.iterrows():
-                if t['label'] in own_townships:
+                if t['key'] in own_townships:
                     inside = g.intersection(t.geometry)
                     lp = twp_point(t.geometry)
                     own_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'in': True, 'area': max(inside.area, 1)})
@@ -485,7 +496,7 @@ def build(src):
             towns = []
             for _, p in munis.iloc[munis.sindex.query(ctx)].iterrows():
                 inside = p.geometry.intersection(g)
-                within = p['NAME'] in own_towns
+                within = p['PLACEFP'] in own_towns
                 shown = (inside if within and not inside.is_empty else p.geometry.intersection(view))
                 if shown.is_empty:
                     continue
@@ -519,11 +530,12 @@ def build(src):
                     if r[label] in names:
                         part = simp(clip(r.geometry), tol * 1.5)
                         if not part.is_empty:
-                            out_s.append({'name': r[label] if label != 'ward' else int(r[label]), 'd': f.path(part)})
+                            name = int(r[label]) if label == 'ward' else r['label'] if label == 'key' else r[label]
+                            out_s.append({'name': name, **({'county': r['key'].split('|')[1]} if label == 'key' else {}), 'd': f.path(part)})
                 return out_s
             il_near = il_counties.copy()
             highlight = {'county': shapes(il_near, {c['name'] for c in county_rows}, 'NAME'),
-                         'township': shapes(townships, own_townships, 'label')}
+                         'township': shapes(townships, own_townships, 'key')}
             if wards is not None and own_wards:
                 highlight['ward'] = shapes(wards, own_wards, 'ward')
 

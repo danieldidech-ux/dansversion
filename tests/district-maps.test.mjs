@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
-import {districtFromCard,clampView,placeLabels,memberFor,mapsApply,layerChoice} from '../web/classic/district-map.mjs';
+import {districtFromCard,clampView,placeLabels,memberFor,mapsApply,layerChoice,presetLayers,presetOf,scaleBar,percent} from '../web/classic/district-map.mjs';
 
 const dir=new URL('../web/classic/district-maps/',import.meta.url);
 const read=name=>JSON.parse(readFileSync(new URL(name,dir),'utf8'));
@@ -34,6 +34,19 @@ test('the view stays inside the saved area and zoom limits',()=>{
 test('boundary overlays default to counties and remember the reader choice',()=>{
  assert.deepEqual(layerChoice(null),{counties:true,townships:false,municipalities:false,wards:false,federal:false,state:false});
  assert.deepEqual(layerChoice({townships:true,municipalities:'yes'}),{counties:true,townships:true,municipalities:false,wards:false,federal:false,state:false});
+});
+test('detail levels set the layers in one tap and are recognized again',()=>{
+ assert.equal(presetOf(layerChoice(null)),'basic');
+ assert.equal(presetOf(presetLayers('standard')),'standard');
+ assert.equal(presetOf(presetLayers('detailed')),'detailed');
+ // Outside Chicago the wards switch is hidden, so it does not decide the level.
+ assert.equal(presetOf({...presetLayers('detailed'),wards:false},false),'detailed');
+ assert.equal(presetOf({...presetLayers('basic'),state:true}),'custom');
+});
+test('the scale bar picks a round length and shares read plainly',()=>{
+ assert.deepEqual(scaleBar(1609.344/50),{px:100,label:'2 miles'});
+ assert.equal(scaleBar(10).label,'0.5 miles');
+ assert.equal(percent(0.004),'under 1%');assert.equal(percent(0.952),'95%');assert.equal(percent(0.996),'over 99%');assert.equal(percent(1),'100%');
 });
 test('labels never overlap and the first ones win',()=>{
  const items=[{text:'Buffalo Grove',at:[100,100],size:14},{text:'Wheeling',at:[110,102],size:12},{text:'Lincolnshire',at:[100,300],size:12},{text:'Far away',at:[5000,5000],size:12}];
