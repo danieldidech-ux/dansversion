@@ -1,0 +1,21 @@
+✔ the district comes from the profile card (1.044609ms)
+✔ maps apply to the assemblies elected under the 2021 plans (0.171848ms)
+✔ neighbors link to the member who represents them (0.761644ms)
+✔ the view stays inside the saved area and zoom limits (0.191538ms)
+✔ boundary overlays default to counties and remember the reader choice (0.188003ms)
+✔ detail levels set the layers in one tap and are recognized again (0.288092ms)
+✔ each level adds its own kind of layer and says so (1.026972ms)
+✔ layers saved under the old levels move to the new ones (0.231828ms)
+✔ table shares add up to 100% and never hide a part with people (0.31309ms)
+✔ the scale bar picks a round length and shares read plainly (26.887595ms)
+✔ labels never overlap and the first ones win (0.345529ms)
+✔ a township label sits at its center, and moves to its near point only when the center is off screen (0.155764ms)
+✔ saved maps cover every district with drawable paths (115.873553ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 217.523948
