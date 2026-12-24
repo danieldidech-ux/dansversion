@@ -8,7 +8,7 @@ const PLAN_ASSEMBLIES=[103,107];
 const SVG='http://www.w3.org/2000/svg';
 const files=new Map(),views=new Map();
 // Boundary overlays the reader can turn on and off; the choice is remembered.
-export const LAYERS=[['counties','Counties',true],['townships','Townships',false],['municipalities','Municipalities',false],
+export const LAYERS=[['counties','Counties',true],['townships','Townships',false],['municipalities','Municipalities',false],['wards','Chicago wards',false],
   ['federal','Interstates and U.S. highways',false],['state','State routes',false]];
 const ROAD_LAYERS=new Set(['federal','state']);
 const layerKey='ogilga:district-map-layers:v1';
@@ -83,6 +83,7 @@ function draw(frame,data,layers){
   for(const m of Array.isArray(data.municipal)?data.municipal:[])munis.append(Object.assign(el('path',{d:m.d}),{townName:m.name}));
   svg.append(munis);
   svg.append(el('path',{class:'dmap-township dmap-layer-townships',d:data.township_lines||''}));
+  if(data.ward_lines)svg.append(el('path',{class:'dmap-ward dmap-layer-wards',d:data.ward_lines}));
   svg.append(el('path',{class:'dmap-county dmap-layer-counties',d:data.county_lines}));
   const short=data.chamber==='House'?'HD ':'SD ';
   const neighbors=el('g',{class:'dmap-neighbors'});
@@ -111,9 +112,11 @@ function draw(frame,data,layers){
   for(const h of data.house_labels||[])add('House '+h.n,h.at,'dmap-l-house',13);
   // The district's own townships outrank everything but House districts, so they always show.
   for(const t of data.township_labels||[])if(t.in)twp(t);
+  for(const w of data.ward_labels||[])if(w.in)add(w.name,w.at,'dmap-l-ward',11.5,'wards');
   for(const n of data.neighbors)if(n.adjacent)add(short+n.n,n.at,'dmap-l-neighbor',11.5);
   for(const c of data.county_labels)add(c.name.replace(/ Co\.$/,' County').toUpperCase(),c.at,'dmap-l-county',11.5,'counties');
   for(const t of data.township_labels||[])if(!t.in)twp(t);
+  for(const w of data.ward_labels||[])if(!w.in)add(w.name,w.at,'dmap-l-ward',11,'wards');
   // Roads arrive in their own file the first time a road toggle is turned on.
   let roadsAdded=false;
   frame.addRoads=list=>{
@@ -247,12 +250,13 @@ function facts(data){
     row(names.length===1?one:many,...content);
   };
   list('Township','Townships',(data.townships||[]).map(t=>t.name.replace(/ Township$/,'')+(t.whole?'':' (part)')));
+  if(data.wards?.length)list('Chicago ward','Chicago wards',data.wards.map(w=>String(w.ward)+(w.whole?'':' (part)')));
   list('Municipality','Municipalities',data.towns.filter(t=>t.in).map(t=>t.name+(t.part?' (part)':'')));
   const link=(chamber,n)=>{const m=memberFor(chamber,n);const a=html('a',n+(m?' · '+m.name:''));a.href=m?.href||'?'+new URLSearchParams({view:'members',chamber});return a;};
   if(data.chamber==='Senate')row('House districts',...join(data.house_districts.map(n=>link('House',n))));
   row('Bordering districts',...join(data.adjacent.map(n=>link(data.chamber,n))));
   row('Area',data.area_sq_mi.toLocaleString('en-US')+' square miles');
-  box.append(html('p','District lines: '+data.source.plan+'. Map from '+data.source.data+'; county, township and municipal lines and highways from the same source.','dmap-source'));
+  box.append(html('p','District lines: '+data.source.plan+'. Map from '+data.source.data+'; county, township and municipal lines and highways from the same source'+(data.wards?.length?'. Chicago ward lines from the City of Chicago\'s 2023 ward map':'')+'.','dmap-source'));
   return box;
 }
 
@@ -284,11 +288,12 @@ export function districtMap(body,chamber,district){
     if(!layers.municipalities)frame.hideTip?.();
     frame.repaint?.();
   };
-  let roadRow=null;
+  let roadRow=null,wardToggle=null;
   for(const [id,label] of LAYERS){
     const box=document.createElement('input');box.type='checkbox';box.id='dmap-layer-'+id;box.checked=layers[id];
     box.onchange=()=>{layers[id]=box.checked;saveLayers(layers);show();};
     const l=html('label');l.htmlFor=box.id;l.append(box,swatch(id),label);
+    if(id==='wards'){l.hidden=true;wardToggle=l;}
     if(ROAD_LAYERS.has(id)){
       if(!roadRow){roadRow=html('div',null,'dmap-layers');roadRow.setAttribute('role','group');roadRow.setAttribute('aria-labelledby','dmap-roads-label');
         const c=html('strong','Show roads:');c.id='dmap-roads-label';roadRow.append(c);}
@@ -306,6 +311,7 @@ export function districtMap(body,chamber,district){
   Promise.all([load(chamber,district),overview()]).then(([data,state])=>{
     if(!section.isConnected&&!body.contains(section))return;
     draw(frame,{...data,overviewState:state.illinois,overviewBox:state.box},layers);
+    if(wardToggle)wardToggle.hidden=!data.wards?.length;
     show();
     section.append(facts(data));
     sections.clear();sections.set(key,section);

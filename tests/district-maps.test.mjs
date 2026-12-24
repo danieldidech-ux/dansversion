@@ -32,8 +32,8 @@ test('the view stays inside the saved area and zoom limits',()=>{
  assert.equal(tall.h,2400);
 });
 test('boundary overlays default to counties and remember the reader choice',()=>{
- assert.deepEqual(layerChoice(null),{counties:true,townships:false,municipalities:false,federal:false,state:false});
- assert.deepEqual(layerChoice({townships:true,municipalities:'yes'}),{counties:true,townships:true,municipalities:false,federal:false,state:false});
+ assert.deepEqual(layerChoice(null),{counties:true,townships:false,municipalities:false,wards:false,federal:false,state:false});
+ assert.deepEqual(layerChoice({townships:true,municipalities:'yes'}),{counties:true,townships:true,municipalities:false,wards:false,federal:false,state:false});
 });
 test('labels never overlap and the first ones win',()=>{
  const items=[{text:'Buffalo Grove',at:[100,100],size:14},{text:'Wheeling',at:[110,102],size:12},{text:'Lincolnshire',at:[100,300],size:12},{text:'Far away',at:[5000,5000],size:12}];
@@ -63,8 +63,16 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
   const roads=read(chamber+'-'+n+'-roads.json').roads;
   assert.ok(roads.length>0&&roads.every(r=>['federal','state'].includes(r.kind)),name+' road kinds');
   assert.ok(Array.isArray(d.municipal)&&d.municipal.every(m=>m.name&&/^M/.test(m.d)));
+  // Ward lines come only with districts that take in part of Chicago.
+  if(d.wards){assert.ok(d.wards.length>0&&d.wards.every(w=>w.ward>=1&&w.ward<=50),name+' wards');assert.match(d.ward_lines,/^M/);
+    assert.deepEqual(d.ward_labels.filter(w=>w.in).map(w=>w.name).sort(),d.wards.map(w=>'Ward '+w.ward).sort(),name+' ward labels');}
+  else assert.ok(!d.ward_lines&&!d.ward_labels,name+' no ward data outside Chicago');
   if(chamber==='Senate')assert.deepEqual(d.house_districts,[2*n-1,2*n]);
   else assert.equal(d.senate_district,Math.ceil(n/2));
  }
  assert.equal(files.length,177);
+ // Chicago's wards reach the districts that take in the city, including a Loop district.
+ const withWards=files.filter(f=>read(f).wards);
+ assert.ok(withWards.length>=40,'districts with wards: '+withWards.length);
+ assert.ok(read('House-5.json').wards?.length>0,'House 5 has wards');
 });

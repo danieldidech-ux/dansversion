@@ -97,6 +97,22 @@ def fetch(src):
     roads = roads[roads['RTTYP'].isin(['I', 'U', 'S'])][['FULLNAME', 'RTTYP', 'geometry']]
     print('road segments by type:', roads['RTTYP'].value_counts().to_dict())
     roads.to_crs(4326).to_file(src / 'roads.geojson', driver='GeoJSON')
+    # Chicago's 50 City Council wards (2023 map), from the City of Chicago's open data portal.
+    # Optional: if the portal can't be reached, maps build without the ward layer.
+    for url in ('https://data.cityofchicago.org/resource/p293-wvbd.geojson?$limit=100',
+                'https://data.cityofchicago.org/api/v3/views/p293-wvbd/query.geojson?accessType=DOWNLOAD'):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'district-maps'}), timeout=120) as r:
+                wards = gpd.read_file(io.BytesIO(r.read()))
+            col = next(c for c in ('ward', 'ward_id', 'WARD') if c in wards.columns)
+            wards['ward'] = wards[col].astype(float).astype(int)
+            wards = wards[['ward', 'geometry']].set_crs(4326, allow_override=True)
+            print('wards:', len(wards), 'from', url.split('?')[0])
+            wards.to_file(src / 'wards.geojson', driver='GeoJSON')
+            vintages['wards'] = 'City of Chicago wards (2023)'
+            break
+        except Exception as error:
+            print('ward download failed:', url.split('?')[0], error)
     (src / 'vintage.json').write_text(json.dumps(vintages))
     for z in cache.iterdir():
         z.unlink()
@@ -216,6 +232,7 @@ def build(src):
     places, counties, states, roads = rd('places.geojson'), rd('counties.geojson'), rd('states.geojson'), rd('roads.geojson')
     townships = rd('townships.geojson')
     townships['label'] = [township_name(r) for _, r in townships.iterrows()]
+    wards = rd('wards.geojson') if (src / 'wards.geojson').exists() else None
     vintage = json.loads((src / 'vintage.json').read_text())
     il = states[states['STATEFP'] == IL].geometry.iloc[0]
     il_counties = counties[counties['STATEFP'] == IL].copy()
@@ -316,6 +333,31 @@ def build(src):
                     if piece.area > 0:
                         print(f'{chamber} {n} township {t["label"]}: {piece.area / g.area:.5f} of district, '
                               f'{piece.area / 1e6:.3f} km2, {piece.buffer(-100).area / 1e6:.3f} km2 after trimming')
+            # Chicago wards, only for districts that take in part of the city.
+            ward_out = {}
+            if wards is not None:
+                near_w = wards.iloc[wards.sindex.query(ctx)]
+                own_w, other_w, cover_w = [], [], []
+                for _, w in near_w.iterrows():
+                    inside = g.intersection(w.geometry)
+                    share = inside.area / g.area if not inside.is_empty else 0
+                    if share and real_overlap(inside, share):
+                        lp = label_point(inside)
+                        own_w.append({'name': f'Ward {w.ward}', 'at': f.pt(lp.x, lp.y), 'in': True, 'area': inside.area})
+                        cover_w.append({'ward': int(w.ward), 'share': round(share, 4),
+                                        'whole': inside.area / w.geometry.area > 0.95})
+                        continue
+                    part = w.geometry.intersection(view)
+                    if not part.is_empty and part.area >= view.area * 0.004:
+                        lp = label_point(part)
+                        other_w.append({'name': f'Ward {w.ward}', 'at': f.pt(lp.x, lp.y), 'area': part.area})
+                if cover_w:
+                    ward_lines = unary_union([clip(w.boundary.simplify(tol)) for w in near_w.geometry]).difference(shore.buffer(size * 0.004))
+                    labels_w = sorted(own_w, key=lambda t: -t['area']) + sorted(other_w, key=lambda t: -t['area'])
+                    for t in labels_w:
+                        t.pop('area')
+                    ward_out = {'wards': sorted(cover_w, key=lambda w: -w['share']),
+                                'ward_lines': f.path(ward_lines.simplify(tol * 2), closed=False), 'ward_labels': labels_w}
             # Each municipality as its own shape, so two towns that touch still show their shared border.
             muni_shapes = []
             for _, p in munis.iloc[munis.sindex.query(ctx)].iterrows():
@@ -382,6 +424,7 @@ def build(src):
                 'source': {'plan': '2021 Illinois redistricting plan (first used in the 2022 election)',
                            'data': f'U.S. Census Bureau {vintage[chamber]} cartographic boundary files'},
             }
+            out.update(ward_out)
             if chamber == 'Senate':
                 # The line between the two House districts: one district's edge inside the Senate district.
                 inner = house[2 * n - 1].boundary.intersection(g.buffer(-max(30, size * 0.002)))
