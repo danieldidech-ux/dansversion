@@ -166,10 +166,12 @@ def fetch_blocks(src, cache, counties):
         joined = joined[~joined.index.duplicated(keep='first')]
         return joined[fields]
 
+    districts = {}
     for chamber, kind, layer, col in [('house', 'SLDL', 'sldl', 'SLDLST'), ('senate', 'SLDU', 'sldu', 'SLDUST')]:
         g, y = census_zip(tiger(kind, layer), cache)
         g = g[g[col].str.fullmatch(r'\d+')]
         out[chamber] = assign(g, [col])[col].fillna('0').astype(int)
+        districts[chamber] = gpd.GeoDataFrame({'district': g[col].astype(int).values}, geometry=g.geometry.values, crs=g.crs).to_crs(PROJ)
     places, year = census_zip(tiger('PLACE', 'place'), cache)
     places = places[places['LSAD'].isin(MUNICIPAL)]
     got = assign(places, ['PLACEFP', 'NAME'])
@@ -183,6 +185,21 @@ def fetch_blocks(src, cache, counties):
     out['cousub'] = got['label'].fillna('')
     out['cousub_kind'] = got['kind'].fillna('')
     il = counties[counties['STATEFP'] == IL].set_index('COUNTYFP')['NAME']
+    # Land shared by each district and each municipality or township, from the full-resolution
+    # lines as they stand today. A town with no residents in a district is listed only when it has
+    # real ground there, not a sliver where a town line moved after the 2020 blocks were drawn.
+    rows = []
+    pl = gpd.GeoDataFrame({'key': places['PLACEFP'].values}, geometry=places.geometry.values, crs=places.crs).to_crs(PROJ)
+    tw = cousub[cousub['kind'] == 'township']
+    tw = gpd.GeoDataFrame({'key': (tw['label'] + '|' + tw['COUNTYFP'].map(il).fillna('')).values}, geometry=tw.geometry.values, crs=tw.crs).to_crs(PROJ)
+    for chamber, dg in districts.items():
+        for kind, layer in (('place', pl), ('township', tw)):
+            for _, d in dg.iterrows():
+                for _, r in layer.iloc[layer.sindex.query(d.geometry)].iterrows():
+                    a = d.geometry.intersection(r.geometry).area
+                    if a > 0:
+                        rows.append({'chamber': chamber, 'district': int(d['district']), 'kind': kind, 'key': r['key'], 'm2': round(a)})
+    pd.DataFrame(rows).to_csv(src / 'overlaps.csv', index=False)
     out['county'] = out['geoid'].str[2:5].map(il).fillna('')
     out.drop(columns='geoid').to_csv(src / 'blocks.csv', index=False)
     kinds = cousub.groupby('kind')['NAMELSAD'].apply(lambda v: sorted(v)[:60] if v.name == 'other' else len(v)).to_dict()
@@ -323,6 +340,8 @@ def build(src):
     totals = {key: blocks[blocks[key].astype(str).ne('') & blocks[key].astype(str).ne('0')].groupby(key)[['pop', 'aland']].sum()
               for key in ('county', 'township', 'place', 'ward')}
     place_pop = totals['place']['pop'].to_dict()
+    ov = pd.read_csv(src / 'overlaps.csv', keep_default_na=False, dtype={'key': str})
+    overlap = {(r.chamber, r.district, r.kind, r.key): r.m2 for r in ov.itertuples()}
     vintage = json.loads((src / 'vintage.json').read_text())
     il = states[states['STATEFP'] == IL].geometry.iloc[0]
     il_counties = counties[counties['STATEFP'] == IL].copy()
@@ -350,13 +369,21 @@ def build(src):
         if mismatch > 0.002:
             raise SystemExit(f'Senate {n} differs from House {2*n-1}+{2*n} by {mismatch:.2%}')
 
-    def tally(sub, key, district_pop, district_land):
+    def tally(sub, key, district_pop, district_land, chamber_key=None, n_key=None):
         """People and land of each area in one district, from the blocks. An area is listed when any
         of its blocks lies in the district; 'whole' means every block of it does."""
         sub = sub[sub[key].astype(str).ne('') & sub[key].astype(str).ne('0')]
         rows = []
         for name, r in sub.groupby(key)[['pop', 'aland']].sum().iterrows():
             if r['pop'] <= 0 and r['aland'] <= 0:
+                continue
+            # Towns and townships: residents and at least half a hectare of shared land, or with no
+            # residents, a quarter of a square kilometer (about 60 acres) of shared land.
+            if key in ('place', 'township'):
+                m2 = overlap.get((chamber_key, n_key, key, name), 0)
+                if not ((r['pop'] > 0 and m2 >= 5_000) or m2 >= 250_000):
+                    continue
+            elif key == 'ward' and r['pop'] <= 0 and r['aland'] < 250_000:
                 continue
             t = totals[key].loc[name]
             label = {'ward': lambda v: int(v), 'place': lambda v: place_names.get(v, v), 'township': lambda v: v.split('|')[0]}.get(key, lambda v: v)(name)
@@ -385,11 +412,13 @@ def build(src):
             tol = size / 900
             sub = blocks[blocks['house' if chamber == 'House' else 'senate'] == n]
             dpop, dland = int(sub['pop'].sum()), int(sub['aland'].sum())
+            ck = 'house' if chamber == 'House' else 'senate'
             county_rows = tally(sub, 'county', dpop, dland)
-            township_rows = tally(sub, 'township', dpop, dland)
-            muni_rows = tally(sub, 'place', dpop, dland)
+            township_rows = tally(sub, 'township', dpop, dland, ck, n)
+            muni_rows = tally(sub, 'place', dpop, dland, ck, n)
             ward_rows = tally(sub, 'ward', dpop, dland)
-            unincorporated = int(sub.loc[sub['place'] == '', 'pop'].sum())
+            # Everyone not counted in a listed town; a dropped sliver town has no residents by rule.
+            unincorporated = dpop - sum(r['pop'] for r in muni_rows)
             own_towns = {r.pop('key') for r in muni_rows}
             own_townships = {r.pop('key') for r in township_rows}
             own_wards = {r['name'] for r in ward_rows}
@@ -435,7 +464,7 @@ def build(src):
                 if t['key'] in own_townships:
                     inside = g.intersection(t.geometry)
                     lp = twp_point(t.geometry)
-                    own_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'in': True, 'area': max(inside.area, 1)})
+                    own_twp.append({'name': t['label'], 'county': t['key'].split('|')[1], 'at': f.pt(lp.x, lp.y), 'in': True, 'area': max(inside.area, 1)})
                     continue
                 part = t.geometry.intersection(view)
                 if part.is_empty or part.area < view.area * 0.012:

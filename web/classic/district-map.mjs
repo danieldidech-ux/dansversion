@@ -190,9 +190,10 @@ function draw(frame,data,layers){
   full.className='dmap-full-button';
   function clearHighlight(){hl.replaceChildren();chip.hidden=true;}
   // Outline one area from the list under the map and zoom to it.
-  frame.highlight=(kind,name,text)=>{
+  frame.highlight=(kind,item,text)=>{
     const list=kind==='municipality'?(data.municipal||[]):(data.shapes?.[kind]||[]);
-    const shapes=list.filter(x=>String(x.name)===String(name));
+    const name=item.name;
+    const shapes=list.filter(x=>String(x.name)===String(name)&&(!item.county||!x.county||x.county===item.county));
     if(!shapes.length)return false;
     hl.replaceChildren(...shapes.map(x=>el('path',{class:'dmap-hl',d:x.d})));
     const b=hl.getBBox(),pad=Math.max(b.width,b.height)*0.18+home.w*0.02;
@@ -295,8 +296,8 @@ function facts(data,frame,section){
   else if(data.senate_district)stat('Senate district',link('Senate',data.senate_district));
   box.append(stats);
   // Each list is a table: tap a name to outline it on the map.
-  const pick=(kind,name,text)=>{
-    if(frame.highlight?.(kind,name,text)){const r=frame.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)frame.scrollIntoView({block:'center',behavior:'smooth'});}
+  const pick=(kind,item,text)=>{
+    if(frame.highlight?.(kind,item,text)){const r=frame.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)frame.scrollIntoView({block:'center',behavior:'smooth'});}
   };
   const table=(title,one,kind,rows,{label=r=>String(r.name),extra}={})=>{
     if(!rows.length)return;
@@ -310,18 +311,20 @@ function facts(data,frame,section){
       const tr=html('tr'),name=html('td');
       const text=label(r);
       if(kind){const b=html('button',text,'dmap-pick');b.type='button';
-        b.title='Show '+text+' on the map';b.onclick=()=>pick(kind,r.name,text+(counted&&r.pop!=null?' · '+people(r.pop)+' people in district':''));name.append(b);}
+        b.title='Show '+text+' on the map';b.onclick=()=>pick(kind,r,text+(counted&&r.pop!=null?' · '+people(r.pop)+' people in district':''));name.append(b);}
       else name.append(text);
       if(r.whole&&counted){const w=html('span','all','dmap-whole');w.title='The whole '+one.toLowerCase()+' is in this district';name.append(' ',w);}
       tr.append(name);
-      if(counted){tr.append(html('td',r.pop!=null?people(r.pop):'—','dmap-num'),html('td',r.pop_share!=null?percent(r.pop_share):'','dmap-num'));}
+      if(counted){tr.append(html('td',r.pop!=null?people(r.pop):'—','dmap-num'),html('td',r.pop?percent(r.pop_share):'—','dmap-num'));}
       body.append(tr);
     }
     if(extra)body.append(extra);
     t.append(body);d.append(t);box.append(d);
   };
   table('Counties','County','county',data.counties,{label:r=>r.name+' County'});
-  table('Townships','Township','township',data.townships||[],{label:r=>r.name.replace(/ Township$/,'')});
+  // Two townships with one name (Spring Bay in Peoria and Woodford) are told apart by county.
+  const twps=data.townships||[],dup=n=>twps.filter(t=>t.name===n).length>1;
+  table('Townships','Township','township',twps,{label:r=>r.name.replace(/ Township$/,'')+(dup(r.name)?' ('+r.county+' County)':'')});
   if(data.wards?.length)table('Chicago wards','Ward','ward',data.wards.map(w=>({...w,name:w.ward})),{label:r=>'Ward '+r.name});
   let extra=null;
   if(counted&&data.unincorporated?.pop){extra=html('tr','', 'dmap-uninc');extra.append(html('td','Unincorporated areas'),html('td',people(data.unincorporated.pop),'dmap-num'),html('td',percent(data.unincorporated.pop_share),'dmap-num'));}

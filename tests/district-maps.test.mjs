@@ -74,9 +74,14 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
   assert.equal(d.municipalities.reduce((a,m)=>a+m.pop,0)+d.unincorporated.pop,d.population,name+' municipal people');
   assert.ok(d.townships.every(t=>/Township$/.test(t.name)),name+' only real townships');
   assert.ok(d.towns.filter(t=>t.in).length===d.municipalities.length,name+' town labels match the list');
+  assert.ok(!(chamber==='House'&&n===59)||!d.municipalities.some(m=>m.name==='Long Grove'),'House 59 never takes in Long Grove');
   // Every township the district covers gets its own label, placed where the map can show it.
   const own=d.township_labels.filter(t=>t.in);
-  assert.deepEqual(own.map(t=>t.name).sort(),d.townships.map(t=>t.name).sort(),name+' own township labels');
+  // Each of the district's townships has a label on the map, except a tiny piece the
+  // generalized drawing leaves out; a township is told apart from a namesake by its county.
+  const keyOf=t=>t.name+'|'+t.county;
+  assert.ok(own.every(t=>d.townships.some(x=>keyOf(x)===keyOf(t))),name+' labels name listed townships');
+  assert.ok(d.townships.filter(t=>t.pop>0).every(t=>own.some(x=>keyOf(x)===keyOf(t))),name+' populated townships labeled');
   assert.ok(own.every(t=>t.at[0]>=ex&&t.at[0]<=ex+ew&&t.at[1]>=ey&&t.at[1]<=ey+eh),name+' own township labels on the map');
   assert.ok(d.township_labels.findIndex(t=>!t.in)<0||d.township_labels.findIndex(t=>!t.in)>=own.length,name+' own townships first');
   const roads=read(chamber+'-'+n+'-roads.json').roads;
