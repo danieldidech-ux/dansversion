@@ -337,10 +337,11 @@ function profile(body,doc,base,chamber,id,primary) {
   const hero=node('div');hero.className='mp-hero';
   const photo=official(card.querySelector('img')?.getAttribute('src'),base);
   if (photo) {const img=document.createElement('img');img.src=photo.href;img.alt='';hero.append(img);}
+  // The name sits directly above the title, service dates and district.
   const facts=node('div');facts.className='mp-facts';
+  const name=node('div');name.className='mp-name';facts.append(name);
   for (const p of card.querySelectorAll('p')) facts.append(node('p',clean(p.textContent)));
-  const name=node('div');name.className='mp-name';
-  hero.append(facts,name);body.append(hero);
+  hero.append(facts);body.append(hero);
   const contacts=node('div');contacts.className='mp-contacts';
   const offices=node('div');offices.className='mp-offices';
   offices.append(bar('Offices and contact'),contacts);body.append(offices);
