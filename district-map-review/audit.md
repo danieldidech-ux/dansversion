@@ -32,7 +32,7 @@ Added = in the district by the block count but missing before. Removed = listed 
 
 - Municipalities: 97 added, 11 removed
 - Townships: 25 added, 597 removed
-- Counties: 11 added, 0 removed
+- Counties: 7 added, 0 removed
 - Wards: 49 added, 0 removed
 
 - **House 1** (108,418 people): Municipalities +['Stickney'] -[]; 1 non-townships dropped from the township list; Wards +[16] -[]
@@ -100,7 +100,7 @@ Added = in the district by the block count but missing before. Removed = listed 
 - **House 85** (108,384 people): Municipalities +['Joliet'] -[]
 - **House 86** (108,572 people): Municipalities +['Coal City', 'New Lenox'] -[]
 - **House 87** (108,650 people): Counties +['Mason'] -[]
-- **House 92** (108,499 people): 1 non-townships dropped from the township list; Counties +['Tazewell', 'Woodford'] -[]
+- **House 92** (108,499 people): 1 non-townships dropped from the township list
 - **House 93** (108,708 people): Municipalities +[] -['Dunlap']; Townships +['Groveland Township'] -[]
 - **House 96** (108,426 people): Townships +['Springfield Township'] -[]
 - **House 99** (108,582 people): 23 non-townships dropped from the township list
@@ -116,7 +116,7 @@ Added = in the district by the block count but missing before. Removed = listed 
 - **House 111** (108,642 people): Townships +['Foster Township'] -[] (and 1 non-townships dropped)
 - **House 112** (108,602 people): Townships +['Venice Township'] -[]
 - **House 113** (108,474 people): Municipalities +['Cahokia Heights'] -[]; 1 non-townships dropped from the township list
-- **House 114** (108,384 people): 1 non-townships dropped from the township list; Counties +['Monroe'] -[]
+- **House 114** (108,384 people): 1 non-townships dropped from the township list
 - **House 115** (108,630 people): Municipalities +['New Athens'] -[]; 84 non-townships dropped from the township list
 - **House 116** (108,536 people): Municipalities +['Centralia'] -[]; 20 non-townships dropped from the township list
 - **House 117** (108,516 people): 54 non-townships dropped from the township list
@@ -168,6 +168,6 @@ Added = in the district by the block count but missing before. Removed = listed 
 - **Senate 54** (217,148 people): Townships +['Long Creek Township'] -[] (and 16 non-townships dropped)
 - **Senate 55** (217,112 people): Municipalities +['Collinsville'] -[]
 - **Senate 56** (217,244 people): Townships +['Foster Township'] -[] (and 1 non-townships dropped)
-- **Senate 57** (216,858 people): 1 non-townships dropped from the township list; Counties +['Monroe'] -[]
+- **Senate 57** (216,858 people): 1 non-townships dropped from the township list
 - **Senate 58** (217,166 people): Municipalities +['Centralia', 'New Athens'] -[]; 104 non-townships dropped from the township list
 - **Senate 59** (217,036 people): 95 non-townships dropped from the township list
