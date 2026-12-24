@@ -249,9 +249,9 @@ function facts(data){
     }
     row(names.length===1?one:many,...content);
   };
-  list('Township','Townships',(data.townships||[]).map(t=>t.name.replace(/ Township$/,'')+(t.whole?'':' (part)')));
-  if(data.wards?.length)list('Chicago ward','Chicago wards',data.wards.map(w=>String(w.ward)+(w.whole?'':' (part)')));
-  list('Municipality','Municipalities',data.towns.filter(t=>t.in).map(t=>t.name+(t.part?' (part)':'')));
+  list('Township','Townships',(data.townships||[]).map(t=>t.name.replace(/ Township$/,'')));
+  if(data.wards?.length)list('Chicago ward','Chicago wards',data.wards.map(w=>String(w.ward)));
+  list('Municipality','Municipalities',data.towns.filter(t=>t.in).map(t=>t.name));
   const link=(chamber,n)=>{const m=memberFor(chamber,n);const a=html('a',n+(m?' · '+m.name:''));a.href=m?.href||'?'+new URLSearchParams({view:'members',chamber});return a;};
   if(data.chamber==='Senate')row('House districts',...join(data.house_districts.map(n=>link('House',n))));
   row('Bordering districts',...join(data.adjacent.map(n=>link(data.chamber,n))));
