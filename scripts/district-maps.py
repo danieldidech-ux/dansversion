@@ -416,7 +416,7 @@ def build(src):
             half_w = max((x1 - x0) / 2 + size * 0.5, (vy1 - vy0) * 1.25)
             half_h = max((y1 - y0) / 2 + size * 0.5, (vx1 - vx0) / 0.6 / 2 * 1.05)
             ctx = box(cx - half_w, cy - half_h, cx + half_w, cy + half_h)
-            f = Frame(ctx)
+            f = Frame(ctx, 3000)
             tol = size / 900
             sub = blocks[blocks['house' if chamber == 'House' else 'senate'] == n]
             dpop, dland = int(sub['pop'].sum()), int(sub['aland'].sum())
