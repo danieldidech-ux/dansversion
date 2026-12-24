@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
-import {districtFromCard,clampView,placeLabels,memberFor,mapsApply,layerChoice} from '../web/classic/district-map.mjs';
+import {districtFromCard,clampView,placeLabels,memberFor,mapsApply,layerChoice,presetLayers,presetOf,scaleBar,percent} from '../web/classic/district-map.mjs';
 
 const dir=new URL('../web/classic/district-maps/',import.meta.url);
 const read=name=>JSON.parse(readFileSync(new URL(name,dir),'utf8'));
@@ -35,6 +35,19 @@ test('boundary overlays default to counties and remember the reader choice',()=>
  assert.deepEqual(layerChoice(null),{counties:true,townships:false,municipalities:false,wards:false,federal:false,state:false});
  assert.deepEqual(layerChoice({townships:true,municipalities:'yes'}),{counties:true,townships:true,municipalities:false,wards:false,federal:false,state:false});
 });
+test('detail levels set the layers in one tap and are recognized again',()=>{
+ assert.equal(presetOf(layerChoice(null)),'basic');
+ assert.equal(presetOf(presetLayers('standard')),'standard');
+ assert.equal(presetOf(presetLayers('detailed')),'detailed');
+ // Outside Chicago the wards switch is hidden, so it does not decide the level.
+ assert.equal(presetOf({...presetLayers('detailed'),wards:false},false),'detailed');
+ assert.equal(presetOf({...presetLayers('basic'),state:true}),'custom');
+});
+test('the scale bar picks a round length and shares read plainly',()=>{
+ assert.deepEqual(scaleBar(1609.344/50),{px:100,label:'2 miles'});
+ assert.equal(scaleBar(10).label,'0.5 miles');
+ assert.equal(percent(0.004),'under 1%');assert.equal(percent(0.952),'95%');assert.equal(percent(0.996),'over 99%');assert.equal(percent(1),'100%');
+});
 test('labels never overlap and the first ones win',()=>{
  const items=[{text:'Buffalo Grove',at:[100,100],size:14},{text:'Wheeling',at:[110,102],size:12},{text:'Lincolnshire',at:[100,300],size:12},{text:'Far away',at:[5000,5000],size:12}];
  const shown=placeLabels(items,{x:0,y:0,w:1000,h:1000},1);
@@ -48,16 +61,27 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
   const d=read(name);
   assert.equal(d.chamber,chamber);assert.equal(d.district,n);
   assert.match(d.district_path,/^M\d+ \d+l[\d -]+z/);
-  assert.ok(d.counties.length>0&&d.counties.every(c=>c.share>0&&c.share<=1));
+  assert.ok(d.counties.length>0&&d.counties.every(c=>c.share>=0&&c.share<=1&&(c.pop>0||c.share>0)),name+' counties');
   assert.ok(Math.abs(d.counties.reduce((a,c)=>a+c.share,0)-1)<0.01,name+' county shares');
   assert.ok(d.adjacent.length>0,name+' has neighbors');
   for(const m of d.adjacent)assert.ok(d.neighbors.some(x=>x.n===m));
   const [x,y,w,h]=d.box,[ex,ey,ew,eh]=d.extent;
   assert.ok(x>=ex&&y>=ey&&x+w<=ex+ew&&y+h<=ey+eh,name+' view inside extent');
-  assert.ok(d.townships.length>0,name+' townships');
+  // People counted from the 2020 Census blocks: every person is in exactly one county and is
+  // either in one municipality or unincorporated.
+  assert.ok(d.population>90000*(chamber==='Senate'?2:1)&&d.population<125000*(chamber==='Senate'?2:1),name+' population '+d.population);
+  assert.equal(d.counties.reduce((a,c)=>a+c.pop,0),d.population,name+' county people');
+  assert.equal(d.municipalities.reduce((a,m)=>a+m.pop,0)+d.unincorporated.pop,d.population,name+' municipal people');
+  assert.ok(d.townships.every(t=>/Township$/.test(t.name)),name+' only real townships');
+  assert.ok(d.towns.filter(t=>t.in).length===d.municipalities.length,name+' town labels match the list');
+  assert.ok(!(chamber==='House'&&n===59)||!d.municipalities.some(m=>m.name==='Long Grove'),'House 59 never takes in Long Grove');
   // Every township the district covers gets its own label, placed where the map can show it.
   const own=d.township_labels.filter(t=>t.in);
-  assert.deepEqual(own.map(t=>t.name).sort(),d.townships.map(t=>t.name).sort(),name+' own township labels');
+  // Each of the district's townships has a label on the map, except a tiny piece the
+  // generalized drawing leaves out; a township is told apart from a namesake by its county.
+  const keyOf=t=>t.name+'|'+t.county;
+  assert.ok(own.every(t=>d.townships.some(x=>keyOf(x)===keyOf(t))),name+' labels name listed townships');
+  assert.ok(d.townships.filter(t=>t.pop>0).every(t=>own.some(x=>keyOf(x)===keyOf(t))),name+' populated townships labeled');
   assert.ok(own.every(t=>t.at[0]>=ex&&t.at[0]<=ex+ew&&t.at[1]>=ey&&t.at[1]<=ey+eh),name+' own township labels on the map');
   assert.ok(d.township_labels.findIndex(t=>!t.in)<0||d.township_labels.findIndex(t=>!t.in)>=own.length,name+' own townships first');
   const roads=read(chamber+'-'+n+'-roads.json').roads;

@@ -16,6 +16,23 @@ export function layerChoice(saved){
   const out={};for(const [id,,on] of LAYERS)out[id]=typeof saved?.[id]==='boolean'?saved[id]:on;
   return out;
 }
+// One tap picks a level of detail; Customize sets each layer by hand.
+export const PRESETS=[['basic','Basic',['counties']],['standard','Standard',['counties','townships','municipalities','federal']],
+  ['detailed','Detailed',['counties','townships','municipalities','wards','federal','state']]];
+export function presetLayers(id){const p=PRESETS.find(x=>x[0]===id);const out={};for(const [l] of LAYERS)out[l]=!!p&&p[2].includes(l);return out;}
+// Which preset the layers match. Chicago wards count only on maps that have them.
+export function presetOf(layers,hasWards=true){
+  for(const [id] of PRESETS){const want=presetLayers(id);if(LAYERS.every(([l])=>(l==='wards'&&!hasWards)||!!layers[l]===want[l]))return id;}
+  return 'custom';
+}
+// A scale bar of a round length no wider than max pixels.
+export function scaleBar(metersPerPixel,max=110){
+  const mile=1609.344;
+  for(const mi of [100,50,25,20,10,5,2,1,0.5,0.25,0.1]){const px=mi*mile/metersPerPixel;if(px<=max)return {px,label:(mi<1?String(mi):mi.toLocaleString('en-US'))+(mi===1?' mile':' miles')};}
+  return {px:0.1*mile/metersPerPixel,label:'0.1 miles'};
+}
+export const people=n=>Number(n).toLocaleString('en-US');
+export function percent(share){const p=share*100;return p>0&&p<1?'under 1%':p>99&&p<100?'over 99%':Math.round(p)+'%';}
 function savedLayers(){try{return layerChoice(JSON.parse(localStorage.getItem(layerKey)||'null'));}catch{return layerChoice(null);}}
 function saveLayers(v){try{localStorage.setItem(layerKey,JSON.stringify(v));}catch{}}
 const ordinal=n=>n+(n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th');
@@ -80,7 +97,8 @@ function draw(frame,data,layers){
   for(const s of data.land)svg.append(el('path',{class:s.il?'dmap-land dmap-il':'dmap-land',d:s.d}));
   // Municipal shapes stay in the map even when hidden: they name the town under the pointer.
   const munis=el('g',{class:'dmap-munis'});
-  for(const m of Array.isArray(data.municipal)?data.municipal:[])munis.append(Object.assign(el('path',{d:m.d}),{townName:m.name}));
+  const ownTowns=new Set((data.municipalities||data.towns?.filter(t=>t.in)||[]).map(t=>t.name));
+  for(const m of Array.isArray(data.municipal)?data.municipal:[])munis.append(Object.assign(el('path',{d:m.d,class:ownTowns.has(m.name)?'dmap-own':null}),{townName:m.name}));
   svg.append(munis);
   svg.append(el('path',{class:'dmap-township dmap-layer-townships',d:data.township_lines||''}));
   if(data.ward_lines)svg.append(el('path',{class:'dmap-ward dmap-layer-wards',d:data.ward_lines}));
@@ -101,6 +119,9 @@ function draw(frame,data,layers){
   const own=el('path',{class:'dmap-district',d:data.district_path});
   svg.append(own);
   if(data.house_line)svg.append(el('path',{class:'dmap-house-line',d:data.house_line}));
+  // A county, township, town or ward picked from the list under the map.
+  const hl=el('g',{class:'dmap-highlight'});
+  svg.append(hl);
   const labels=el('g',{class:'dmap-labels','aria-hidden':'true'});
   svg.append(labels);
 
@@ -136,10 +157,15 @@ function draw(frame,data,layers){
   frame.append(inset);
 
   const tools=html('div',null,'dmap-tools');
-  const button=(text,label,fn)=>{const b=html('button',text);b.type='button';b.setAttribute('aria-label',label);b.title=label;b.onclick=fn;tools.append(b);return b;};
+  const button=(text,label,fn)=>{const b=html('button',typeof text==='string'?text:null);if(typeof text!=='string')b.append(text);b.type='button';b.setAttribute('aria-label',label);b.title=label;b.onclick=fn;tools.append(b);return b;};
   frame.append(tools);
   const tip=html('div',null,'dmap-tip');tip.hidden=true;tip.setAttribute('role','status');
   frame.append(tip);
+  const scale=html('div',null,'dmap-scale');scale.setAttribute('aria-hidden','true');
+  const scaleLine=html('span'),scaleText=html('span');scale.append(scaleLine,scaleText);
+  if(data.unit_m)frame.append(scale);
+  const chip=html('div',null,'dmap-chip');chip.hidden=true;chip.setAttribute('role','status');
+  frame.append(chip);
   let hot=null,pointerType='mouse';
 
   let view,home;
@@ -150,6 +176,7 @@ function draw(frame,data,layers){
     svg.style.setProperty('--u',unit);
     const shown=placeLabels(items.filter(i=>!i.layer||layers[i.layer]),view,unit);
     labels.replaceChildren(...[...shown].map(i=>el('text',{x:i.at[0],y:i.at[1],class:i.cls,style:'font-size:'+(i.size*unit).toFixed(2)+'px'},i.text)));
+    if(data.unit_m){const bar=scaleBar(unit*data.unit_m);scaleLine.style.width=bar.px.toFixed(1)+'px';scaleText.textContent=bar.label;}
     zoomOut.disabled=view.w>=Math.max(data.extent[2],data.extent[3]*view.w/view.h)-1;zoomIn.disabled=view.w<=home.w/8+1;
     frame.classList.toggle('dmap-zoomed',view.w<home.w*0.98);
     views.set(key,{...view,aspect:aspect()});
@@ -158,7 +185,28 @@ function draw(frame,data,layers){
   const zoom=(f,cx=view.x+view.w/2,cy=view.y+view.h/2)=>set({x:cx-(cx-view.x)*f,y:cy-(cy-view.y)*f,w:view.w*f,h:view.h*f});
   const zoomIn=button('+','Zoom in',()=>zoom(1/1.6));
   const zoomOut=button('−','Zoom out',()=>zoom(1.6));
-  button('⤢','Show the whole district',()=>set(home));
+  button('⤢','Show the whole district',()=>{clearHighlight();set(home);});
+  // Full screen: the map fills the window, which matters most on a phone or iPad.
+  const icon=d=>{const s=el('svg',{viewBox:'0 0 20 20',width:18,height:18,'aria-hidden':'true'});s.append(el('path',{d,fill:'none',stroke:'currentColor','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'}));return s;};
+  const full=button(icon('M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5'),'Full screen map',()=>frame.toggleFull?.());
+  full.className='dmap-full-button';
+  function clearHighlight(){hl.replaceChildren();chip.hidden=true;}
+  // Outline one area from the list under the map and zoom to it.
+  frame.highlight=(kind,item,text)=>{
+    const list=kind==='municipality'?(data.municipal||[]):(data.shapes?.[kind]||[]);
+    const name=item.name;
+    const shapes=list.filter(x=>String(x.name)===String(name)&&(!item.county||!x.county||x.county===item.county));
+    if(!shapes.length)return false;
+    hl.replaceChildren(...shapes.map(x=>el('path',{class:'dmap-hl',d:x.d})));
+    const b=hl.getBBox(),pad=Math.max(b.width,b.height)*0.18+home.w*0.02;
+    const a=aspect();let w=b.width+pad*2,h=b.height+pad*2;
+    if(w/h<a)w=h*a;else h=w/a;
+    set({x:b.x+b.width/2-w/2,y:b.y+b.height/2-h/2,w,h});
+    chip.replaceChildren(html('span',text||String(name)));
+    const x=html('button','×');x.type='button';x.setAttribute('aria-label','Clear the outline and show the whole district');
+    x.onclick=()=>{clearHighlight();set(home);};chip.append(x);chip.hidden=false;
+    return true;
+  };
   function layout(){
     home=fitHome(data.box,aspect());
     const kept=views.get(key);
@@ -233,30 +281,69 @@ function draw(frame,data,layers){
   });
 }
 
-function facts(data){
+function facts(data,frame,section){
   const box=html('div',null,'dmap-facts');
-  const row=(label,...content)=>{const p=html('p');p.append(html('strong',label+': '),...content);box.append(p);};
-  const join=(parts)=>parts.flatMap((p,i)=>i?[', ',p]:[p]);
-  const counties=data.counties;
-  row(counties.length===1?'County':'Counties',...join(counties.map(c=>counties.length===1?c.name+' County'+(c.whole?' (entire county)':''):c.name+(c.whole?' (entire county)':' ('+Math.max(1,Math.round(c.share*100))+'% of district)'))));
-  // Long lists show their first dozen, largest share first, with the rest one tap away.
-  const list=(one,many,names)=>{
-    if(!names.length)return;
-    const content=[...join(names.slice(0,12))];
-    if(names.length>12){
-      const more=html('details',null,'dmap-more');more.append(html('summary','and '+(names.length-12)+' more'),html('span',', '+names.slice(12).join(', ')));
-      content.push(' ',more);
-    }
-    row(names.length===1?one:many,...content);
-  };
-  list('Township','Townships',(data.townships||[]).map(t=>t.name.replace(/ Township$/,'')));
-  if(data.wards?.length)list('Chicago ward','Chicago wards',data.wards.map(w=>String(w.ward)));
-  list('Municipality','Municipalities',data.towns.filter(t=>t.in).map(t=>t.name));
   const link=(chamber,n)=>{const m=memberFor(chamber,n);const a=html('a',n+(m?' · '+m.name:''));a.href=m?.href||'?'+new URLSearchParams({view:'members',chamber});return a;};
-  if(data.chamber==='Senate')row('House districts',...join(data.house_districts.map(n=>link('House',n))));
-  row('Bordering districts',...join(data.adjacent.map(n=>link(data.chamber,n))));
-  row('Area',data.area_sq_mi.toLocaleString('en-US')+' square miles');
-  box.append(html('p','District lines: '+data.source.plan+'. Map from '+data.source.data+'; county, township and municipal lines and highways from the same source'+(data.wards?.length?'. Chicago ward lines from the City of Chicago\'s 2023 ward map':'')+'.','dmap-source'));
+  const join=parts=>parts.flatMap((p,i)=>i?[', ',p]:[p]);
+  const counted=typeof data.population==='number';
+  // At a glance: the numbers a reader wants first.
+  const stats=html('dl',null,'dmap-stats');
+  const stat=(label,...value)=>{const d=html('div');const dd=html('dd');dd.append(...value);d.append(html('dt',label),dd);stats.append(d);};
+  if(counted)stat('Population',people(data.population));
+  stat(counted?'Land area':'Area',(counted?data.land_sq_mi:data.area_sq_mi).toLocaleString('en-US')+' sq mi');
+  stat(data.counties.length===1?'County':'Counties',String(data.counties.length));
+  const munis=data.municipalities||data.towns.filter(t=>t.in);
+  if(data.wards?.length&&munis.length===1&&munis[0].name==='Chicago')stat(data.wards.length===1?'Chicago ward':'Chicago wards',String(data.wards.length));
+  else stat(munis.length===1?'Municipality':'Municipalities',String(munis.length));
+  if(data.chamber==='Senate')stat('House districts',...join(data.house_districts.map(n=>link('House',n))));
+  else if(data.senate_district)stat('Senate district',link('Senate',data.senate_district));
+  box.append(stats);
+  // Each list is a table: tap a name to outline it on the map.
+  const pick=(kind,item,text)=>{
+    if(frame.highlight?.(kind,item,text)){const r=frame.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)frame.scrollIntoView({block:'center',behavior:'smooth'});}
+  };
+  const table=(title,one,kind,rows,{label=r=>String(r.name),extra}={})=>{
+    if(!rows.length)return;
+    const d=html('details',null,'dmap-list');d.open=true;
+    const sum=html('summary');sum.append(html('span',title),html('span',' '+rows.length,'dmap-count'));d.append(sum);
+    const t=html('table');
+    const head=html('tr');for(const [i,h] of (counted?[one,'People','Share of district']:[one]).entries())head.append(html('th',h,i?'dmap-num':null));
+    const thead=html('thead');thead.append(head);t.append(thead);
+    const body=html('tbody');
+    const limit=10;
+    for(const [i,r] of rows.entries()){
+      const tr=html('tr'),name=html('td');
+      if(rows.length>limit+2&&i>=limit){tr.hidden=true;tr.className='dmap-extra';}
+      const text=label(r);
+      if(kind){const b=html('button',text,'dmap-pick');b.type='button';
+        b.title='Show '+text+' on the map';b.onclick=()=>pick(kind,r,text+(counted&&r.pop!=null?' · '+people(r.pop)+' people in district':''));name.append(b);}
+      else name.append(text);
+      if(r.whole&&counted){const w=html('span','all','dmap-whole');w.title='The whole '+one.toLowerCase()+' is in this district';name.append(' ',w);}
+      tr.append(name);
+      if(counted&&r.pop===0&&r.acres!=null)name.append(html('span',' no residents · '+people(r.acres)+' acres','dmap-empty'));
+      if(counted){tr.append(html('td',r.pop!=null?people(r.pop):'—','dmap-num'),html('td',r.pop?percent(r.pop_share):'—','dmap-num'));}
+      body.append(tr);
+    }
+    if(extra)body.append(extra);
+    if(rows.length>limit+2){
+      const tr=html('tr','','dmap-show'),td=html('td');td.colSpan=3;
+      const b=html('button','Show all '+rows.length,'dmap-pick');b.type='button';
+      b.onclick=()=>{for(const x of body.querySelectorAll('.dmap-extra'))x.hidden=false;tr.remove();};
+      td.append(b);tr.append(td);body.append(tr);
+    }
+    t.append(body);d.append(t);box.append(d);
+  };
+  table('Counties','County','county',data.counties,{label:r=>r.name+' County'});
+  // Two townships with one name (Spring Bay in Peoria and Woodford) are told apart by county.
+  const twps=data.townships||[],dup=n=>twps.filter(t=>t.name===n).length>1;
+  table('Townships','Township','township',twps,{label:r=>r.name.replace(/ Township$/,'')+(dup(r.name)?' ('+r.county+' County)':'')});
+  if(data.wards?.length)table('Chicago wards','Ward','ward',data.wards.map(w=>({...w,name:w.ward})),{label:r=>'Ward '+r.name});
+  let extra=null;
+  if(counted&&data.unincorporated?.pop){extra=html('tr','', 'dmap-uninc');extra.append(html('td','Unincorporated areas'),html('td',people(data.unincorporated.pop),'dmap-num'),html('td',percent(data.unincorporated.pop_share),'dmap-num'));}
+  table('Municipalities','Municipality','municipality',munis,{extra});
+  const p=html('p');p.append(html('strong','Bordering districts: '),...join(data.adjacent.map(n=>link(data.chamber,n))));box.append(p);
+  const note=counted?' People are 2020 Census counts by block; "all" means the whole area is in the district.':'';
+  box.append(html('p','District lines: '+data.source.plan+'. Map from '+data.source.data+(data.source.counts?'; people and memberships from '+data.source.counts:'')+(data.wards?.length?'. Chicago ward lines from the City of Chicago\'s 2023 ward map':'')+'.'+note,'dmap-source'));
   return box;
 }
 
@@ -276,44 +363,75 @@ export function districtMap(body,chamber,district){
   const frame=html('div',null,'dmap-frame');
   frame.setAttribute('aria-label','District map. Use the buttons or arrow keys to move and zoom.');
   const layers=savedLayers();
-  const controls=html('div',null,'dmap-layers');
-  controls.setAttribute('role','group');controls.setAttribute('aria-labelledby','dmap-layers-label');
-  const caption=html('strong','Show boundaries:');caption.id='dmap-layers-label';controls.append(caption);
+  let hasWards=false,hasTownships=true;
+  // Detail: one tap for a level, or Customize for each layer.
+  const bar=html('div',null,'dmap-bar');
+  const levels=html('div',null,'dmap-levels');levels.setAttribute('role','group');levels.setAttribute('aria-label','Map detail');
+  levels.append(html('span','Detail','dmap-bar-label'));
+  const levelButtons=new Map();
+  for(const [id,label] of PRESETS){
+    const b=html('button',label);b.type='button';
+    b.onclick=()=>{Object.assign(layers,presetLayers(id));saveLayers(layers);sync();show();};
+    levelButtons.set(id,b);levels.append(b);
+  }
+  const customize=html('button','Customize','dmap-customize');customize.type='button';customize.setAttribute('aria-expanded','false');
+  levels.append(customize);
+  bar.append(levels);
+  const panel=html('div',null,'dmap-custom');panel.hidden=true;panel.id='dmap-custom-'+key;customize.setAttribute('aria-controls',panel.id);
+  customize.onclick=()=>{panel.hidden=!panel.hidden;customize.setAttribute('aria-expanded',String(!panel.hidden));};
   // Each toggle carries a sample of its line, so the key and the switch are one thing.
   const swatch=kind=>{const s=el('svg',{class:'dmap-swatch dmap-swatch-'+kind,viewBox:'0 0 30 14','aria-hidden':'true'});
     s.append(kind==='district'||kind==='neighbor'||kind==='municipalities'?el('rect',{x:2,y:2,width:26,height:10,rx:1}):el('line',{x1:1,y1:7,x2:29,y2:7}));return s;};
+  const groups={boundaries:html('div',null,'dmap-layers'),roads:html('div',null,'dmap-layers')};
+  for(const [g,text] of [['boundaries','Boundaries'],['roads','Roads']]){const c=html('strong',text);c.id='dmap-'+g+'-label-'+key;groups[g].setAttribute('role','group');groups[g].setAttribute('aria-labelledby',c.id);groups[g].append(c);panel.append(groups[g]);}
+  const boxes=new Map(),labelsById=new Map();
+  for(const [id,label] of LAYERS){
+    const input=document.createElement('input');input.type='checkbox';input.id='dmap-layer-'+id;input.checked=layers[id];
+    input.onchange=()=>{layers[id]=input.checked;saveLayers(layers);sync();show();};
+    const l=html('label');l.htmlFor=input.id;l.append(input,swatch(id),label);
+    if(id==='wards')l.hidden=true;
+    boxes.set(id,input);labelsById.set(id,l);
+    (ROAD_LAYERS.has(id)?groups.roads:groups.boundaries).append(l);
+  }
+  bar.append(panel);
+  // The key lists what the map is showing right now.
+  const legend=html('div',null,'dmap-key');
+  const keyNames={counties:'County lines',townships:'Township lines',municipalities:'Municipalities',wards:'Ward lines',federal:'Interstates and U.S. highways',state:'State routes'};
+  function sync(){
+    const now=presetOf(layers,hasWards);
+    for(const [id,b] of levelButtons)b.setAttribute('aria-pressed',String(id===now));
+    customize.classList.toggle('dmap-active',now==='custom');
+    for(const [id,input] of boxes)input.checked=layers[id];
+    legend.replaceChildren();
+    const item=(kind,text)=>{const k=html('span');k.append(swatch(kind),text);legend.append(k);};
+    item('district','This district');item('neighbor','Bordering districts');
+    for(const [id] of LAYERS)if(layers[id]&&(id!=='wards'||hasWards)&&(id!=='townships'||hasTownships))item(id,keyNames[id]);
+  }
   const show=()=>{
     for(const [id] of LAYERS)frame.classList.toggle('dmap-show-'+id,layers[id]);
     if(frame.addRoads&&[...ROAD_LAYERS].some(id=>layers[id]))loadRoads(chamber,district).then(r=>frame.addRoads(r.roads)).catch(()=>{});
     if(!layers.municipalities)frame.hideTip?.();
     frame.repaint?.();
   };
-  let roadRow=null,wardToggle=null;
-  for(const [id,label] of LAYERS){
-    const box=document.createElement('input');box.type='checkbox';box.id='dmap-layer-'+id;box.checked=layers[id];
-    box.onchange=()=>{layers[id]=box.checked;saveLayers(layers);show();};
-    const l=html('label');l.htmlFor=box.id;l.append(box,swatch(id),label);
-    if(id==='wards'){l.hidden=true;wardToggle=l;}
-    if(ROAD_LAYERS.has(id)){
-      if(!roadRow){roadRow=html('div',null,'dmap-layers');roadRow.setAttribute('role','group');roadRow.setAttribute('aria-labelledby','dmap-roads-label');
-        const c=html('strong','Show roads:');c.id='dmap-roads-label';roadRow.append(c);}
-      roadRow.append(l);
-    }else controls.append(l);
-  }
-  const legend=html('div',null,'dmap-key');
-  const item=(kind,text)=>{const k=html('span');k.append(swatch(kind),text);legend.append(k);};
-  item('district','This district');
-  item('neighbor','Bordering districts');
-  show();
-  const hint=html('p','With Municipalities on, point at or tap a town to see its name. Click a bordering district to open its member page.','dmap-hint');
-  section.append(title,controls,roadRow,frame,legend,hint);
+  // Full screen: the section covers the window; Escape or the button brings it back.
+  frame.toggleFull=()=>{
+    const on=!section.classList.contains('dmap-full');
+    section.classList.toggle('dmap-full',on);document.documentElement.classList.toggle('dmap-lock',on);
+    frame.querySelector('.dmap-full-button')?.setAttribute('aria-label',on?'Leave full screen':'Full screen map');
+    if(on)frame.focus();
+  };
+  section.addEventListener('keydown',e=>{if(e.key==='Escape'&&section.classList.contains('dmap-full'))frame.toggleFull();});
+  sync();show();
+  const hint=html('p','Tap a name in the lists below to see it on the map. With Municipalities on, point at or tap a town to see its name; tap a bordering district to open its member page.','dmap-hint');
+  section.append(title,bar,frame,legend,hint);
   body.append(section);
   Promise.all([load(chamber,district),overview()]).then(([data,state])=>{
     if(!section.isConnected&&!body.contains(section))return;
+    hasWards=!!data.wards?.length;hasTownships=!!data.township_lines;
+    labelsById.get('wards').hidden=!hasWards;
     draw(frame,{...data,overviewState:state.illinois,overviewBox:state.box},layers);
-    if(wardToggle)wardToggle.hidden=!data.wards?.length;
-    show();
-    section.append(facts(data));
+    sync();show();
+    section.append(facts(data,frame,section));
     sections.clear();sections.set(key,section);
   }).catch(()=>{frame.replaceChildren(html('p','The district map could not load.','dmap-error'));});
   return section;

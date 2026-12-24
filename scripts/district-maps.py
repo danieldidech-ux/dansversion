@@ -113,10 +113,99 @@ def fetch(src):
             break
         except Exception as error:
             print('ward download failed:', url.split('?')[0], error)
+    vintages['blocks'] = fetch_blocks(src, cache, counties)
     (src / 'vintage.json').write_text(json.dumps(vintages))
     for z in cache.iterdir():
         z.unlink()
     cache.rmdir()
+
+
+def cousub_kind(namelsad):
+    """Census county subdivisions in Illinois are townships, except in the 17 commission counties,
+    where the Census uses election precincts as stand-ins, and a few cities that stand alone."""
+    low = (namelsad or '').lower()
+    if low.endswith(' township'):
+        return 'township'
+    if low.endswith(' precinct') or low.startswith('precinct '):
+        return 'precinct'
+    return 'other'
+
+
+# Township governments whose Census county subdivision carries the coterminous municipality's name.
+COTERMINOUS_TOWNSHIPS = {'Oak Park village': 'Oak Park Township', 'Cicero town': 'Cicero Township',
+                         'Berwyn city': 'Berwyn Township', 'Peoria city': 'City of Peoria Township'}
+
+
+def township_label(namelsad, name):
+    if namelsad in COTERMINOUS_TOWNSHIPS:
+        return COTERMINOUS_TOWNSHIPS[namelsad], 'township'
+    kind = cousub_kind(namelsad)
+    return (name + ' Township' if kind == 'township' else namelsad or name), kind
+
+
+def fetch_blocks(src, cache, counties):
+    """Every 2020 Census block with its population, placed by its internal point into the
+    full-resolution district, municipality and township lines. The 2021 districts were drawn
+    from these blocks, so the counts are exact rather than estimated from generalized shapes."""
+    tiger = lambda kind, layer: (lambda y: f'https://www2.census.gov/geo/tiger/TIGER{y}/{kind}/tl_{y}_{IL}_{layer}.zip')
+    url = f'https://www2.census.gov/geo/tiger/TIGER2020/TABBLOCK20/tl_2020_{IL}_tabblock20.zip'
+    path = cache / url.rsplit('/', 1)[1]
+    path.write_bytes(download(url))
+    print('got', url, path.stat().st_size)
+    cols = ['GEOID20', 'POP20', 'ALAND20', 'AWATER20', 'INTPTLAT20', 'INTPTLON20']
+    b = gpd.read_file('zip://' + str(path), columns=cols, ignore_geometry=True)
+    path.unlink()
+    pts = gpd.GeoDataFrame(b[['GEOID20', 'POP20', 'ALAND20', 'AWATER20']].copy(), crs=4269,
+                           geometry=gpd.points_from_xy(b['INTPTLON20'].astype(float), b['INTPTLAT20'].astype(float)))
+    out = pd.DataFrame({'geoid': pts['GEOID20'], 'pop': pts['POP20'].astype(int),
+                        'aland': pts['ALAND20'].astype(int), 'awater': pts['AWATER20'].astype(int),
+                        'lon': b['INTPTLON20'].astype(float).round(6), 'lat': b['INTPTLAT20'].astype(float).round(6)})
+
+    def assign(layer, fields):
+        joined = gpd.sjoin(pts[['geometry']], layer.to_crs(4269)[fields + ['geometry']], how='left', predicate='within')
+        joined = joined[~joined.index.duplicated(keep='first')]
+        return joined[fields]
+
+    districts = {}
+    for chamber, kind, layer, col in [('house', 'SLDL', 'sldl', 'SLDLST'), ('senate', 'SLDU', 'sldu', 'SLDUST')]:
+        g, y = census_zip(tiger(kind, layer), cache)
+        g = g[g[col].str.fullmatch(r'\d+')]
+        out[chamber] = assign(g, [col])[col].fillna('0').astype(int)
+        districts[chamber] = gpd.GeoDataFrame({'district': g[col].astype(int).values}, geometry=g.geometry.values, crs=g.crs).to_crs(PROJ)
+    places, year = census_zip(tiger('PLACE', 'place'), cache)
+    places = places[places['LSAD'].isin(MUNICIPAL)]
+    got = assign(places, ['PLACEFP', 'NAME'])
+    out['place'] = got['PLACEFP'].fillna('')
+    out['place_name'] = got['NAME'].fillna('')
+    cousub, _ = census_zip(tiger('COUSUB', 'cousub'), cache)
+    labels = [township_label(r['NAMELSAD'], r['NAME']) for _, r in cousub.iterrows()]
+    cousub['label'] = [l for l, _ in labels]
+    cousub['kind'] = [k for _, k in labels]
+    got = assign(cousub, ['label', 'kind'])
+    out['cousub'] = got['label'].fillna('')
+    out['cousub_kind'] = got['kind'].fillna('')
+    il = counties[counties['STATEFP'] == IL].set_index('COUNTYFP')['NAME']
+    # Land shared by each district and each municipality or township, from the full-resolution
+    # lines as they stand today. A town with no residents in a district is listed only when it has
+    # real ground there, not a sliver where a town line moved after the 2020 blocks were drawn.
+    rows = []
+    pl = gpd.GeoDataFrame({'key': places['PLACEFP'].values}, geometry=places.geometry.values, crs=places.crs).to_crs(PROJ)
+    tw = cousub[cousub['kind'] == 'township']
+    tw = gpd.GeoDataFrame({'key': (tw['label'] + '|' + tw['COUNTYFP'].map(il).fillna('')).values}, geometry=tw.geometry.values, crs=tw.crs).to_crs(PROJ)
+    for chamber, dg in districts.items():
+        for kind, layer in (('place', pl), ('township', tw)):
+            for _, d in dg.iterrows():
+                for _, r in layer.iloc[layer.sindex.query(d.geometry)].iterrows():
+                    a = d.geometry.intersection(r.geometry).area
+                    if a > 0:
+                        rows.append({'chamber': chamber, 'district': int(d['district']), 'kind': kind, 'key': r['key'], 'm2': round(a)})
+    pd.DataFrame(rows).to_csv(src / 'overlaps.csv', index=False)
+    out['county'] = out['geoid'].str[2:5].map(il).fillna('')
+    out.drop(columns='geoid').to_csv(src / 'blocks.csv', index=False)
+    kinds = cousub.groupby('kind')['NAMELSAD'].apply(lambda v: sorted(v)[:60] if v.name == 'other' else len(v)).to_dict()
+    (src / 'cousub-kinds.json').write_text(json.dumps(kinds, default=str))
+    print('blocks:', len(out), 'people:', int(out['pop'].sum()), 'unassigned people:', int(out.loc[out['house'] == 0, 'pop'].sum()))
+    return f'2020 Census blocks and {year} TIGER/Line boundaries'
 
 
 class Frame:
@@ -195,10 +284,7 @@ def route_label(name):
 
 
 def township_name(row):
-    name, full = row.get('NAME') or '', row.get('NAMELSAD') or ''
-    if full.lower().endswith(' township'):
-        return name + ' Township'
-    return full or name
+    return township_label(row.get('NAMELSAD') or '', row.get('NAME') or '')[0]
 
 
 def real_overlap(inside, share):
@@ -232,12 +318,37 @@ def build(src):
     places, counties, states, roads = rd('places.geojson'), rd('counties.geojson'), rd('states.geojson'), rd('roads.geojson')
     townships = rd('townships.geojson')
     townships['label'] = [township_name(r) for _, r in townships.iterrows()]
+    townships['kind'] = [township_label(r.get('NAMELSAD') or '', r.get('NAME') or '')[1] for _, r in townships.iterrows()]
+    # Only real townships are drawn and listed. Commission counties have none; the Census
+    # election-precinct stand-ins there, and Chicago and Evanston, are not townships.
+    townships = townships[townships['kind'] == 'township'].reset_index(drop=True)
+    county_names = dict(zip(counties.loc[counties['STATEFP'] == IL, 'COUNTYFP'], counties.loc[counties['STATEFP'] == IL, 'NAME']))
+    townships['key'] = townships['label'] + '|' + townships['COUNTYFP'].map(county_names).fillna('')
     wards = rd('wards.geojson') if (src / 'wards.geojson').exists() else None
+    blocks = pd.read_csv(src / 'blocks.csv', keep_default_na=False,
+                         dtype={'place': str, 'place_name': str, 'cousub': str, 'cousub_kind': str, 'county': str})
+    if wards is not None:
+        pts = gpd.GeoDataFrame(geometry=gpd.points_from_xy(blocks['lon'], blocks['lat']), crs=4269).to_crs(PROJ)
+        hit = gpd.sjoin(pts, wards[['ward', 'geometry']], how='left', predicate='within')
+        hit = hit[~hit.index.duplicated(keep='first')]
+        blocks['ward'] = hit['ward'].fillna(0).astype(int).values
+    else:
+        blocks['ward'] = 0
+    # Many townships share a name (there are dozens of Union Townships), so each is keyed by its county too.
+    blocks['township'] = (blocks['cousub'] + '|' + blocks['county']).where(blocks['cousub_kind'] == 'township', '')
+    place_names = dict(zip(blocks['place'], blocks['place_name']))
+    totals = {key: blocks[blocks[key].astype(str).ne('') & blocks[key].astype(str).ne('0')].groupby(key)[['pop', 'aland']].sum()
+              for key in ('county', 'township', 'place', 'ward')}
+    place_pop = totals['place']['pop'].to_dict()
+    ov = pd.read_csv(src / 'overlaps.csv', keep_default_na=False, dtype={'key': str})
+    overlap = {(r.chamber, r.district, r.kind, r.key): r.m2 for r in ov.itertuples()}
     vintage = json.loads((src / 'vintage.json').read_text())
     il = states[states['STATEFP'] == IL].geometry.iloc[0]
     il_counties = counties[counties['STATEFP'] == IL].copy()
     munis = places[places['LSAD'].isin(MUNICIPAL)].copy()
     munis['area'] = munis.geometry.area
+    # Label ranking: 2020 Census population inside today's town limits, counted from the blocks.
+    munis['pop'] = munis['PLACEFP'].map(place_pop).fillna(0).astype(int)
     roads['label'] = roads['FULLNAME'].map(route_label)
     labeled = roads[roads['label'].map(lambda v: isinstance(v, str))]
     print('labeled road segments by type:', labeled['RTTYP'].value_counts().to_dict())
@@ -258,6 +369,34 @@ def build(src):
         if mismatch > 0.002:
             raise SystemExit(f'Senate {n} differs from House {2*n-1}+{2*n} by {mismatch:.2%}')
 
+    def tally(sub, key, district_pop, district_land, chamber_key=None, n_key=None):
+        """People and land of each area in one district, from the blocks. An area is listed when any
+        of its blocks lies in the district; 'whole' means every block of it does."""
+        sub = sub[sub[key].astype(str).ne('') & sub[key].astype(str).ne('0')]
+        rows = []
+        for name, r in sub.groupby(key)[['pop', 'aland']].sum().iterrows():
+            if r['pop'] <= 0 and r['aland'] <= 0:
+                continue
+            # Towns and townships: residents and at least half a hectare of shared land, or with no
+            # residents, a quarter of a square kilometer (about 60 acres) of shared land.
+            if key in ('place', 'township'):
+                m2 = overlap.get((chamber_key, n_key, key, name), 0)
+                if not ((r['pop'] > 0 and m2 >= 5_000) or m2 >= 250_000):
+                    continue
+            elif key in ('ward', 'county') and r['pop'] <= 0 and r['aland'] < 250_000:
+                continue
+            t = totals[key].loc[name]
+            label = {'ward': lambda v: int(v), 'place': lambda v: place_names.get(v, v), 'township': lambda v: v.split('|')[0]}.get(key, lambda v: v)(name)
+            # With no residents, say how much ground it shares (acres, from today's lines).
+            empty = {'acres': round(overlap.get((chamber_key, n_key, key, name), r['aland']) / 4046.86)} if r['pop'] <= 0 else {}
+            rows.append({'name': label, **empty, **({'key': name} if key in ('place', 'township') else {}),
+                         **({'county': name.split('|')[1]} if key == 'township' else {}), 'pop': int(r['pop']),
+                         'pop_share': round(r['pop'] / district_pop, 4) if district_pop else 0,
+                         'share': round(r['aland'] / district_land, 4) if district_land else 0,
+                         'whole': bool(r['pop'] >= t['pop'] and r['aland'] >= t['aland'] * 0.999)})
+        rows.sort(key=lambda c: (-c['pop'], -c['share'], str(c['name'])))
+        return rows
+
     # State overview shared by every page: Illinois and each district at small scale.
     state_frame = Frame(il.envelope, 300)
     overview = {'box': [0, 0, *[round(v) for v in state_frame.pt(il.bounds[2], il.bounds[1])]],
@@ -270,9 +409,27 @@ def build(src):
             x0, y0, x1, y1 = g.bounds
             size = max(x1 - x0, y1 - y0)
             view = box(x0, y0, x1, y1).buffer(size * 0.06, join_style=2)
-            ctx = box(x0, y0, x1, y1).buffer(size * 0.5, join_style=2)
-            f = Frame(ctx)
+            # The saved area reaches far enough to fill a wide desktop frame beside a tall district,
+            # and a tall phone frame above and below a wide one, so the map never ends in a blank band.
+            vx0, vy0, vx1, vy1 = view.bounds
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            half_w = max((x1 - x0) / 2 + size * 0.5, (vy1 - vy0) * 1.25)
+            half_h = max((y1 - y0) / 2 + size * 0.5, (vx1 - vx0) / 0.6 / 2 * 1.05)
+            ctx = box(cx - half_w, cy - half_h, cx + half_w, cy + half_h)
+            f = Frame(ctx, 3000)
             tol = size / 900
+            sub = blocks[blocks['house' if chamber == 'House' else 'senate'] == n]
+            dpop, dland = int(sub['pop'].sum()), int(sub['aland'].sum())
+            ck = 'house' if chamber == 'House' else 'senate'
+            county_rows = tally(sub, 'county', dpop, dland)
+            township_rows = tally(sub, 'township', dpop, dland, ck, n)
+            muni_rows = tally(sub, 'place', dpop, dland, ck, n)
+            ward_rows = tally(sub, 'ward', dpop, dland)
+            # Everyone not counted in a listed town; a dropped sliver town has no residents by rule.
+            unincorporated = dpop - sum(r['pop'] for r in muni_rows)
+            own_towns = {r.pop('key') for r in muni_rows}
+            own_townships = {r.pop('key') for r in township_rows}
+            own_wards = {r['name'] for r in ward_rows}
             simp = lambda geom, t=tol: geom.simplify(t, preserve_topology=True)
             clip = lambda geom: geom.intersection(ctx)
 
@@ -295,15 +452,7 @@ def build(src):
                 if touching:
                     adjacent.append(m)
 
-            # Counties the district covers, largest share first.
-            cover = []
-            for _, c in il_counties.iloc[il_counties.sindex.query(g)].iterrows():
-                inter = g.intersection(c.geometry).area
-                share = inter / g.area
-                if share >= 0.0005:
-                    cover.append({'name': c['NAME'], 'share': round(share, 4),
-                                  'whole': c.geometry.area > 0 and inter / c.geometry.area > 0.98})
-            cover.sort(key=lambda c: -c['share'])
+            cover = county_rows
             county_lines = unary_union([clip(c.boundary) for c in counties.iloc[counties.sindex.query(ctx)].geometry])
             # Leave out the Lake Michigan shoreline: it is a county edge, but the water already shows it.
             shore = unary_union([clip(s) for s in states.iloc[states.sindex.query(ctx)].geometry]).boundary
@@ -314,13 +463,16 @@ def build(src):
             # township, or at the center of the part the map shows when that center is off the map.
             def twp_point(geom):
                 lp = label_point(geom)
-                return lp if view.contains(lp) else label_point(geom.intersection(view))
+                if view.contains(lp):
+                    return lp
+                part = geom.intersection(view)
+                return label_point(part) if not part.is_empty and part.area > 0 else lp
             own_twp, other_twp = [], []
             for _, t in near_twp.iterrows():
-                inside = g.intersection(t.geometry)
-                if not inside.is_empty and real_overlap(inside, inside.area / g.area):
+                if t['key'] in own_townships:
+                    inside = g.intersection(t.geometry)
                     lp = twp_point(t.geometry)
-                    own_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'in': True, 'area': inside.area})
+                    own_twp.append({'name': t['label'], 'county': t['key'].split('|')[1], 'at': f.pt(lp.x, lp.y), 'in': True, 'area': max(inside.area, 1)})
                     continue
                 part = t.geometry.intersection(view)
                 if part.is_empty or part.area < view.area * 0.012:
@@ -341,14 +493,15 @@ def build(src):
             if wards is not None:
                 near_w = wards.iloc[wards.sindex.query(ctx)]
                 own_w, other_w, cover_w = [], [], []
+                rows_by_ward = {r['name']: r for r in ward_rows}
                 for _, w in near_w.iterrows():
-                    inside = g.intersection(w.geometry)
-                    share = inside.area / g.area if not inside.is_empty else 0
-                    if share and real_overlap(inside, share):
-                        lp = label_point(inside)
-                        own_w.append({'name': f'Ward {w.ward}', 'at': f.pt(lp.x, lp.y), 'in': True, 'area': inside.area})
-                        cover_w.append({'ward': int(w.ward), 'share': round(share, 4),
-                                        'whole': inside.area / w.geometry.area > 0.95})
+                    if int(w.ward) in own_wards:
+                        inside = g.intersection(w.geometry)
+                        lp = label_point(inside if not inside.is_empty else w.geometry)
+                        own_w.append({'name': f'Ward {w.ward}', 'at': f.pt(lp.x, lp.y), 'in': True, 'area': max(inside.area, 1)})
+                        r = rows_by_ward[int(w.ward)]
+                        cover_w.append({'ward': int(w.ward), 'pop': r['pop'], 'pop_share': r['pop_share'],
+                                        'share': r['share'], 'whole': r['whole']})
                         continue
                     part = w.geometry.intersection(view)
                     if not part.is_empty and part.area >= view.area * 0.004:
@@ -359,7 +512,7 @@ def build(src):
                     labels_w = sorted(own_w, key=lambda t: -t['area']) + sorted(other_w, key=lambda t: -t['area'])
                     for t in labels_w:
                         t.pop('area')
-                    ward_out = {'wards': sorted(cover_w, key=lambda w: -w['share']),
+                    ward_out = {'wards': sorted(cover_w, key=lambda w: (-w['pop'], -w['share'])),
                                 'ward_lines': f.path(ward_lines.simplify(tol * 2), closed=False), 'ward_labels': labels_w}
             # Each municipality as its own shape, so two towns that touch still show their shared border.
             muni_shapes = []
@@ -380,14 +533,12 @@ def build(src):
             towns = []
             for _, p in munis.iloc[munis.sindex.query(ctx)].iterrows():
                 inside = p.geometry.intersection(g)
-                share = inside.area / p['area'] if p['area'] else 0
-                within = share >= 0.02 and inside.area > 20000
-                shown = (inside if within else p.geometry.intersection(view))
+                within = p['PLACEFP'] in own_towns
+                shown = (inside if within and not inside.is_empty else p.geometry.intersection(view))
                 if shown.is_empty:
                     continue
                 lp = label_point(shown)
-                towns.append({'name': p['NAME'], 'pop': int(p['pop']), 'in': within,
-                              'part': within and share < 0.95, 'at': f.pt(lp.x, lp.y)})
+                towns.append({'name': p['NAME'], 'pop': int(p['pop']), 'in': within, 'at': f.pt(lp.x, lp.y)})
             towns.sort(key=lambda t: (not t['in'], -t['pop'], t['name']))
             towns = [t for t in towns if t['in']] + [t for t in towns if not t['in']][:25]
 
@@ -408,6 +559,23 @@ def build(src):
                 lp = anchor.interpolate(0.5, normalized=True) if anchor.geom_type == 'LineString' else label_point(anchor.buffer(1)) if anchor.geom_type != 'MultiLineString' else max(anchor.geoms, key=lambda l: l.length).interpolate(0.5, normalized=True)
                 road_out.append({'name': label, 'kind': {'I': 'federal', 'U': 'federal', 'S': 'state'}[kind], 'interstate': kind == 'I', 'd': f.path(geom, closed=False), 'at': f.pt(lp.x, lp.y)})
 
+            # Shapes of the district's own counties, townships and wards, so a tap on a name in the
+            # list under the map can outline it.
+            def shapes(layer, names, label):
+                out_s = []
+                for _, r in layer.iloc[layer.sindex.query(ctx)].iterrows():
+                    if r[label] in names:
+                        part = simp(clip(r.geometry), tol * 1.5)
+                        if not part.is_empty:
+                            name = int(r[label]) if label == 'ward' else r['label'] if label == 'key' else r[label]
+                            out_s.append({'name': name, **({'county': r['key'].split('|')[1]} if label == 'key' else {}), 'd': f.path(part)})
+                return out_s
+            il_near = il_counties.copy()
+            highlight = {'county': shapes(il_near, {c['name'] for c in county_rows}, 'NAME'),
+                         'township': shapes(townships, own_townships, 'key')}
+            if wards is not None and own_wards:
+                highlight['ward'] = shapes(wards, own_wards, 'ward')
+
             land = [{'name': s['STUSPS'], 'd': f.path(simp(clip(s.geometry), tol * 2)), 'il': s['STATEFP'] == IL}
                     for _, s in states.iloc[states.sindex.query(ctx)].iterrows() if not clip(s.geometry).is_empty]
 
@@ -417,7 +585,10 @@ def build(src):
                 'box': f.box(view), 'extent': f.box(ctx),
                 'district_path': f.path(simp(g)),
                 'land': land, 'neighbors': neighbors, 'adjacent': sorted(adjacent),
-                'townships': coverage(g, townships, 'label'),
+                'population': dpop, 'land_sq_mi': round(dland / 2589988.11, 1),
+                'townships': township_rows,
+                'municipalities': muni_rows, 'unincorporated': {'pop': unincorporated, 'pop_share': round(unincorporated / dpop, 4) if dpop else 0},
+                'shapes': highlight, 'unit_m': round(1 / f.s, 3),
                 'township_lines': f.path(township_lines.simplify(tol * 3), closed=False), 'township_labels': township_labels,
                 'municipal': muni_shapes,
                 'counties': cover, 'county_lines': f.path(county_lines.simplify(tol * 3), closed=False), 'county_labels': county_labels,
@@ -425,7 +596,8 @@ def build(src):
                 'overview': state_frame.path(g.simplify(800)),
                 'area_sq_mi': round(g.area / 2589988.11, 1),
                 'source': {'plan': '2021 Illinois redistricting plan (first used in the 2022 election)',
-                           'data': f'U.S. Census Bureau {vintage[chamber]} cartographic boundary files'},
+                           'data': f'U.S. Census Bureau {vintage[chamber]} cartographic boundary files',
+                           'counts': f'U.S. Census Bureau {vintage.get("blocks", "2020 Census blocks")}'},
             }
             out.update(ward_out)
             if chamber == 'Senate':
@@ -444,6 +616,56 @@ def build(src):
     print('wrote', written, 'district maps to', OUT)
 
 
+def audit(src, old_dir, out_md):
+    """Compare the maps just built (exact block counts) with an earlier build, and check the totals."""
+    old_dir, lines = Path(old_dir), []
+    blocks = pd.read_csv(src / 'blocks.csv', usecols=['pop', 'house', 'senate'])
+    total = int(blocks['pop'].sum())
+    lines += ['# District map audit', '',
+              f'- Illinois population in the 2020 blocks: {total:,}',
+              f'- People in blocks outside every House district: {int(blocks.loc[blocks.house == 0, "pop"].sum()):,}',
+              f'- People in blocks outside every Senate district: {int(blocks.loc[blocks.senate == 0, "pop"].sum()):,}']
+    new = {(c, n): json.loads((OUT / f'{c}-{n}.json').read_text()) for c, k in (('House', 118), ('Senate', 59)) for n in range(1, k + 1)}
+    for c, k in (('House', 118), ('Senate', 59)):
+        pops = [new[(c, n)]['population'] for n in range(1, k + 1)]
+        ideal = total / k
+        lines.append(f'- {c}: total {sum(pops):,}; smallest {min(pops):,} ({min(pops)/ideal-1:+.2%}), largest {max(pops):,} ({max(pops)/ideal-1:+.2%}) vs ideal {ideal:,.0f}')
+    bad = [n for n in range(1, 60) if new[('Senate', n)]['population'] != new[('House', 2*n-1)]['population'] + new[('House', 2*n)]['population']]
+    lines.append(f'- Senate districts whose population is not the sum of their two House districts: {bad or "none"}')
+    kinds = json.loads((src / 'cousub-kinds.json').read_text()) if (src / 'cousub-kinds.json').exists() else {}
+    lines += ['', '## Census county subdivisions that are not townships', '', f'```\n{json.dumps(kinds, indent=1)}\n```', '']
+    lines += ['## Changes from the live maps', '', 'Added = in the district by the block count but missing before. Removed = listed before but no block of it lies in the district.', '']
+    counts = {'Municipalities': [0, 0], 'Townships': [0, 0], 'Counties': [0, 0], 'Wards': [0, 0]}
+    detail = []
+    for (c, n), d in new.items():
+        f = old_dir / f'{c}-{n}.json'
+        if not f.exists():
+            continue
+        o = json.loads(f.read_text())
+        pairs = {'Municipalities': ({t['name'] for t in o.get('towns', []) if t.get('in')}, {m['name'] for m in d['municipalities']}),
+                 'Townships': ({t['name'] for t in o.get('townships', [])}, {t['name'] for t in d['townships']}),
+                 'Counties': ({x['name'] for x in o.get('counties', [])}, {x['name'] for x in d['counties']}),
+                 'Wards': ({w['ward'] for w in o.get('wards') or []}, {w['ward'] for w in d.get('wards') or []})}
+        parts = []
+        for label, (a, b) in pairs.items():
+            add, rem = sorted(b - a, key=str), sorted(a - b, key=str)
+            counts[label][0] += len(add); counts[label][1] += len(rem)
+            if label == 'Townships':
+                rem_real = [r for r in rem if str(r).endswith('Township')]
+                if add or rem_real:
+                    parts.append(f'{label} +{add} -{rem_real}' + (f' (and {len(rem) - len(rem_real)} non-townships dropped)' if len(rem) > len(rem_real) else ''))
+                elif rem:
+                    parts.append(f'{len(rem)} non-townships dropped from the township list')
+            elif add or rem:
+                parts.append(f'{label} +{add} -{rem}')
+        if parts:
+            detail.append(f'- **{c} {n}** ({d["population"]:,} people): ' + '; '.join(parts))
+    lines += [f'- {k}: {a} added, {r} removed' for k, (a, r) in counts.items()] + [''] + detail
+    Path(out_md).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_md).write_text('\n'.join(lines) + '\n')
+    print('\n'.join(lines[:12]))
+
+
 def preview(src, chamber='House', district='59', out='/tmp/district-preview.geojson'):
     """One district in longitude/latitude, for the street-map comparison screenshot."""
     g = gpd.read_file(src / f'{chamber}.geojson')
@@ -452,4 +674,4 @@ def preview(src, chamber='House', district='59', out='/tmp/district-preview.geoj
 
 if __name__ == '__main__':
     mode, src = sys.argv[1], Path(sys.argv[2])
-    {'fetch': fetch, 'build': build, 'preview': preview}[mode](src, *sys.argv[3:])
+    {'fetch': fetch, 'build': build, 'preview': preview, 'audit': audit}[mode](src, *sys.argv[3:])
