@@ -75,6 +75,11 @@ test('labels never overlap and the first ones win',()=>{
  const shown=placeLabels(items,{x:0,y:0,w:1000,h:1000},1);
  assert.deepEqual([...shown].map(i=>i.text),['Buffalo Grove','Lincolnshire']);
 });
+test('a township label sits at its center, and moves to its near point only when the center is off screen',()=>{
+ const t={text:'Fremont Twp.',at:[100,500],near:[450,500],size:11.5};
+ assert.deepEqual([...placeLabels([t],{x:0,y:0,w:1000,h:1000},1)][0].pos,[100,500]);
+ assert.deepEqual([...placeLabels([t],{x:300,y:0,w:600,h:1000},1)][0].pos,[450,500]);
+});
 test('saved maps cover every district with drawable paths',{skip:!existsSync(new URL('overview.json',dir))},()=>{
  const files=readdirSync(dir).filter(f=>f!=='overview.json'&&!f.endsWith('-roads.json'));
  for(const [chamber,count] of [['House',118],['Senate',59]])for(let n=1;n<=count;n++){

@@ -89,14 +89,19 @@ export function clampView(v,extent,home){
 
 // Greedy placement: labels earlier in the list win; a label that would overlap
 // one already placed, or fall outside the view, is hidden.
+// Labels go at their own point. A township label whose point is off screen falls back to its
+// 'near' point (inside the district's box), so the district's townships keep their names.
+// Each shown item gets pos, where it is drawn.
 export function placeLabels(items,view,unit){
   const placed=[],shown=new Set();
+  const inView=([x,y])=>x>=view.x&&x<=view.x+view.w&&y>=view.y&&y<=view.y+view.h;
   for(const item of items){
-    const [x,y]=item.at,fs=item.size*unit,w=item.text.length*fs*0.56+fs*0.6,h=fs*1.25;
+    const at=item.near&&!inView(item.at)?item.near:item.at;
+    const [x,y]=at,fs=item.size*unit,w=item.text.length*fs*0.56+fs*0.6,h=fs*1.25;
     const r={x0:x-w/2,y0:y-h/2,x1:x+w/2,y1:y+h/2};
     if(r.x1<view.x||r.x0>view.x+view.w||r.y1<view.y||r.y0>view.y+view.h)continue;
     if(placed.some(p=>r.x0<p.x1&&r.x1>p.x0&&r.y0<p.y1&&r.y1>p.y0))continue;
-    placed.push(r);shown.add(item);
+    placed.push(r);item.pos=at;shown.add(item);
   }
   return shown;
 }
@@ -156,7 +161,7 @@ function draw(frame,data,layers){
   // Town names are not printed on the map; they appear when the reader points at a town.
   const items=[];
   const add=(text,at,cls,size,layer)=>items.push({text,at,cls,size,layer});
-  const twp=t=>add(t.name.replace(/ Township$/,' Twp.'),t.at,'dmap-l-township',11.5,'townships');
+  const twp=t=>items.push({text:t.name.replace(/ Township$/,' Twp.'),at:t.at,near:t.near,cls:'dmap-l-township',size:11.5,layer:'townships'});
   for(const h of data.house_labels||[])add('House '+h.n,h.at,'dmap-l-house',13);
   // The district's own townships outrank everything but House districts, so they always show.
   for(const t of data.township_labels||[])if(t.in)twp(t);
@@ -202,7 +207,7 @@ function draw(frame,data,layers){
     const unit=view.w/Math.max(1,frame.clientWidth);
     svg.style.setProperty('--u',unit);
     const shown=placeLabels(items.filter(i=>!i.layer||layers[i.layer]),view,unit);
-    labels.replaceChildren(...[...shown].map(i=>el('text',{x:i.at[0],y:i.at[1],class:i.cls,style:'font-size:'+(i.size*unit).toFixed(2)+'px'},i.text)));
+    labels.replaceChildren(...[...shown].map(i=>el('text',{x:(i.pos||i.at)[0],y:(i.pos||i.at)[1],class:i.cls,style:'font-size:'+(i.size*unit).toFixed(2)+'px'},i.text)));
     if(data.unit_m){const bar=scaleBar(unit*data.unit_m);scaleLine.style.width=bar.px.toFixed(1)+'px';scaleText.textContent=bar.label;}
     zoomOut.disabled=view.w>=Math.max(data.extent[2],data.extent[3]*view.w/view.h)-1;zoomIn.disabled=view.w<=home.w/8+1;
     frame.classList.toggle('dmap-zoomed',view.w<home.w*0.98);

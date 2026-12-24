@@ -474,26 +474,37 @@ def build(src):
             county_lines = county_lines.difference(shore.buffer(size * 0.004))
             near_twp = townships.iloc[townships.sindex.query(ctx)]
             township_lines = unary_union([clip(t.boundary.simplify(tol)) for t in near_twp.geometry]).difference(county_lines.buffer(size * 0.002)).difference(shore.buffer(size * 0.004))
-            # The district's own townships come first; every label sits at the center of the whole
-            # township, or at the center of the part the map shows when that center is off the map.
+            # The district's own townships come first. Every label sits at the center of the whole
+            # township ('at'). When that center lies outside the district's own box, the label also
+            # carries the center of the part inside that box ('near'), which the page uses only when
+            # the true center is off screen, so a township the district takes in is never unnamed.
             def twp_point(geom):
                 lp = label_point(geom)
-                if view.contains(lp):
+                if ctx.contains(lp):
                     return lp
-                part = geom.intersection(view)
+                part = geom.intersection(ctx)
                 return label_point(part) if not part.is_empty and part.area > 0 else lp
+
+            def twp_near(geom, lp):
+                if view.contains(lp):
+                    return {}
+                part = geom.intersection(view)
+                if part.is_empty or part.area <= 0:
+                    return {}
+                np_ = label_point(part)
+                return {'near': f.pt(np_.x, np_.y)}
             own_twp, other_twp = [], []
             for _, t in near_twp.iterrows():
                 if t['key'] in own_townships:
                     inside = g.intersection(t.geometry)
                     lp = twp_point(t.geometry)
-                    own_twp.append({'name': t['label'], 'county': t['key'].split('|')[1], 'at': f.pt(lp.x, lp.y), 'in': True, 'area': max(inside.area, 1)})
+                    own_twp.append({'name': t['label'], 'county': t['key'].split('|')[1], 'at': f.pt(lp.x, lp.y), **twp_near(t.geometry, lp), 'in': True, 'area': max(inside.area, 1)})
                     continue
                 part = t.geometry.intersection(view)
                 if part.is_empty or part.area < view.area * 0.012:
                     continue
                 lp = twp_point(t.geometry)
-                other_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), 'area': part.area})
+                other_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), **twp_near(t.geometry, lp), 'area': part.area})
             township_labels = sorted(own_twp, key=lambda t: -t['area']) + sorted(other_twp, key=lambda t: -t['area'])
             for t in township_labels:
                 t.pop('area')
