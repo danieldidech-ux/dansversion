@@ -304,8 +304,8 @@ function facts(data,frame,section){
   };
   const table=(title,one,kind,rows,{label=r=>String(r.name),extra}={})=>{
     if(!rows.length)return;
-    const d=html('details',null,'dmap-list');d.open=true;
-    const sum=html('summary');sum.append(html('span',title),html('span',' '+rows.length,'dmap-count'));d.append(sum);
+    const d=html('div',null,'dmap-list');
+    const sum=html('h3',null,'dmap-list-head');sum.append(html('span',title),html('span',' '+rows.length,'dmap-count'));d.append(sum);
     const t=html('table');
     const head=html('tr');for(const [i,h] of (counted?[one,'People','Share of district']:[one]).entries())head.append(html('th',h,i?'dmap-num':null));
     const thead=html('thead');thead.append(head);t.append(thead);
