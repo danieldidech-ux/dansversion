@@ -363,7 +363,7 @@ export function districtMap(body,chamber,district){
   const frame=html('div',null,'dmap-frame');
   frame.setAttribute('aria-label','District map. Use the buttons or arrow keys to move and zoom.');
   const layers=savedLayers();
-  let hasWards=false;
+  let hasWards=false,hasTownships=true;
   // Detail: one tap for a level, or Customize for each layer.
   const bar=html('div',null,'dmap-bar');
   const levels=html('div',null,'dmap-levels');levels.setAttribute('role','group');levels.setAttribute('aria-label','Map detail');
@@ -405,7 +405,7 @@ export function districtMap(body,chamber,district){
     legend.replaceChildren();
     const item=(kind,text)=>{const k=html('span');k.append(swatch(kind),text);legend.append(k);};
     item('district','This district');item('neighbor','Bordering districts');
-    for(const [id] of LAYERS)if(layers[id]&&(id!=='wards'||hasWards))item(id,keyNames[id]);
+    for(const [id] of LAYERS)if(layers[id]&&(id!=='wards'||hasWards)&&(id!=='townships'||hasTownships))item(id,keyNames[id]);
   }
   const show=()=>{
     for(const [id] of LAYERS)frame.classList.toggle('dmap-show-'+id,layers[id]);
@@ -427,7 +427,7 @@ export function districtMap(body,chamber,district){
   body.append(section);
   Promise.all([load(chamber,district),overview()]).then(([data,state])=>{
     if(!section.isConnected&&!body.contains(section))return;
-    hasWards=!!data.wards?.length;
+    hasWards=!!data.wards?.length;hasTownships=!!data.township_lines;
     labelsById.get('wards').hidden=!hasWards;
     draw(frame,{...data,overviewState:state.illinois,overviewBox:state.box},layers);
     sync();show();
