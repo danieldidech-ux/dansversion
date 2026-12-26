@@ -11,7 +11,7 @@ the main highways give each map its bearings. Everything is projected and
 simplified here, so a member page only draws ready-made SVG paths.
 """
 import os
-import json, math, sys, urllib.request, zipfile, io
+import json, math, re, sys, urllib.request, zipfile, io
 from pathlib import Path
 
 import geopandas as gpd
@@ -342,12 +342,22 @@ SCHOOL_TYPES = ['Community Consolidated School District', 'Consolidated Communit
                 'Elementary School District', 'Public School District', 'School District']
 
 
+SCHOOL_NUMBERS = {'Aptakisic-Tripp Community Consolidated School District': 'Aptakisic-Tripp Community Consolidated School District 102'}
+
+
+def school_name(name):
+    """The Census writes a half-numbered district as "-5" (Skokie School District 73-5 is 73½), and
+    leaves a few numbers off; those come back from the Illinois State Board of Education's directory."""
+    name = SCHOOL_NUMBERS.get(name, name)
+    return re.sub(r'(\d)-5\b', '\\1½', name)
+
+
 def school_label(name):
     """The short name a map label uses: the district's own name and number, as people say it
     ("Lake Zurich 95"), or "District 15" when the name is only its type and number."""
-    if 'City of Chicago' in name:
+    if 'City of Chicago' in name or 'Chicago Public School' in name:
         return 'Chicago Public Schools'
-    short = name
+    short = school_name(name)
     for t in SCHOOL_TYPES:
         if t in short:
             short = short.replace(t, '')
@@ -383,6 +393,7 @@ def build(src):
     # and in one elementary district or one unit district. Each of those two sets covers the state
     # with no overlaps, so the map shows one set at a time and each set's table adds up.
     schools = rd('schools.geojson')
+    schools['name'] = schools['name'].map(school_name)
     school_names = dict(zip(schools['geoid'], schools['name']))
     unit_ids = set(schools.loc[schools['kind'] == 'unit', 'geoid'])
     blocks['high'] = blocks['scsd'].where(blocks['scsd'].ne(''), blocks['unsd'])

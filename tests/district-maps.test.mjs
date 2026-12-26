@@ -139,7 +139,8 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
    for(const set of ['high','elementary']){
     const s=d.schools[set];assert.ok(s&&s.districts.length>0,name+' '+set+' school districts');
     assert.equal(s.districts.reduce((a,r)=>a+r.pop,0)+(d.schools.other?.[set]?.pop||0),d.population,name+' '+set+' school people');
-    assert.match(s.lines,/^M/,name+' '+set+' lines');
+    // A district wholly inside one school district (all of Chicago is one) can have no lines in view.
+    assert.ok(/^M/.test(s.lines)||s.districts.length===1,name+' '+set+' lines');
     const own=s.labels.filter(t=>t.in).map(t=>t.full);
     assert.ok(own.every(f=>s.districts.some(r=>r.name===f)),name+' '+set+' labels name listed districts');
     assert.ok(s.districts.filter(r=>r.pop>0).every(r=>own.includes(r.name)),name+' '+set+' populated districts labeled');
