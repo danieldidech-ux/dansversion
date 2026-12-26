@@ -52,10 +52,14 @@ test('each level adds its own kind of layer and says so',()=>{
  assert.equal(presetHint('local',true),'+ Townships, towns and wards');
  assert.equal(presetHint('roads'),'+ Highways and state routes');
 });
-test('opening the map section brings its heading to the top unless it is already near there',()=>{
+test('opening the map section brings its heading to the top unless it was already near there',()=>{
  assert.equal(scrollToShow(100,800),0);
  assert.equal(scrollToShow(700,800),692);
  assert.equal(scrollToShow(-300,800),-308);
+ // The page moved the heading as the section opened: put it back where the reader tapped it.
+ assert.equal(scrollToShow(-1800,800,60),-1860);
+ // Tapped low on the screen: the heading goes to the top.
+ assert.equal(scrollToShow(-1800,800,700),-1808);
 });
 test('the Schools level shows one set of school districts at a time',()=>{
  const on=id=>Object.entries(presetLayers(id)).filter(([,v])=>v).map(([k])=>k);

@@ -459,20 +459,23 @@ function facts(data,frame,section){
 // the map. Browsers otherwise keep whatever sat below the closed section in place (scroll
 // anchoring), so opening it near the end of the page left the reader at its bottom, among the
 // bordering districts. When the reader closes it, the heading stays on screen.
-export function scrollToShow(top,viewHeight,margin=8){
-  return top>=0&&top<=viewHeight*0.3?0:top-margin;
+// Where the heading should end up, given where it was when the reader tapped it: where it was, if
+// that was near the top of the screen; otherwise at the top. Returns how far to scroll.
+export function scrollToShow(top,viewHeight,startTop=top,margin=8){
+  const target=startTop>=0&&startTop<=viewHeight*0.3?startTop:margin;
+  return Math.abs(top-target)<1?0:top-target;
 }
 function keepOpenedInView(fold,summary){
-  let tapped=false;
-  summary.addEventListener('click',()=>{tapped=true;});
-  const settle=()=>{
+  let startTop=null;
+  summary.addEventListener('click',()=>{startTop=summary.getBoundingClientRect().top;});
+  const settle=from=>{
     const top=summary.getBoundingClientRect().top;
-    if(fold.open){const dy=scrollToShow(top,innerHeight);if(dy)scrollBy(0,dy);}
-    else if(top<0||top>innerHeight-summary.offsetHeight)scrollBy(0,top-Math.max(8,innerHeight*0.3));
+    if(fold.open){const dy=scrollToShow(top,innerHeight,from);if(dy)scrollBy({top:dy,behavior:'instant'});}
+    else{const target=from>=0&&from<=innerHeight-summary.offsetHeight?from:innerHeight*0.3;if(Math.abs(top-target)>=1)scrollBy({top:top-target,behavior:'instant'});}
   };
   fold.addEventListener('toggle',()=>{
-    if(!tapped)return;tapped=false;
-    settle();requestAnimationFrame(settle);
+    if(startTop==null)return;const from=startTop;startTop=null;
+    settle(from);requestAnimationFrame(()=>settle(from));
   });
 }
 
