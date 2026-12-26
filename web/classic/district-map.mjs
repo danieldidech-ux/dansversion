@@ -106,19 +106,23 @@ export function placeLabels(items,view,unit,avoid=[]){
   const placed=avoid.map(r=>({...r})),shown=new Set();
   const inView=([x,y])=>x>=view.x&&x<=view.x+view.w&&y>=view.y&&y<=view.y+view.h;
   for(const item of items){
-    const fs=item.size*unit,w=item.text.length*fs*0.56+fs*0.6,h=fs*1.25;
     const first=item.near&&!inView(item.at)?item.near:item.at;
-    const tries=[first];
+    // Where to try, in order: the label's own point, then (for a label marked keep) its second
+    // spots and small moves around each, then all of that again a size smaller.
+    const tries=[[first,1]];
     if(item.keep){
-      if(item.alt&&inView(item.alt))tries.push(item.alt);
-      for(const [dx,dy] of [[0,-1.1*h],[0,1.1*h],[-0.6*w,0],[0.6*w,0],[0,-2.2*h],[0,2.2*h]])tries.push([first[0]+dx,first[1]+dy]);
+      const bases=[first,...[item.alt,item.near].filter(p=>p&&p!==first&&inView(p))];
+      const moves=[[0,0],[0,-1.1],[0,1.1],[-0.6,0],[0.6,0],[0,-2.2],[0,2.2],[-0.6,-1.1],[0.6,-1.1],[-0.6,1.1],[0.6,1.1],[-1.2,0],[1.2,0],[-1.2,-1.1],[-1.2,1.1]];
+      for(const scale of [1,0.85])for(const m of moves)for(const b of bases)tries.push([b,scale,m]);
     }
-    for(let at of tries){
+    for(const [base,scale,move=[0,0]] of tries){
+      const fs=item.size*scale*unit,w=item.text.length*fs*0.56+fs*0.6,h=fs*1.25;
+      let at=[base[0]+move[0]*w,base[1]+move[1]*h];
       if(item.keep&&inView(first))at=[Math.min(view.x+view.w-w/2,Math.max(view.x+w/2,at[0])),Math.min(view.y+view.h-h/2,Math.max(view.y+h/2,at[1]))];
       const [x,y]=at,r={x0:x-w/2,y0:y-h/2,x1:x+w/2,y1:y+h/2};
       if(r.x1<view.x||r.x0>view.x+view.w||r.y1<view.y||r.y0>view.y+view.h)continue;
       if(placed.some(p=>r.x0<p.x1&&r.x1>p.x0&&r.y0<p.y1&&r.y1>p.y0))continue;
-      placed.push(r);item.pos=at;shown.add(item);break;
+      placed.push(r);item.pos=at;item.fit=scale;shown.add(item);break;
     }
   }
   return shown;
@@ -187,7 +191,12 @@ function draw(frame,data,layers){
   // The district's own townships outrank everything but House districts, so they always show.
   for(const t of data.township_labels||[])if(t.in)twp(t);
   const school=(set,t)=>items.push({text:t.name,at:t.at,near:t.near,alt:t.alt,cls:'dmap-l-school-'+set,size:11.5,layer:set,keep:true});
-  for(const set of ['high','elementary'])for(const t of data.schools?.[set]?.labels||[])if(t.in)school(set,t);
+  // The district's own school districts, most residents first, so a small town district with many
+  // people is named before a big rural one with few.
+  for(const set of ['high','elementary']){
+    const pop=new Map((data.schools?.[set]?.districts||[]).map(r=>[r.name,r.pop]));
+    for(const t of (data.schools?.[set]?.labels||[]).filter(t=>t.in).sort((a,b)=>(pop.get(b.full)||0)-(pop.get(a.full)||0)))school(set,t);
+  }
   for(const w of data.ward_labels||[])if(w.in)add(w.name,w.at,'dmap-l-ward',11.5,'wards');
   for(const n of data.neighbors)if(n.adjacent)add(short+n.n,n.at,'dmap-l-neighbor',11.5);
   for(const c of data.county_labels)add(c.name.replace(/ Co\.$/,' County').toUpperCase(),c.at,'dmap-l-county',11.5,'counties');
@@ -238,7 +247,7 @@ function draw(frame,data,layers){
       avoid.push({x0:view.x+(b.left-fr.left-ox)*unit-pad,y0:view.y+(b.top-fr.top-oy)*unit-pad,x1:view.x+(b.right-fr.left-ox)*unit+pad,y1:view.y+(b.bottom-fr.top-oy)*unit+pad});
     }
     const shown=placeLabels(items.filter(i=>!i.layer||layers[i.layer]),view,unit,avoid);
-    labels.replaceChildren(...[...shown].map(i=>el('text',{x:(i.pos||i.at)[0],y:(i.pos||i.at)[1],class:i.cls,style:'font-size:'+(i.size*unit).toFixed(2)+'px'},i.text)));
+    labels.replaceChildren(...[...shown].map(i=>el('text',{x:(i.pos||i.at)[0],y:(i.pos||i.at)[1],class:i.cls,style:'font-size:'+(i.size*(i.fit||1)*unit).toFixed(2)+'px'},i.text)));
     if(data.unit_m){const bar=scaleBar(unit*data.unit_m);scaleLine.style.width=bar.px.toFixed(1)+'px';scaleText.textContent=bar.label;}
     zoomOut.disabled=view.w>=Math.max(data.extent[2],data.extent[3]*view.w/view.h)-1;zoomIn.disabled=view.w<=home.w/8+1;
     frame.classList.toggle('dmap-zoomed',view.w<home.w*0.98);
