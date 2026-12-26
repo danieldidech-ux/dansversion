@@ -26,7 +26,7 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
   }
   for(const query of ['view=profile&chamber=House&id=3400','view=profile&chamber=House&id=3347&primary=1']){
    await page.goto(base+'?'+query);await page.locator('#chamberPage details').first().waitFor({timeout:3000});
-   assert.equal(await page.locator('#chamberPage details').count(),2);assert.doesNotMatch(await page.locator('#chamberPage').innerText(),/Loading|Checking ILGA|Could not load/);
+   assert.equal(await page.locator('#chamberPage details:not(.dmap-fold)').count(),2);assert.equal(await page.locator('#chamberPage details.dmap-fold:not([open])').count(),1);assert.doesNotMatch(await page.locator('#chamberPage').innerText(),/Loading|Checking ILGA|Could not load/);
    assert.ok(await page.locator('#chamberPage .bill-sponsors a').count()>0);
   }
   for(const chamber of ['House','Senate']) {
