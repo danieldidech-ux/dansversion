@@ -15,6 +15,8 @@ import json, math, re, sys, urllib.request, zipfile, io
 from pathlib import Path
 
 import geopandas as gpd
+import numpy as np
+import shapely
 import pandas as pd
 from shapely.geometry import box, Point, mapping
 from shapely.ops import unary_union
@@ -562,18 +564,42 @@ def build(src):
                     return {}
                 np_ = label_point(part)
                 return {'near': f.pt(np_.x, np_.y)}
+            def spots(geom, lp, *extra):
+                """Spare places for a township or school district name when its own point is taken:
+                points well inside the area's part on this map, nearest the label point first. Every
+                place a name can go (its point, near, alt and these) lies inside its own area, so a
+                name that moves never lands in a neighbor."""
+                part = geom.intersection(ctx)
+                for q in (lp, *extra):
+                    if q is not None and not geom.buffer(max(1.0, size * 0.0005)).contains(q):
+                        raise SystemExit(f'{chamber} {n}: a label point falls outside its own area')
+                if part.is_empty or part.area <= 0:
+                    return {}
+                inner = part.buffer(-size * 0.006)
+                if inner.is_empty or inner.area <= 0:
+                    inner = part
+                x0, y0, x1, y1 = inner.bounds
+                step = max(x1 - x0, y1 - y0) / 14
+                if step <= 0:
+                    return {}
+                xs, ys = np.meshgrid(np.arange(x0 + step / 2, x1, step), np.arange(y0 + step / 2, y1, step))
+                xs, ys = xs.ravel(), ys.ravel()
+                ok = shapely.contains_xy(inner, xs, ys)
+                xs, ys = xs[ok], ys[ok]
+                order = np.argsort((xs - lp.x) ** 2 + (ys - lp.y) ** 2)[:10]
+                return {'spots': [f.pt(float(xs[i]), float(ys[i])) for i in order]}
             own_twp, other_twp = [], []
             for _, t in near_twp.iterrows():
                 if t['key'] in own_townships:
                     inside = g.intersection(t.geometry)
                     lp = twp_point(t.geometry)
-                    own_twp.append({'name': t['label'], 'county': t['key'].split('|')[1], 'at': f.pt(lp.x, lp.y), **twp_near(t.geometry, lp), 'in': True, 'area': max(inside.area, 1)})
+                    own_twp.append({'name': t['label'], 'county': t['key'].split('|')[1], 'at': f.pt(lp.x, lp.y), **twp_near(t.geometry, lp), **spots(t.geometry, lp), 'in': True, 'area': max(inside.area, 1)})
                     continue
                 part = t.geometry.intersection(view)
                 if part.is_empty or part.area < view.area * 0.012:
                     continue
                 lp = twp_point(t.geometry)
-                other_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), **twp_near(t.geometry, lp), 'area': part.area})
+                other_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), **twp_near(t.geometry, lp), **spots(t.geometry, lp), 'area': part.area})
             township_labels = sorted(own_twp, key=lambda t: -t['area']) + sorted(other_twp, key=lambda t: -t['area'])
             for t in township_labels:
                 t.pop('area')
@@ -628,7 +654,7 @@ def build(src):
                         # first is taken by another name.
                         ip = label_point(inside) if not inside.is_empty and inside.area > 0 else lp
                         own_l.append({'name': school_label(sd['name']), 'full': sd['name'], 'at': f.pt(lp.x, lp.y), **twp_near(sd.geometry, lp),
-                                      'alt': f.pt(ip.x, ip.y), 'in': True, 'area': max(inside.area, 1)})
+                                      'alt': f.pt(ip.x, ip.y), **spots(sd.geometry, lp, ip), 'in': True, 'area': max(inside.area, 1)})
                         part = simp(clip(sd.geometry), tol * 1.5)
                         if not part.is_empty:
                             shapes_s.append({'name': sd['name'], 'd': f.path(part)})
@@ -637,7 +663,7 @@ def build(src):
                     if part.is_empty or part.area < view.area * 0.012:
                         continue
                     lp = twp_point(sd.geometry)
-                    other_l.append({'name': school_label(sd['name']), 'full': sd['name'], 'at': f.pt(lp.x, lp.y), **twp_near(sd.geometry, lp), 'area': part.area})
+                    other_l.append({'name': school_label(sd['name']), 'full': sd['name'], 'at': f.pt(lp.x, lp.y), **twp_near(sd.geometry, lp), **spots(sd.geometry, lp), 'area': part.area})
                 labels_s = sorted(own_l, key=lambda t: -t['area']) + sorted(other_l, key=lambda t: -t['area'])
                 for t in labels_s:
                     t.pop('area')

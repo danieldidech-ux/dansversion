@@ -99,28 +99,30 @@ export function clampView(v,extent,home){
 // one already placed, or fall outside the view, is hidden.
 // Labels go at their own point. A township or school label whose point is off screen falls back
 // to its 'near' point (inside the district's box), so the district's own areas keep their names.
-// A label marked keep also tries its 'alt' point and small moves to each side before it gives up,
-// and slides in from the edge. Nothing goes under the map's buttons, inset or scale (avoid, in map units).
-// Each shown item gets pos, where it is drawn.
+// A label marked keep (townships, school districts) may also go to its 'alt' point or one of its
+// 'spots', then try all of them a size smaller. Every one of those points lies inside the label's
+// own area, so a name that moves never lands in a neighbor; a keep label sits wholly inside the
+// view, and with no free place it is left off. Nothing goes under the map's buttons, inset or
+// scale (avoid, in map units). Each shown item gets pos, where it is drawn, and fit, its size.
+export function labelPlaces(item){
+  return [item.at,item.near,item.alt,...(item.spots||[])].filter(Boolean);
+}
 export function placeLabels(items,view,unit,avoid=[]){
   const placed=avoid.map(r=>({...r})),shown=new Set();
   const inView=([x,y])=>x>=view.x&&x<=view.x+view.w&&y>=view.y&&y<=view.y+view.h;
   for(const item of items){
     const first=item.near&&!inView(item.at)?item.near:item.at;
-    // Where to try, in order: the label's own point, then (for a label marked keep) its second
-    // spots and small moves around each, then all of that again a size smaller.
     const tries=[[first,1]];
     if(item.keep){
-      const bases=[first,...[item.alt,item.near].filter(p=>p&&p!==first&&inView(p))];
-      const moves=[[0,0],[0,-1.1],[0,1.1],[-0.6,0],[0.6,0],[0,-2.2],[0,2.2],[-0.6,-1.1],[0.6,-1.1],[-0.6,1.1],[0.6,1.1],[-1.2,0],[1.2,0],[-1.2,-1.1],[-1.2,1.1]];
-      for(const scale of [1,0.85])for(const m of moves)for(const b of bases)tries.push([b,scale,m]);
+      const places=[first,...labelPlaces(item).filter(p=>p!==first)].filter(inView);
+      tries.length=0;
+      for(const scale of [1,0.85])for(const p of places)tries.push([p,scale]);
     }
-    for(const [base,scale,move=[0,0]] of tries){
+    for(const [at,scale] of tries){
       const fs=item.size*scale*unit,w=item.text.length*fs*0.56+fs*0.6,h=fs*1.25;
-      let at=[base[0]+move[0]*w,base[1]+move[1]*h];
-      if(item.keep&&inView(first))at=[Math.min(view.x+view.w-w/2,Math.max(view.x+w/2,at[0])),Math.min(view.y+view.h-h/2,Math.max(view.y+h/2,at[1]))];
       const [x,y]=at,r={x0:x-w/2,y0:y-h/2,x1:x+w/2,y1:y+h/2};
       if(r.x1<view.x||r.x0>view.x+view.w||r.y1<view.y||r.y0>view.y+view.h)continue;
+      if(item.keep&&(r.x0<view.x||r.x1>view.x+view.w||r.y0<view.y||r.y1>view.y+view.h))continue;
       if(placed.some(p=>r.x0<p.x1&&r.x1>p.x0&&r.y0<p.y1&&r.y1>p.y0))continue;
       placed.push(r);item.pos=at;item.fit=scale;shown.add(item);break;
     }
@@ -186,11 +188,11 @@ function draw(frame,data,layers){
   // Town names are not printed on the map; they appear when the reader points at a town.
   const items=[];
   const add=(text,at,cls,size,layer)=>items.push({text,at,cls,size,layer});
-  const twp=t=>items.push({text:t.name.replace(/ Township$/,' Twp.'),at:t.at,near:t.near,cls:'dmap-l-township',size:11.5,layer:'townships',keep:true});
+  const twp=t=>items.push({text:t.name.replace(/ Township$/,' Twp.'),at:t.at,near:t.near,spots:t.spots,cls:'dmap-l-township',size:11.5,layer:'townships',keep:true});
   for(const h of data.house_labels||[])add('House '+h.n,h.at,'dmap-l-house',13);
   // The district's own townships outrank everything but House districts, so they always show.
   for(const t of data.township_labels||[])if(t.in)twp(t);
-  const school=(set,t)=>items.push({text:t.name,at:t.at,near:t.near,alt:t.alt,cls:'dmap-l-school-'+set,size:11.5,layer:set,keep:true});
+  const school=(set,t)=>items.push({text:t.name,at:t.at,near:t.near,alt:t.alt,spots:t.spots,cls:'dmap-l-school-'+set,size:11.5,layer:set,keep:true});
   // The district's own school districts, most residents first, so a small town district with many
   // people is named before a big rural one with few.
   for(const set of ['high','elementary']){

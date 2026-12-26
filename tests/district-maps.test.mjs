@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
-import {districtFromCard,clampView,placeLabels,memberFor,mapsApply,layerChoice,presetLayers,presetOf,presetHint,migrateLayers,tableShares,scaleBar,percent} from '../web/classic/district-map.mjs';
+import {districtFromCard,clampView,placeLabels,labelPlaces,memberFor,mapsApply,layerChoice,presetLayers,presetOf,presetHint,migrateLayers,tableShares,scaleBar,percent} from '../web/classic/district-map.mjs';
 
 const dir=new URL('../web/classic/district-maps/',import.meta.url);
 const read=name=>JSON.parse(readFileSync(new URL(name,dir),'utf8'));
@@ -91,11 +91,11 @@ test('a township label sits at its center, and moves to its near point only when
  assert.deepEqual([...placeLabels([t],{x:0,y:0,w:1000,h:1000},1)][0].pos,[100,500]);
  assert.deepEqual([...placeLabels([t],{x:300,y:0,w:600,h:1000},1)][0].pos,[450,500]);
 });
-test('a township or school name near the edge moves in far enough to read',()=>{
- const t={text:'Chicago Public Schools',at:[10,500],size:10,keep:true};
- const pos=[...placeLabels([t],{x:0,y:0,w:1000,h:1000},1)][0].pos;
- assert.ok(pos[0]-('Chicago Public Schools'.length*10*0.56+6)/2>=0,'label starts inside the view');
- assert.equal(pos[1],500);
+test('a township or school name near the edge moves only to a spare place inside its own area',()=>{
+ const t={text:'Chicago Public Schools',at:[10,500],spots:[[300,520]],size:10,keep:true};
+ assert.deepEqual([...placeLabels([t],{x:0,y:0,w:1000,h:1000},1)][0].pos,[300,520]);
+ // With no spare place free, the name is left off rather than pushed somewhere else.
+ assert.equal(placeLabels([{...t,spots:[]}],{x:0,y:0,w:1000,h:1000},1).size,0);
  const plain={text:'HD 5',at:[10,500],size:10};
  assert.deepEqual([...placeLabels([plain],{x:0,y:0,w:1000,h:1000},1)][0].pos,[10,500]);
 });
@@ -111,6 +111,58 @@ test('a crowded district name tries its second spot, and no name goes under the 
  const w='Waukegan 60'.length*12*0.56+7.2;
  assert.ok(!edge.pos||edge.pos[0]+w/2<=900||edge.pos[1]-9>=300,'clear of the buttons');
  assert.equal(placeLabels([{text:'HD 60',at:[950,100],size:12}],view,1,[buttons]).size,0);
+});
+// Point in an SVG path of relative moves ("M x y l dx dy ... z"), or within tol of its edge.
+function inPath(d,[px,py],tol){
+ let inside=false,near=false;
+ for(const ring of d.split('M').filter(Boolean)){
+  const nums=ring.replace(/[lz]/g,' ').trim().split(/\s+/).map(Number);
+  const pts=[[nums[0],nums[1]]];for(let i=2;i+1<nums.length;i+=2){const [x,y]=pts[pts.length-1];pts.push([x+nums[i],y+nums[i+1]]);}
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+   const [xi,yi]=pts[i],[xj,yj]=pts[j];
+   if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)inside=!inside;
+   const dx=xj-xi,dy=yj-yi,t=Math.max(0,Math.min(1,((px-xi)*dx+(py-yi)*dy)/((dx*dx+dy*dy)||1)));
+   if(Math.hypot(px-xi-t*dx,py-yi-t*dy)<=tol)near=true;
+  }
+ }
+ return inside||near;
+}
+test('every township and school name sits inside its own area, at desktop and phone sizes',{skip:!existsSync(new URL('overview.json',dir))},()=>{
+ const sizes=[[990,486],[356,370]];let checked=0;
+ for(const [chamber,count] of [['House',118],['Senate',59]])for(let n=1;n<=count;n++){
+  const d=read(chamber+'-'+n+'.json');
+  // Where each name may go must lie inside its own shape (the district's own areas have shapes).
+  const shapeFor=(list,name,county)=>(list||[]).filter(x=>String(x.name)===String(name)&&(!county||!x.county||x.county===county));
+  const tol=d.box[2]/400;
+  for(const t of (d.township_labels||[]).filter(t=>t.in)){
+   const shapes=shapeFor(d.shapes?.township,t.name,t.county);
+   if(shapes.length)for(const p of labelPlaces(t))assert.ok(shapes.some(x=>inPath(x.d,p,tol)),chamber+' '+n+' '+t.name+' place '+p);
+  }
+  for(const set of ['high','elementary']){
+   const s=d.schools?.[set];if(!s)continue;
+   for(const t of s.labels.filter(t=>t.in)){
+    const shapes=shapeFor(s.shapes,t.full);
+    if(shapes.length)for(const p of labelPlaces(t))assert.ok(shapes.some(x=>inPath(x.d,p,tol)),chamber+' '+n+' '+t.full+' place '+p);
+   }
+  }
+  // Placed as the page places them: every shown name is at one of its own places and wholly in view.
+  for(const [W,H] of sizes)for(const set of ['high','elementary','townships']){
+   let [x,y,w,h]=d.box;const a=Math.max(.6,W/H);
+   if(w/h<a){const nw=h*a;x-=(nw-w)/2;w=nw;}else{const nh=w/a;y-=(nh-h)/2;h=nh;}
+   const view={x,y,w,h},u=w/W;
+   const avoid=[{x0:x+(W-62)*u,y0:y,x1:x+w,y1:y+270*u}];
+   const labels=set==='townships'?(d.township_labels||[]):(d.schools?.[set]?.labels||[]);
+   const items=labels.map(t=>({text:t.name,at:t.at,near:t.near,alt:t.alt,spots:t.spots,size:11.5,keep:true}));
+   for(const nb of d.neighbors)if(nb.adjacent)items.push({text:'HD '+nb.n,at:nb.at,size:11.5});
+   for(const it of placeLabels(items,view,u,avoid)){
+    if(!it.keep)continue;checked++;
+    assert.ok(labelPlaces(it).some(p=>p===it.pos),chamber+' '+n+' '+it.text+' placed off its own places');
+    const fs=it.size*it.fit*u,lw=it.text.length*fs*0.56+fs*0.6,lh=fs*1.25;
+    assert.ok(it.pos[0]-lw/2>=x-1e-6&&it.pos[0]+lw/2<=x+w+1e-6&&it.pos[1]-lh/2>=y-1e-6&&it.pos[1]+lh/2<=y+h+1e-6,chamber+' '+n+' '+it.text+' inside the view');
+   }
+  }
+ }
+ assert.ok(checked>1000,'names checked: '+checked);
 });
 test('saved maps cover every district with drawable paths',{skip:!existsSync(new URL('overview.json',dir))},()=>{
  const files=readdirSync(dir).filter(f=>f!=='overview.json'&&!f.endsWith('-roads.json'));
