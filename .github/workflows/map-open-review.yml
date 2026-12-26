@@ -12,6 +12,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -19,7 +21,7 @@ jobs:
       - name: Before the fix (live code on main before it), WebKit and Chromium
         continue-on-error: true
         run: |
-          git fetch -q origin 3bd8fd70b && git show 3bd8fd70:web/classic/district-map.mjs > /tmp/old.mjs || git show HEAD~1:web/classic/district-map.mjs > /tmp/old.mjs
+          git show HEAD~2:web/classic/district-map.mjs > /tmp/old.mjs
           cp web/classic/district-map.mjs /tmp/new.mjs && cp /tmp/old.mjs web/classic/district-map.mjs
           export ILGA_FEED_TOKEN="$(openssl rand -hex 32)"
           PORT=10009 node feed.mjs & pid=$!
