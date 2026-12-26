@@ -357,8 +357,9 @@ function profile(body,doc,base,chamber,id,primary) {
     else {const h=node('h2',label);h.className='mp-label';block.className='mp-contact';block.append(h,content);contacts.append(block);}
   }
   if (!contacts.childElementCount) offices.remove();
-  districtMap(body,chamber,districtFromCard([...card.querySelectorAll('p')].map(p=>clean(p.textContent))));
+  // Biography first, then the folded district map, committee assignments and sponsored legislation.
   if (bio) body.append(bio);
+  districtMap(body,chamber,districtFromCard([...card.querySelectorAll('p')].map(p=>clean(p.textContent))));
   for (const [label,selector] of [['Committee assignments','#pane-Committees'],['Sponsored legislation','#pane-Bills']]) {
     const source=doc.querySelector(selector+' table') || tables(doc).find(t=>label==='Committee assignments'?/Committee\s+Code/i.test(clean(t.rows[0]?.textContent)):/Bill #/i.test(t.rows[0]?.textContent));
     const details=node('details');details.className='mp-more';details.append(node('summary',label));
