@@ -624,7 +624,11 @@ def build(src):
                     if sd['geoid'] in own_ids:
                         inside = g.intersection(sd.geometry)
                         lp = twp_point(sd.geometry)
-                        own_l.append({'name': school_label(sd['name']), 'full': sd['name'], 'at': f.pt(lp.x, lp.y), **twp_near(sd.geometry, lp), 'in': True, 'area': max(inside.area, 1)})
+                        # A second spot, the center of the part inside this district, for when the
+                        # first is taken by another name.
+                        ip = label_point(inside) if not inside.is_empty and inside.area > 0 else lp
+                        own_l.append({'name': school_label(sd['name']), 'full': sd['name'], 'at': f.pt(lp.x, lp.y), **twp_near(sd.geometry, lp),
+                                      'alt': f.pt(ip.x, ip.y), 'in': True, 'area': max(inside.area, 1)})
                         part = simp(clip(sd.geometry), tol * 1.5)
                         if not part.is_empty:
                             shapes_s.append({'name': sd['name'], 'd': f.path(part)})

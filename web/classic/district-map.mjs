@@ -97,22 +97,29 @@ export function clampView(v,extent,home){
 
 // Greedy placement: labels earlier in the list win; a label that would overlap
 // one already placed, or fall outside the view, is hidden.
-// Labels go at their own point. A township label whose point is off screen falls back to its
-// 'near' point (inside the district's box), so the district's townships keep their names.
+// Labels go at their own point. A township or school label whose point is off screen falls back
+// to its 'near' point (inside the district's box), so the district's own areas keep their names.
+// A label marked keep also tries its 'alt' point and small moves to each side before it gives up,
+// and slides in from the edge. Nothing goes under the map's buttons, inset or scale (avoid, in map units).
 // Each shown item gets pos, where it is drawn.
-export function placeLabels(items,view,unit){
-  const placed=[],shown=new Set();
+export function placeLabels(items,view,unit,avoid=[]){
+  const placed=avoid.map(r=>({...r})),shown=new Set();
   const inView=([x,y])=>x>=view.x&&x<=view.x+view.w&&y>=view.y&&y<=view.y+view.h;
   for(const item of items){
-    let at=item.near&&!inView(item.at)?item.near:item.at;
     const fs=item.size*unit,w=item.text.length*fs*0.56+fs*0.6,h=fs*1.25;
-    // A township or school district name that would run off the edge moves just far enough in to read.
-    if(item.keep&&inView(at))at=[Math.min(view.x+view.w-w/2,Math.max(view.x+w/2,at[0])),Math.min(view.y+view.h-h/2,Math.max(view.y+h/2,at[1]))];
-    const [x,y]=at;
-    const r={x0:x-w/2,y0:y-h/2,x1:x+w/2,y1:y+h/2};
-    if(r.x1<view.x||r.x0>view.x+view.w||r.y1<view.y||r.y0>view.y+view.h)continue;
-    if(placed.some(p=>r.x0<p.x1&&r.x1>p.x0&&r.y0<p.y1&&r.y1>p.y0))continue;
-    placed.push(r);item.pos=at;shown.add(item);
+    const first=item.near&&!inView(item.at)?item.near:item.at;
+    const tries=[first];
+    if(item.keep){
+      if(item.alt&&inView(item.alt))tries.push(item.alt);
+      for(const [dx,dy] of [[0,-1.1*h],[0,1.1*h],[-0.6*w,0],[0.6*w,0],[0,-2.2*h],[0,2.2*h]])tries.push([first[0]+dx,first[1]+dy]);
+    }
+    for(let at of tries){
+      if(item.keep&&inView(first))at=[Math.min(view.x+view.w-w/2,Math.max(view.x+w/2,at[0])),Math.min(view.y+view.h-h/2,Math.max(view.y+h/2,at[1]))];
+      const [x,y]=at,r={x0:x-w/2,y0:y-h/2,x1:x+w/2,y1:y+h/2};
+      if(r.x1<view.x||r.x0>view.x+view.w||r.y1<view.y||r.y0>view.y+view.h)continue;
+      if(placed.some(p=>r.x0<p.x1&&r.x1>p.x0&&r.y0<p.y1&&r.y1>p.y0))continue;
+      placed.push(r);item.pos=at;shown.add(item);break;
+    }
   }
   return shown;
 }
@@ -179,7 +186,7 @@ function draw(frame,data,layers){
   for(const h of data.house_labels||[])add('House '+h.n,h.at,'dmap-l-house',13);
   // The district's own townships outrank everything but House districts, so they always show.
   for(const t of data.township_labels||[])if(t.in)twp(t);
-  const school=(set,t)=>items.push({text:t.name,at:t.at,near:t.near,cls:'dmap-l-school-'+set,size:11.5,layer:set,keep:true});
+  const school=(set,t)=>items.push({text:t.name,at:t.at,near:t.near,alt:t.alt,cls:'dmap-l-school-'+set,size:11.5,layer:set,keep:true});
   for(const set of ['high','elementary'])for(const t of data.schools?.[set]?.labels||[])if(t.in)school(set,t);
   for(const w of data.ward_labels||[])if(w.in)add(w.name,w.at,'dmap-l-ward',11.5,'wards');
   for(const n of data.neighbors)if(n.adjacent)add(short+n.n,n.at,'dmap-l-neighbor',11.5);
@@ -223,7 +230,14 @@ function draw(frame,data,layers){
     svg.setAttribute('viewBox',[view.x,view.y,view.w,view.h].map(v=>v.toFixed(1)).join(' '));
     const unit=view.w/Math.max(1,frame.clientWidth);
     svg.style.setProperty('--u',unit);
-    const shown=placeLabels(items.filter(i=>!i.layer||layers[i.layer]),view,unit);
+    // The zoom buttons, the state inset and the scale bar, in map units, so no name hides under them.
+    const fr=frame.getBoundingClientRect(),avoid=[];
+    for(const c of frame.querySelectorAll(':scope>.dmap-tools,:scope>.dmap-inset,:scope>.dmap-scale')){
+      const b=c.getBoundingClientRect();if(!b.width||!b.height||c.hidden)continue;
+      const ox=(fr.width-view.w/unit)/2,oy=(fr.height-view.h/unit)/2,pad=4*unit;
+      avoid.push({x0:view.x+(b.left-fr.left-ox)*unit-pad,y0:view.y+(b.top-fr.top-oy)*unit-pad,x1:view.x+(b.right-fr.left-ox)*unit+pad,y1:view.y+(b.bottom-fr.top-oy)*unit+pad});
+    }
+    const shown=placeLabels(items.filter(i=>!i.layer||layers[i.layer]),view,unit,avoid);
     labels.replaceChildren(...[...shown].map(i=>el('text',{x:(i.pos||i.at)[0],y:(i.pos||i.at)[1],class:i.cls,style:'font-size:'+(i.size*unit).toFixed(2)+'px'},i.text)));
     if(data.unit_m){const bar=scaleBar(unit*data.unit_m);scaleLine.style.width=bar.px.toFixed(1)+'px';scaleText.textContent=bar.label;}
     zoomOut.disabled=view.w>=Math.max(data.extent[2],data.extent[3]*view.w/view.h)-1;zoomIn.disabled=view.w<=home.w/8+1;

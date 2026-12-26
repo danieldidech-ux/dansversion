@@ -99,6 +99,19 @@ test('a township or school name near the edge moves in far enough to read',()=>{
  const plain={text:'HD 5',at:[10,500],size:10};
  assert.deepEqual([...placeLabels([plain],{x:0,y:0,w:1000,h:1000},1)][0].pos,[10,500]);
 });
+test('a crowded district name tries its second spot, and no name goes under the map buttons',()=>{
+ const view={x:0,y:0,w:1000,h:1000};
+ const big={text:'Hawthorn 73',at:[500,500],size:12};
+ const small={text:'Diamond Lake 76',at:[480,505],alt:[480,700],size:12,keep:true};
+ const shown=placeLabels([big,small],view,1);
+ assert.equal(shown.size,2);assert.deepEqual(small.pos,[480,700]);
+ const buttons={x0:900,y0:0,x1:1000,y1:300};
+ const edge={text:'Waukegan 60',at:[950,100],size:12,keep:true};
+ placeLabels([edge],view,1,[buttons]);
+ const w='Waukegan 60'.length*12*0.56+7.2;
+ assert.ok(!edge.pos||edge.pos[0]+w/2<=900||edge.pos[1]-9>=300,'clear of the buttons');
+ assert.equal(placeLabels([{text:'HD 60',at:[950,100],size:12}],view,1,[buttons]).size,0);
+});
 test('saved maps cover every district with drawable paths',{skip:!existsSync(new URL('overview.json',dir))},()=>{
  const files=readdirSync(dir).filter(f=>f!=='overview.json'&&!f.endsWith('-roads.json'));
  for(const [chamber,count] of [['House',118],['Senate',59]])for(let n=1;n<=count;n++){
