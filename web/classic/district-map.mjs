@@ -66,6 +66,12 @@ export function tableShares(pops,total=pops.reduce((a,b)=>a+b,0)){
   return whole.map((w,i)=>!pops[i]?'—':w===0?'under 1%':w>=100&&others(i)?'over 99%':w+'%');
 }
 export function percent(share){const p=share*100;return p>0&&p<1?'under 1%':p>99&&p<100?'over 99%':Math.round(p)+'%';}
+// Other legislative districts' lines and labels: on unless the reader turns them off. Kept apart
+// from the layers, so the choice holds at every level of detail.
+const neighborKey='ogilga:district-map-neighbors:v1';
+export function neighborChoice(saved){return saved!=='off';}
+function savedNeighbors(){try{return neighborChoice(localStorage.getItem(neighborKey));}catch{return true;}}
+function saveNeighbors(on){try{localStorage.setItem(neighborKey,on?'on':'off');}catch{}}
 function savedLayers(){try{return migrateLayers(layerChoice(JSON.parse(localStorage.getItem(layerKey)||'null')));}catch{return layerChoice(null);}}
 function saveLayers(v){try{localStorage.setItem(layerKey,JSON.stringify(v));}catch{}}
 const ordinal=n=>n+(n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th');
@@ -200,7 +206,7 @@ function draw(frame,data,layers){
     for(const t of (data.schools?.[set]?.labels||[]).filter(t=>t.in).sort((a,b)=>(pop.get(b.full)||0)-(pop.get(a.full)||0)))school(set,t);
   }
   for(const w of data.ward_labels||[])if(w.in)add(w.name,w.at,'dmap-l-ward',11.5,'wards');
-  for(const n of data.neighbors)if(n.adjacent)add(short+n.n,n.at,'dmap-l-neighbor',11.5);
+  for(const n of data.neighbors)if(n.adjacent)add(short+n.n,n.at,'dmap-l-neighbor',11.5,'neighbors');
   for(const c of data.county_labels)add(c.name.replace(/ Co\.$/,' County').toUpperCase(),c.at,'dmap-l-county',11.5,'counties');
   for(const t of data.township_labels||[])if(!t.in)twp(t);
   for(const set of ['high','elementary'])for(const t of data.schools?.[set]?.labels||[])if(!t.in)school(set,t);
@@ -473,6 +479,7 @@ export function districtMap(body,chamber,district){
   const frame=html('div',null,'dmap-frame');
   frame.setAttribute('aria-label','District map. Use the buttons or arrow keys to move and zoom.');
   const layers=savedLayers();
+  layers.neighbors=savedNeighbors();
   let hasWards=false,hasTownships=true;
   // Detail: one tap for a level, or Customize for each layer.
   const bar=html('div',null,'dmap-bar');
@@ -515,7 +522,13 @@ export function districtMap(body,chamber,district){
     setButtons.set(id,b);pickSet.append(b);
   }
   pickSet.append(html('span','Unit (K–12) districts show in both.','dmap-set-note'));
-  bar.append(pickSet,panel);
+  // At every level: show or hide the other legislative districts.
+  const others=html('label',null,'dmap-others');
+  const othersBox=document.createElement('input');othersBox.type='checkbox';othersBox.checked=layers.neighbors;othersBox.id='dmap-others-'+key;
+  others.htmlFor=othersBox.id;
+  others.append(othersBox,swatch('neighbor'),'Show other '+(chamber==='House'?'House':'Senate')+' districts');
+  othersBox.onchange=()=>{layers.neighbors=othersBox.checked;saveNeighbors(layers.neighbors);saveLayers(layers);sync();show();};
+  bar.append(pickSet,others,panel);
   // The key lists what the map is showing right now.
   const legend=html('div',null,'dmap-key');
   const keyNames={counties:'County lines',townships:'Township lines',municipalities:'Municipalities',wards:'Ward lines',federal:'Interstates and U.S. highways',state:'State routes',
@@ -531,11 +544,13 @@ export function districtMap(body,chamber,district){
     for(const [id,input] of boxes)input.checked=layers[id];
     legend.replaceChildren();
     const item=(kind,text)=>{const k=html('span');k.append(swatch(kind),text);legend.append(k);};
-    item('district','This district');item('neighbor','Bordering districts');
+    item('district','This district');if(layers.neighbors)item('neighbor','Bordering districts');
+    othersBox.checked=layers.neighbors;
     for(const [id] of LAYERS)if(layers[id]&&(id!=='wards'||hasWards)&&(id!=='townships'||hasTownships))item(id,keyNames[id]);
   }
   const show=()=>{
     for(const [id] of LAYERS)frame.classList.toggle('dmap-show-'+id,layers[id]);
+    frame.classList.toggle('dmap-hide-neighbors',!layers.neighbors);
     if(frame.addRoads&&[...ROAD_LAYERS].some(id=>layers[id]))loadRoads(chamber,district).then(r=>frame.addRoads(r.roads)).catch(()=>{});
     if(!layers.municipalities)frame.hideTip?.();
     frame.repaint?.();
