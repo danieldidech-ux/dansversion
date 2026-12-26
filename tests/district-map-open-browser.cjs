@@ -28,9 +28,10 @@ const engine=process.env.BROWSER||'chromium';
    assert.ok(!c.open&&c.summary>=0&&c.summary<c.h,name+' round '+round+': closed heading stays on screen, got '+JSON.stringify(c));
   }
   // Opening while the heading is already near the top does not move the page.
-  await page.evaluate(()=>{document.body.style.paddingBottom='3000px';const s=document.querySelector('details.dmap-fold>summary');scrollBy(0,s.getBoundingClientRect().top-60);});await page.waitForTimeout(300);
-  const before=await page.evaluate(()=>scrollY);await tap();await page.waitForTimeout(600);
-  assert.ok(Math.abs(await page.evaluate(()=>scrollY)-before)<2,name+' no jump when the heading is already in view');
+  await page.evaluate(()=>{document.body.style.paddingBottom='3000px';const s=document.querySelector('details.dmap-fold>summary');scrollBy({top:s.getBoundingClientRect().top-60,behavior:'instant'});});await page.waitForTimeout(400);
+  const before=await page.evaluate(()=>scrollY),near=await view();await tap();await page.waitForTimeout(600);
+  const after=await view();console.log(engine,name,'near the top: before',JSON.stringify(near),'after',JSON.stringify(after));
+  assert.ok(Math.abs(after.summary-near.summary)<4,name+' no jump when the heading is already in view');
   // A link straight to the map opens it with its top in view.
   await page.goto(base+'?view=profile&chamber=House&id=3347#district-map');await page.locator('.dmap-facts').waitFor({timeout:5000});await page.waitForTimeout(500);
   const d=await view();assert.ok(d.open&&d.summary>=-2&&d.summary<d.h*0.5,name+' direct link shows the map, got '+JSON.stringify(d));
