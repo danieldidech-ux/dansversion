@@ -104,8 +104,11 @@ export function placeLabels(items,view,unit){
   const placed=[],shown=new Set();
   const inView=([x,y])=>x>=view.x&&x<=view.x+view.w&&y>=view.y&&y<=view.y+view.h;
   for(const item of items){
-    const at=item.near&&!inView(item.at)?item.near:item.at;
-    const [x,y]=at,fs=item.size*unit,w=item.text.length*fs*0.56+fs*0.6,h=fs*1.25;
+    let at=item.near&&!inView(item.at)?item.near:item.at;
+    const fs=item.size*unit,w=item.text.length*fs*0.56+fs*0.6,h=fs*1.25;
+    // A township or school district name that would run off the edge moves just far enough in to read.
+    if(item.keep&&inView(at))at=[Math.min(view.x+view.w-w/2,Math.max(view.x+w/2,at[0])),Math.min(view.y+view.h-h/2,Math.max(view.y+h/2,at[1]))];
+    const [x,y]=at;
     const r={x0:x-w/2,y0:y-h/2,x1:x+w/2,y1:y+h/2};
     if(r.x1<view.x||r.x0>view.x+view.w||r.y1<view.y||r.y0>view.y+view.h)continue;
     if(placed.some(p=>r.x0<p.x1&&r.x1>p.x0&&r.y0<p.y1&&r.y1>p.y0))continue;
@@ -172,11 +175,11 @@ function draw(frame,data,layers){
   // Town names are not printed on the map; they appear when the reader points at a town.
   const items=[];
   const add=(text,at,cls,size,layer)=>items.push({text,at,cls,size,layer});
-  const twp=t=>items.push({text:t.name.replace(/ Township$/,' Twp.'),at:t.at,near:t.near,cls:'dmap-l-township',size:11.5,layer:'townships'});
+  const twp=t=>items.push({text:t.name.replace(/ Township$/,' Twp.'),at:t.at,near:t.near,cls:'dmap-l-township',size:11.5,layer:'townships',keep:true});
   for(const h of data.house_labels||[])add('House '+h.n,h.at,'dmap-l-house',13);
   // The district's own townships outrank everything but House districts, so they always show.
   for(const t of data.township_labels||[])if(t.in)twp(t);
-  const school=(set,t)=>items.push({text:t.name,at:t.at,near:t.near,cls:'dmap-l-school-'+set,size:11.5,layer:set});
+  const school=(set,t)=>items.push({text:t.name,at:t.at,near:t.near,cls:'dmap-l-school-'+set,size:11.5,layer:set,keep:true});
   for(const set of ['high','elementary'])for(const t of data.schools?.[set]?.labels||[])if(t.in)school(set,t);
   for(const w of data.ward_labels||[])if(w.in)add(w.name,w.at,'dmap-l-ward',11.5,'wards');
   for(const n of data.neighbors)if(n.adjacent)add(short+n.n,n.at,'dmap-l-neighbor',11.5);

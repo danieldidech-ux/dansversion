@@ -91,6 +91,14 @@ test('a township label sits at its center, and moves to its near point only when
  assert.deepEqual([...placeLabels([t],{x:0,y:0,w:1000,h:1000},1)][0].pos,[100,500]);
  assert.deepEqual([...placeLabels([t],{x:300,y:0,w:600,h:1000},1)][0].pos,[450,500]);
 });
+test('a township or school name near the edge moves in far enough to read',()=>{
+ const t={text:'Chicago Public Schools',at:[10,500],size:10,keep:true};
+ const pos=[...placeLabels([t],{x:0,y:0,w:1000,h:1000},1)][0].pos;
+ assert.ok(pos[0]-('Chicago Public Schools'.length*10*0.56+6)/2>=0,'label starts inside the view');
+ assert.equal(pos[1],500);
+ const plain={text:'HD 5',at:[10,500],size:10};
+ assert.deepEqual([...placeLabels([plain],{x:0,y:0,w:1000,h:1000},1)][0].pos,[10,500]);
+});
 test('saved maps cover every district with drawable paths',{skip:!existsSync(new URL('overview.json',dir))},()=>{
  const files=readdirSync(dir).filter(f=>f!=='overview.json'&&!f.endsWith('-roads.json'));
  for(const [chamber,count] of [['House',118],['Senate',59]])for(let n=1;n<=count;n++){
