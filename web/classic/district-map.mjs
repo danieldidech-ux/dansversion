@@ -455,6 +455,27 @@ function facts(data,frame,section){
   return box;
 }
 
+// When the reader opens the section, the page shows its top: the heading, the detail buttons and
+// the map. Browsers otherwise keep whatever sat below the closed section in place (scroll
+// anchoring), so opening it near the end of the page left the reader at its bottom, among the
+// bordering districts. When the reader closes it, the heading stays on screen.
+export function scrollToShow(top,viewHeight,margin=8){
+  return top>=0&&top<=viewHeight*0.3?0:top-margin;
+}
+function keepOpenedInView(fold,summary){
+  let tapped=false;
+  summary.addEventListener('click',()=>{tapped=true;});
+  const settle=()=>{
+    const top=summary.getBoundingClientRect().top;
+    if(fold.open){const dy=scrollToShow(top,innerHeight);if(dy)scrollBy(0,dy);}
+    else if(top<0||top>innerHeight-summary.offsetHeight)scrollBy(0,top-Math.max(8,innerHeight*0.3));
+  };
+  fold.addEventListener('toggle',()=>{
+    if(!tapped)return;tapped=false;
+    settle();requestAnimationFrame(settle);
+  });
+}
+
 // Adds the map section to a member page. The section reserves its space at
 // once, so nothing on the page moves when the map arrives.
 const sections=new Map();
@@ -467,7 +488,9 @@ export function districtMap(body,chamber,district){
   // The section starts folded, like Committee assignments and Sponsored legislation.
   const fold=document.createElement('details');fold.className='mp-more dmap-fold';fold.id='district-map';
   fold.open=location.hash==='#district-map';
-  fold.append(html('summary','District map'));
+  const summary=html('summary','District map');
+  fold.append(summary);
+  keepOpenedInView(fold,summary);
   const section=html('section',null,'dmap');
   section.setAttribute('aria-label',ordinal(district)+' '+(chamber==='House'?'Representative':'Legislative')+' District map');
   const frame=html('div',null,'dmap-frame');

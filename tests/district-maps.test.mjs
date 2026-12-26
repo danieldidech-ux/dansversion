@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
-import {districtFromCard,clampView,placeLabels,labelPlaces,memberFor,mapsApply,layerChoice,presetLayers,presetOf,presetHint,migrateLayers,tableShares,scaleBar,percent} from '../web/classic/district-map.mjs';
+import {districtFromCard,clampView,placeLabels,labelPlaces,scrollToShow,memberFor,mapsApply,layerChoice,presetLayers,presetOf,presetHint,migrateLayers,tableShares,scaleBar,percent} from '../web/classic/district-map.mjs';
 
 const dir=new URL('../web/classic/district-maps/',import.meta.url);
 const read=name=>JSON.parse(readFileSync(new URL(name,dir),'utf8'));
@@ -51,6 +51,11 @@ test('each level adds its own kind of layer and says so',()=>{
  assert.equal(presetHint('local'),'+ Townships and towns');
  assert.equal(presetHint('local',true),'+ Townships, towns and wards');
  assert.equal(presetHint('roads'),'+ Highways and state routes');
+});
+test('opening the map section brings its heading to the top unless it is already near there',()=>{
+ assert.equal(scrollToShow(100,800),0);
+ assert.equal(scrollToShow(700,800),692);
+ assert.equal(scrollToShow(-300,800),-308);
 });
 test('the Schools level shows one set of school districts at a time',()=>{
  const on=id=>Object.entries(presetLayers(id)).filter(([,v])=>v).map(([k])=>k);

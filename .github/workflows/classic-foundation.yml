@@ -48,6 +48,7 @@ jobs:
           node tests/records-browser.cjs
           node tests/bill-snapshot-browser.cjs
           node tests/saved-pages-browser.cjs
+          node tests/district-map-open-browser.cjs
           node tests/sponsor-instant-browser.cjs
           node tests/range-instant-browser.cjs
           node tests/performance-browser.cjs
