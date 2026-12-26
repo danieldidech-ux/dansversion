@@ -1,22 +1,23 @@
-✔ the district comes from the profile card (1.047799ms)
-✔ maps apply to the assemblies elected under the 2021 plans (0.165343ms)
-✔ neighbors link to the member who represents them (0.757382ms)
-✔ the view stays inside the saved area and zoom limits (0.188877ms)
-✔ boundary overlays default to counties and remember the reader choice (0.198942ms)
-✔ detail levels set the layers in one tap and are recognized again (0.328012ms)
-✔ each level adds its own kind of layer and says so (0.317506ms)
-✔ the Schools level shows one set of school districts at a time (0.230498ms)
-✔ layers saved under the old levels move to the new ones (0.246943ms)
-✔ table shares add up to 100% and never hide a part with people (3.530885ms)
-✔ the scale bar picks a round length and shares read plainly (27.919245ms)
-✔ labels never overlap and the first ones win (0.285689ms)
-✔ a township label sits at its center, and moves to its near point only when the center is off screen (0.204009ms)
-✔ saved maps cover every district with drawable paths (179.002318ms)
-ℹ tests 14
+✔ the district comes from the profile card (1.009979ms)
+✔ maps apply to the assemblies elected under the 2021 plans (0.166644ms)
+✔ neighbors link to the member who represents them (0.761905ms)
+✔ the view stays inside the saved area and zoom limits (0.189467ms)
+✔ boundary overlays default to counties and remember the reader choice (0.196478ms)
+✔ detail levels set the layers in one tap and are recognized again (1.013173ms)
+✔ each level adds its own kind of layer and says so (0.306329ms)
+✔ the Schools level shows one set of school districts at a time (0.283945ms)
+✔ layers saved under the old levels move to the new ones (0.270616ms)
+✔ table shares add up to 100% and never hide a part with people (0.449838ms)
+✔ the scale bar picks a round length and shares read plainly (235.570602ms)
+✔ labels never overlap and the first ones win (0.303815ms)
+✔ a township label sits at its center, and moves to its near point only when the center is off screen (0.201314ms)
+✔ a township or school name near the edge moves in far enough to read (0.222896ms)
+✔ saved maps cover every district with drawable paths (173.977112ms)
+ℹ tests 15
 ℹ suites 0
-ℹ pass 14
+ℹ pass 15
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 284.538979
+ℹ duration_ms 508.035658
