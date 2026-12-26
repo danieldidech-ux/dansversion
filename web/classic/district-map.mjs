@@ -247,7 +247,8 @@ function draw(frame,data,layers){
   }
   layout();
   frame.repaint=paint;
-  new ResizeObserver(()=>{if(frame.isConnected)layout();}).observe(frame);
+  // A folded map has no size; it is laid out again when the section opens.
+  new ResizeObserver(()=>{if(frame.isConnected&&frame.clientWidth)layout();}).observe(frame);
 
   // Pointer: drag to pan, two fingers or ctrl/⌘ + wheel (a trackpad pinch) to zoom,
   // double-click to zoom in. A plain wheel or one-finger swipe scrolls the page
@@ -410,10 +411,12 @@ export function districtMap(body,chamber,district){
   // the new page as it is: no blank frame, and the reader keeps their place.
   const key=chamber+'-'+district,ready=sections.get(key);
   if(ready){body.append(ready);return ready;}
+  // The section starts folded, like Committee assignments and Sponsored legislation.
+  const fold=document.createElement('details');fold.className='mp-more dmap-fold';fold.id='district-map';
+  fold.open=location.hash==='#district-map';
+  fold.append(html('summary','District map'));
   const section=html('section',null,'dmap');
-  section.setAttribute('aria-labelledby','district-map-title');
-  const title=html('h2',ordinal(district)+' '+(chamber==='House'?'Representative':'Legislative')+' District','bar');
-  title.id='district-map-title';
+  section.setAttribute('aria-label',ordinal(district)+' '+(chamber==='House'?'Representative':'Legislative')+' District map');
   const frame=html('div',null,'dmap-frame');
   frame.setAttribute('aria-label','District map. Use the buttons or arrow keys to move and zoom.');
   const layers=savedLayers();
@@ -481,18 +484,19 @@ export function districtMap(body,chamber,district){
   section.addEventListener('keydown',e=>{if(e.key==='Escape'&&section.classList.contains('dmap-full'))frame.toggleFull();});
   sync();show();
   const hint=html('p','Tap a name in the lists below to see it on the map. With Municipalities on, point at or tap a town to see its name; tap a bordering district to open its member page.','dmap-hint');
-  section.append(title,bar,frame,legend,hint);
-  body.append(section);
+  section.append(bar,frame,legend,hint);
+  fold.append(section);
+  body.append(fold);
   Promise.all([load(chamber,district),overview()]).then(([data,state])=>{
-    if(!section.isConnected&&!body.contains(section))return;
+    if(!fold.isConnected&&!body.contains(fold))return;
     hasWards=!!data.wards?.length;hasTownships=!!data.township_lines;
     labelsById.get('wards').hidden=!hasWards;
     draw(frame,{...data,overviewState:state.illinois,overviewBox:state.box},layers);
     sync();show();
     section.append(facts(data,frame,section));
-    sections.clear();sections.set(key,section);
+    sections.clear();sections.set(key,fold);
   }).catch(()=>{frame.replaceChildren(html('p','The district map could not load.','dmap-error'));});
-  return section;
+  return fold;
 }
 function loadRoads(chamber,district){return load(chamber,district+'-roads');}
 let state;
