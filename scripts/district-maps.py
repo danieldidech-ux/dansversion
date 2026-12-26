@@ -11,10 +11,12 @@ the main highways give each map its bearings. Everything is projected and
 simplified here, so a member page only draws ready-made SVG paths.
 """
 import os
-import json, math, sys, urllib.request, zipfile, io
+import json, math, re, sys, urllib.request, zipfile, io
 from pathlib import Path
 
 import geopandas as gpd
+import numpy as np
+import shapely
 import pandas as pd
 from shapely.geometry import box, Point, mapping
 from shapely.ops import unary_union
@@ -22,6 +24,9 @@ from shapely.ops import unary_union
 IL = '17'
 NEIGHBOR_STATES = {'17', '18', '19', '21', '26', '29', '55'}
 YEARS = ['2024', '2023']
+# School district files: each year's TIGER/Line holds the boundaries of the school year ending then
+# (2025 = the 2024-25 school year).
+SCHOOL_YEARS = ['2026', '2025', '2024']
 # Transverse Mercator centered on Illinois: true shapes and areas across the state.
 PROJ = '+proj=tmerc +lat_0=36.6666667 +lon_0=-89.25 +k=1 +x_0=0 +y_0=0 +datum=NAD83 +units=m +no_defs'
 OUT = Path(__file__).resolve().parent.parent / 'web' / 'classic' / 'district-maps'
@@ -34,8 +39,8 @@ def download(url):
         return r.read()
 
 
-def census_zip(kind_by_year, cache):
-    for year in YEARS:
+def census_zip(kind_by_year, cache, years=None):
+    for year in years or YEARS:
         url = kind_by_year(year)
         try:
             data = download(url)
@@ -88,6 +93,17 @@ def fetch(src):
     cousub = cousub[keep + ['geometry']]
     cousub = cousub[~cousub['NAME'].str.contains('not defined', case=False, na=True)]
     cousub.to_crs(4326).to_file(src / 'townships.geojson', driver='GeoJSON')
+    # School districts from the Census Bureau's School District Review Program: unit (K-12),
+    # elementary and secondary (high school). Newest vintage first.
+    parts = []
+    for code, kind in (('unsd', 'unit'), ('elsd', 'elementary'), ('scsd', 'secondary')):
+        g, y = census_zip(genz(IL + '_' + code), cache, SCHOOL_YEARS)
+        g = g[~g['NAME'].str.contains('not defined', case=False, na=True)]
+        parts.append(gpd.GeoDataFrame({'geoid': g['GEOID'].values, 'name': g['NAME'].values, 'kind': kind},
+                                      geometry=g.geometry.values, crs=g.crs).to_crs(4326))
+        vintages['schools'] = y
+        print('school districts', kind, len(g), y)
+    pd.concat(parts, ignore_index=True).to_file(src / 'schools.geojson', driver='GeoJSON')
     states, _ = census_zip(lambda y: f'https://www2.census.gov/geo/tiger/GENZ{y}/shp/cb_{y}_us_state_500k.zip', cache)
     states = states[states['STATEFP'].isin(NEIGHBOR_STATES)][['STATEFP', 'STUSPS', 'NAME', 'geometry']]
     states.to_crs(4326).to_file(src / 'states.geojson', driver='GeoJSON')
@@ -113,7 +129,7 @@ def fetch(src):
             break
         except Exception as error:
             print('ward download failed:', url.split('?')[0], error)
-    vintages['blocks'] = fetch_blocks(src, cache, counties)
+    vintages['blocks'] = fetch_blocks(src, cache, counties, vintages['schools'])
     (src / 'vintage.json').write_text(json.dumps(vintages))
     for z in cache.iterdir():
         z.unlink()
@@ -152,7 +168,7 @@ def township_label(namelsad, name):
     return (name + ' Township' if kind == 'township' else namelsad or name), kind
 
 
-def fetch_blocks(src, cache, counties):
+def fetch_blocks(src, cache, counties, school_year):
     """Every 2020 Census block with its population, placed by its internal point into the
     full-resolution district, municipality and township lines. The 2021 districts were drawn
     from these blocks, so the counts are exact rather than estimated from generalized shapes."""
@@ -193,6 +209,11 @@ def fetch_blocks(src, cache, counties):
     got = assign(cousub, ['label', 'kind'])
     out['cousub'] = got['label'].fillna('')
     out['cousub_kind'] = got['kind'].fillna('')
+    for code in ('unsd', 'elsd', 'scsd'):
+        # Same vintage as the drawn lines, so every block's district matches a shape on the map.
+        g, _ = census_zip(tiger(code.upper(), code), cache, [school_year])
+        g = g[~g['NAME'].str.contains('not defined', case=False, na=True)]
+        out[code] = assign(g, ['GEOID'])['GEOID'].fillna('')
     il = counties[counties['STATEFP'] == IL].set_index('COUNTYFP')['NAME']
     # Land shared by each district and each municipality or township, from the full-resolution
     # lines as they stand today. A town with no residents in a district is listed only when it has
@@ -316,6 +337,39 @@ def coverage(g, layer, label):
     return out
 
 
+SCHOOL_TYPES = ['Community Consolidated School District', 'Consolidated Community School District',
+                'Community Unit School District', 'Consolidated Unit School District', 'Unit School District',
+                'Community High School District', 'Township High School District', 'Consolidated High School District',
+                'High School District', 'Consolidated School District', 'Community School District',
+                'Elementary School District', 'Public School District', 'School District']
+
+
+SCHOOL_NUMBERS = {'Aptakisic-Tripp Community Consolidated School District': 'Aptakisic-Tripp Community Consolidated School District 102'}
+
+
+def school_name(name):
+    """The Census writes a half-numbered district as "-5" (Skokie School District 73-5 is 73½), and
+    leaves a few numbers off; those come back from the Illinois State Board of Education's directory."""
+    name = SCHOOL_NUMBERS.get(name, name)
+    return re.sub(r'(\d)-5\b', '\\1½', name)
+
+
+def school_label(name):
+    """The short name a map label uses: the district's own name and number, as people say it
+    ("Lake Zurich 95"), or "District 15" when the name is only its type and number."""
+    if 'City of Chicago' in name or 'Chicago Public School' in name:
+        return 'Chicago Public Schools'
+    short = school_name(name)
+    for t in SCHOOL_TYPES:
+        if t in short:
+            short = short.replace(t, '')
+            break
+    short = ' '.join(short.replace(' No.', '').split())
+    if short[:1].isdigit():
+        return 'District ' + short
+    return short or name
+
+
 def ordinal(n):
     return str(n) + ('th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th'))
 
@@ -335,7 +389,17 @@ def build(src):
     townships['key'] = townships['label'] + '|' + townships['COUNTYFP'].map(county_names).fillna('')
     wards = rd('wards.geojson') if (src / 'wards.geojson').exists() else None
     blocks = pd.read_csv(src / 'blocks.csv', keep_default_na=False,
-                         dtype={'place': str, 'place_name': str, 'cousub': str, 'cousub_kind': str, 'county': str})
+                         dtype={'place': str, 'place_name': str, 'cousub': str, 'cousub_kind': str, 'county': str,
+                                'unsd': str, 'elsd': str, 'scsd': str})
+    # School districts. Every address is in one high school district or one unit (K-12) district,
+    # and in one elementary district or one unit district. Each of those two sets covers the state
+    # with no overlaps, so the map shows one set at a time and each set's table adds up.
+    schools = rd('schools.geojson')
+    schools['name'] = schools['name'].map(school_name)
+    school_names = dict(zip(schools['geoid'], schools['name']))
+    unit_ids = set(schools.loc[schools['kind'] == 'unit', 'geoid'])
+    blocks['high'] = blocks['scsd'].where(blocks['scsd'].ne(''), blocks['unsd'])
+    blocks['elem'] = blocks['elsd'].where(blocks['elsd'].ne(''), blocks['unsd'])
     if wards is not None:
         pts = gpd.GeoDataFrame(geometry=gpd.points_from_xy(blocks['lon'], blocks['lat']), crs=4269).to_crs(PROJ)
         hit = gpd.sjoin(pts, wards[['ward', 'geometry']], how='left', predicate='within')
@@ -347,7 +411,7 @@ def build(src):
     blocks['township'] = (blocks['cousub'] + '|' + blocks['county']).where(blocks['cousub_kind'] == 'township', '')
     place_names = dict(zip(blocks['place'], blocks['place_name']))
     totals = {key: blocks[blocks[key].astype(str).ne('') & blocks[key].astype(str).ne('0')].groupby(key)[['pop', 'aland']].sum()
-              for key in ('county', 'township', 'place', 'ward')}
+              for key in ('county', 'township', 'place', 'ward', 'high', 'elem')}
     place_pop = totals['place']['pop'].to_dict()
     ov = pd.read_csv(src / 'overlaps.csv', keep_default_na=False, dtype={'key': str})
     overlap = {(r.chamber, r.district, r.kind, r.key): r.m2 for r in ov.itertuples()}
@@ -393,13 +457,15 @@ def build(src):
                 m2 = overlap.get((chamber_key, n_key, key, name), 0)
                 if not ((r['pop'] > 0 and (m2 >= 5_000 or key == 'township')) or m2 >= 250_000):
                     continue
-            elif key in ('ward', 'county') and r['pop'] <= 0 and r['aland'] < 250_000:
+            elif key in ('ward', 'county', 'high', 'elem') and r['pop'] <= 0 and r['aland'] < 250_000:
                 continue
             t = totals[key].loc[name]
-            label = {'ward': lambda v: int(v), 'place': lambda v: place_names.get(v, v), 'township': lambda v: v.split('|')[0]}.get(key, lambda v: v)(name)
+            label = {'ward': lambda v: int(v), 'place': lambda v: place_names.get(v, v), 'township': lambda v: v.split('|')[0],
+                     'high': lambda v: school_names.get(v, v), 'elem': lambda v: school_names.get(v, v)}.get(key, lambda v: v)(name)
             # With no residents, say how much ground it shares (acres, from today's lines).
             empty = {'acres': round(overlap.get((chamber_key, n_key, key, name), r['aland']) / 4046.86)} if r['pop'] <= 0 else {}
-            rows.append({'name': label, **empty, **({'key': name} if key in ('place', 'township') else {}),
+            school = {'key': name, **({'unit': True} if name in unit_ids else {})} if key in ('high', 'elem') else {}
+            rows.append({'name': label, **empty, **school, **({'key': name} if key in ('place', 'township') else {}),
                          **({'county': name.split('|')[1]} if key == 'township' else {}), 'pop': int(r['pop']),
                          'pop_share': round(r['pop'] / district_pop, 4) if district_pop else 0,
                          'share': round(r['aland'] / district_land, 4) if district_land else 0,
@@ -435,6 +501,8 @@ def build(src):
             township_rows = tally(sub, 'township', dpop, dland, ck, n)
             muni_rows = tally(sub, 'place', dpop, dland, ck, n)
             ward_rows = tally(sub, 'ward', dpop, dland)
+            high_rows = tally(sub, 'high', dpop, dland)
+            elem_rows = tally(sub, 'elem', dpop, dland)
             # Everyone not counted in a listed town; a dropped sliver town has no residents by rule.
             unincorporated = dpop - sum(r['pop'] for r in muni_rows)
             # Residents outside any township: Chicago (counted by ward instead) and commission counties.
@@ -442,6 +510,9 @@ def build(src):
             in_chicago = int(sub.loc[sub['cousub'].eq('Chicago city'), 'pop'].sum())
             no_township = dpop - sum(r['pop'] for r in township_rows) - in_chicago
             township_other = {k: share(v) for k, v in (('chicago', in_chicago), ('none', no_township)) if v}
+            # Anyone the Census places in no school district of a set (none expected in Illinois).
+            school_other = {k: share(v) for k, v in (('high', dpop - sum(r['pop'] for r in high_rows)),
+                                                     ('elementary', dpop - sum(r['pop'] for r in elem_rows))) if v}
             own_towns = {r.pop('key') for r in muni_rows}
             own_townships = {r.pop('key') for r in township_rows}
             own_wards = {r['name'] for r in ward_rows}
@@ -493,18 +564,42 @@ def build(src):
                     return {}
                 np_ = label_point(part)
                 return {'near': f.pt(np_.x, np_.y)}
+            def spots(geom, lp, *extra):
+                """Spare places for a township or school district name when its own point is taken:
+                points well inside the area's part on this map, nearest the label point first. Every
+                place a name can go (its point, near, alt and these) lies inside its own area, so a
+                name that moves never lands in a neighbor."""
+                part = geom.intersection(ctx)
+                for q in (lp, *extra):
+                    if q is not None and not geom.buffer(max(1.0, size * 0.0005)).contains(q):
+                        raise SystemExit(f'{chamber} {n}: a label point falls outside its own area')
+                if part.is_empty or part.area <= 0:
+                    return {}
+                inner = part.buffer(-size * 0.006)
+                if inner.is_empty or inner.area <= 0:
+                    inner = part
+                x0, y0, x1, y1 = inner.bounds
+                step = max(x1 - x0, y1 - y0) / 14
+                if step <= 0:
+                    return {}
+                xs, ys = np.meshgrid(np.arange(x0 + step / 2, x1, step), np.arange(y0 + step / 2, y1, step))
+                xs, ys = xs.ravel(), ys.ravel()
+                ok = shapely.contains_xy(inner, xs, ys)
+                xs, ys = xs[ok], ys[ok]
+                order = np.argsort((xs - lp.x) ** 2 + (ys - lp.y) ** 2)[:10]
+                return {'spots': [f.pt(float(xs[i]), float(ys[i])) for i in order]}
             own_twp, other_twp = [], []
             for _, t in near_twp.iterrows():
                 if t['key'] in own_townships:
                     inside = g.intersection(t.geometry)
                     lp = twp_point(t.geometry)
-                    own_twp.append({'name': t['label'], 'county': t['key'].split('|')[1], 'at': f.pt(lp.x, lp.y), **twp_near(t.geometry, lp), 'in': True, 'area': max(inside.area, 1)})
+                    own_twp.append({'name': t['label'], 'county': t['key'].split('|')[1], 'at': f.pt(lp.x, lp.y), **twp_near(t.geometry, lp), **spots(t.geometry, lp), 'in': True, 'area': max(inside.area, 1)})
                     continue
                 part = t.geometry.intersection(view)
                 if part.is_empty or part.area < view.area * 0.012:
                     continue
                 lp = twp_point(t.geometry)
-                other_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), **twp_near(t.geometry, lp), 'area': part.area})
+                other_twp.append({'name': t['label'], 'at': f.pt(lp.x, lp.y), **twp_near(t.geometry, lp), **spots(t.geometry, lp), 'area': part.area})
             township_labels = sorted(own_twp, key=lambda t: -t['area']) + sorted(other_twp, key=lambda t: -t['area'])
             for t in township_labels:
                 t.pop('area')
@@ -540,6 +635,42 @@ def build(src):
                         t.pop('area')
                     ward_out = {'wards': sorted(cover_w, key=lambda w: (-w['pop'], -w['share'])),
                                 'ward_lines': f.path(ward_lines.simplify(tol * 2), closed=False), 'ward_labels': labels_w}
+            # School districts: one set of lines and labels for high school and unit districts, one for
+            # elementary and unit districts. Labels sit at each district's center, like townships.
+            near_sch = schools.iloc[schools.sindex.query(ctx)]
+            school_out = {}
+            for part_name, kinds, rows_s in (('high', ('unit', 'secondary'), high_rows), ('elementary', ('unit', 'elementary'), elem_rows)):
+                lay = near_sch[near_sch['kind'].isin(kinds)]
+                own_ids = {r.pop('key') for r in rows_s}
+                if lay.empty:
+                    continue
+                lines = unary_union([clip(x.boundary.simplify(tol)) for x in lay.geometry]).difference(shore.buffer(size * 0.004))
+                own_l, other_l, shapes_s = [], [], []
+                for _, sd in lay.iterrows():
+                    if sd['geoid'] in own_ids:
+                        inside = g.intersection(sd.geometry)
+                        lp = twp_point(sd.geometry)
+                        # A second spot, the center of the part inside this district, for when the
+                        # first is taken by another name.
+                        ip = label_point(inside) if not inside.is_empty and inside.area > 0 else lp
+                        own_l.append({'name': school_label(sd['name']), 'full': sd['name'], 'at': f.pt(lp.x, lp.y), **twp_near(sd.geometry, lp),
+                                      'alt': f.pt(ip.x, ip.y), **spots(sd.geometry, lp, ip), 'in': True, 'area': max(inside.area, 1)})
+                        part = simp(clip(sd.geometry), tol * 1.5)
+                        if not part.is_empty:
+                            shapes_s.append({'name': sd['name'], 'd': f.path(part)})
+                        continue
+                    part = sd.geometry.intersection(view)
+                    if part.is_empty or part.area < view.area * 0.012:
+                        continue
+                    lp = twp_point(sd.geometry)
+                    other_l.append({'name': school_label(sd['name']), 'full': sd['name'], 'at': f.pt(lp.x, lp.y), **twp_near(sd.geometry, lp), **spots(sd.geometry, lp), 'area': part.area})
+                labels_s = sorted(own_l, key=lambda t: -t['area']) + sorted(other_l, key=lambda t: -t['area'])
+                for t in labels_s:
+                    t.pop('area')
+                school_out[part_name] = {'districts': rows_s, 'lines': f.path(lines.simplify(tol * 3), closed=False),
+                                         'labels': labels_s, 'shapes': shapes_s}
+            if school_other:
+                school_out['other'] = school_other
             # Each municipality as its own shape, so two towns that touch still show their shared border.
             muni_shapes = []
             for _, p in munis.iloc[munis.sindex.query(ctx)].iterrows():
@@ -626,6 +757,8 @@ def build(src):
                            'counts': f'U.S. Census Bureau {vintage.get("blocks", "2020 Census blocks")}'},
             }
             out.update(ward_out)
+            out['schools'] = school_out
+            out['source']['schools'] = f'U.S. Census Bureau {vintage.get("schools", "")} school district files'
             if chamber == 'Senate':
                 # The line between the two House districts: one district's edge inside the Senate district.
                 inner = house[2 * n - 1].boundary.intersection(g.buffer(-max(30, size * 0.002)))
