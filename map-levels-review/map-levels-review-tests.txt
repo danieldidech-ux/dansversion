@@ -1,42 +1,22 @@
-✔ the district comes from the profile card (1.044848ms)
-✔ maps apply to the assemblies elected under the 2021 plans (0.173606ms)
-✔ neighbors link to the member who represents them (0.785891ms)
-✔ the view stays inside the saved area and zoom limits (0.191456ms)
-✔ boundary overlays default to counties and remember the reader choice (0.18675ms)
-✔ detail levels set the layers in one tap and are recognized again (1.088516ms)
-✔ each level adds its own kind of layer and says so (0.356182ms)
-✔ the Schools level shows one set of school districts at a time (0.227872ms)
-✔ layers saved under the old levels move to the new ones (0.290784ms)
-✔ table shares add up to 100% and never hide a part with people (0.325733ms)
-✔ the scale bar picks a round length and shares read plainly (25.822103ms)
-✔ labels never overlap and the first ones win (0.243937ms)
-✔ a township label sits at its center, and moves to its near point only when the center is off screen (0.142598ms)
-✖ saved maps cover every district with drawable paths (4.401626ms)
+✔ the district comes from the profile card (1.047799ms)
+✔ maps apply to the assemblies elected under the 2021 plans (0.165343ms)
+✔ neighbors link to the member who represents them (0.757382ms)
+✔ the view stays inside the saved area and zoom limits (0.188877ms)
+✔ boundary overlays default to counties and remember the reader choice (0.198942ms)
+✔ detail levels set the layers in one tap and are recognized again (0.328012ms)
+✔ each level adds its own kind of layer and says so (0.317506ms)
+✔ the Schools level shows one set of school districts at a time (0.230498ms)
+✔ layers saved under the old levels move to the new ones (0.246943ms)
+✔ table shares add up to 100% and never hide a part with people (3.530885ms)
+✔ the scale bar picks a round length and shares read plainly (27.919245ms)
+✔ labels never overlap and the first ones win (0.285689ms)
+✔ a township label sits at its center, and moves to its near point only when the center is off screen (0.204009ms)
+✔ saved maps cover every district with drawable paths (179.002318ms)
 ℹ tests 14
 ℹ suites 0
-ℹ pass 13
-ℹ fail 1
+ℹ pass 14
+ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 97.408629
-
-✖ failing tests:
-
-test at tests/district-maps.test.mjs:94:1
-✖ saved maps cover every district with drawable paths (4.401626ms)
-  AssertionError [ERR_ASSERTION]: House-11.json high lines
-      at TestContext.<anonymous> (file:///home/runner/work/dansversion/dansversion/tests/district-maps.test.mjs:142:12)
-      at Test.runInAsyncScope (node:async_hooks:227:14)
-      at Test.run (node:internal/test_runner/test:1402:25)
-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
-      at Test.postRun (node:internal/test_runner/test:1542:19)
-      at Test.run (node:internal/test_runner/test:1467:12)
-      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
-    generatedMessage: false,
-    code: 'ERR_ASSERTION',
-    actual: '',
-    expected: /^M/,
-    operator: 'match',
-    diff: 'simple'
-  }
+ℹ duration_ms 284.538979
