@@ -1,19 +1,19 @@
-✔ the district comes from the profile card (1.158048ms)
-✔ maps apply to the assemblies elected under the 2021 plans (0.186313ms)
-✔ neighbors link to the member who represents them (0.966795ms)
-✔ the view stays inside the saved area and zoom limits (0.221038ms)
-✔ boundary overlays default to counties and remember the reader choice (0.247908ms)
-✔ detail levels set the layers in one tap and are recognized again (1.271551ms)
-✔ each level adds its own kind of layer and says so (0.479817ms)
-✔ the Schools level shows one set of school districts at a time (0.279196ms)
-✔ layers saved under the old levels move to the new ones (0.374163ms)
-✔ table shares add up to 100% and never hide a part with people (3.585034ms)
-✔ the scale bar picks a round length and shares read plainly (334.242959ms)
-✔ labels never overlap and the first ones win (0.414785ms)
-✔ a township label sits at its center, and moves to its near point only when the center is off screen (0.241654ms)
-✔ a township or school name near the edge moves in far enough to read (0.286102ms)
-✔ a crowded district name tries its second spot, and no name goes under the map buttons (0.34182ms)
-✔ saved maps cover every district with drawable paths (194.980732ms)
+✔ the district comes from the profile card (1.389864ms)
+✔ maps apply to the assemblies elected under the 2021 plans (0.278129ms)
+✔ neighbors link to the member who represents them (1.044429ms)
+✔ the view stays inside the saved area and zoom limits (0.265336ms)
+✔ boundary overlays default to counties and remember the reader choice (0.332841ms)
+✔ detail levels set the layers in one tap and are recognized again (1.335091ms)
+✔ each level adds its own kind of layer and says so (0.448156ms)
+✔ the Schools level shows one set of school districts at a time (0.345354ms)
+✔ layers saved under the old levels move to the new ones (0.314958ms)
+✔ table shares add up to 100% and never hide a part with people (0.52546ms)
+✔ the scale bar picks a round length and shares read plainly (35.476032ms)
+✔ labels never overlap and the first ones win (0.524138ms)
+✔ a township label sits at its center, and moves to its near point only when the center is off screen (0.282938ms)
+✔ a township or school name near the edge moves in far enough to read (0.309658ms)
+✔ a crowded district name tries its second spot, and no name goes under the map buttons (0.28945ms)
+✔ saved maps cover every district with drawable paths (218.365365ms)
 ℹ tests 16
 ℹ suites 0
 ℹ pass 16
@@ -21,4 +21,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 659.098096
+ℹ duration_ms 352.258921
