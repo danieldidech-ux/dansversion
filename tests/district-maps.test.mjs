@@ -32,8 +32,8 @@ test('the view stays inside the saved area and zoom limits',()=>{
  assert.equal(tall.h,2400);
 });
 test('boundary overlays default to counties and remember the reader choice',()=>{
- assert.deepEqual(layerChoice(null),{counties:true,townships:false,municipalities:false,wards:false,federal:false,state:false});
- assert.deepEqual(layerChoice({townships:true,municipalities:'yes'}),{counties:true,townships:true,municipalities:false,wards:false,federal:false,state:false});
+ assert.deepEqual(layerChoice(null),{counties:true,townships:false,municipalities:false,wards:false,federal:false,state:false,high:false,elementary:false});
+ assert.deepEqual(layerChoice({townships:true,municipalities:'yes'}),{counties:true,townships:true,municipalities:false,wards:false,federal:false,state:false,high:false,elementary:false});
 });
 test('detail levels set the layers in one tap and are recognized again',()=>{
  assert.equal(presetOf(layerChoice(null)),'basic');
@@ -51,6 +51,17 @@ test('each level adds its own kind of layer and says so',()=>{
  assert.equal(presetHint('local'),'+ Townships and towns');
  assert.equal(presetHint('local',true),'+ Townships, towns and wards');
  assert.equal(presetHint('roads'),'+ Highways and state routes');
+});
+test('the Schools level shows one set of school districts at a time',()=>{
+ const on=id=>Object.entries(presetLayers(id)).filter(([,v])=>v).map(([k])=>k);
+ assert.deepEqual(on('schools'),['counties','high']);
+ assert.equal(presetOf(presetLayers('schools')),'schools');
+ assert.equal(presetOf({...presetLayers('schools'),high:false,elementary:true}),'schools');
+ // Both sets at once is a hand-made choice.
+ assert.equal(presetOf({...presetLayers('schools'),elementary:true}),'custom');
+ assert.equal(presetHint('schools'),'County lines + school districts');
+ // Earlier levels never turn school lines on.
+ for(const id of ['basic','local','roads'])assert.ok(!presetLayers(id).high&&!presetLayers(id).elementary);
 });
 test('layers saved under the old levels move to the new ones',()=>{
  const oldStandard={counties:true,townships:true,municipalities:true,wards:false,federal:true,state:false};
@@ -123,6 +134,17 @@ test('saved maps cover every district with drawable paths',{skip:!existsSync(new
   if(d.wards){assert.ok(d.wards.length>0&&d.wards.every(w=>w.ward>=1&&w.ward<=50),name+' wards');assert.match(d.ward_lines,/^M/);
     assert.deepEqual(d.ward_labels.filter(w=>w.in).map(w=>w.name).sort(),d.wards.map(w=>'Ward '+w.ward).sort(),name+' ward labels');}
   else assert.ok(!d.ward_lines&&!d.ward_labels,name+' no ward data outside Chicago');
+  // School districts: each set (high school or unit; elementary or unit) counts everyone once.
+  if(d.schools){
+   for(const set of ['high','elementary']){
+    const s=d.schools[set];assert.ok(s&&s.districts.length>0,name+' '+set+' school districts');
+    assert.equal(s.districts.reduce((a,r)=>a+r.pop,0)+(d.schools.other?.[set]?.pop||0),d.population,name+' '+set+' school people');
+    assert.match(s.lines,/^M/,name+' '+set+' lines');
+    const own=s.labels.filter(t=>t.in).map(t=>t.full);
+    assert.ok(own.every(f=>s.districts.some(r=>r.name===f)),name+' '+set+' labels name listed districts');
+    assert.ok(s.districts.filter(r=>r.pop>0).every(r=>own.includes(r.name)),name+' '+set+' populated districts labeled');
+   }
+  }
   if(chamber==='Senate')assert.deepEqual(d.house_districts,[2*n-1,2*n]);
   else assert.equal(d.senate_district,Math.ceil(n/2));
  }
