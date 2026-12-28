@@ -46,7 +46,7 @@ const fixture=name=>readFileSync(__dirname+'/fixtures/'+name,'utf8');
    await page.goto(base+'?view=reports&report=bills-by-sponsor-house-r');
    const bill=page.locator('.report-bill',{has:page.getByRole('link',{name:'HB3205',exact:true})});await bill.waitFor();
    assert.match(await bill.innerText(),/Amends the Illinois Vehicle Code/);
-   await bill.locator('summary').click();assert.ok(await bill.locator('.report-actions tr').count()>5);assert.ok(await fits(page));
+   await bill.locator('summary').click();await bill.locator('.report-actions tr').nth(5).waitFor();assert.ok(await fits(page));
    // An earlier assembly keeps its own heading, and its bills open its own records.
    await page.goto(base+'?view=reports&ga=93&report=status-of-bills-cumulative');await page.locator('.report-table tbody tr').first().waitFor();
    assert.match(await page.locator('.mast-edition').innerText(),/93rd/);
