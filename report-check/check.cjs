@@ -17,6 +17,8 @@ const base='http://127.0.0.1:10009/classic/',out=process.env.OUT+'/';mkdirSync(o
   lines.push(a.status+' '+ms+'ms '+ga+' '+id+note);
  };
  await Promise.all(Array.from({length:4},async()=>{while(k<ids.length){const id=ids[k++];try{await one(id);}catch(e){lines.push('ERR '+id+' '+e.message);}}}));
+ const more=ids.filter(i=>reportById(i).by).flatMap(i=>{const by=reportById(i).by;return by==='year'?[[i,{year:'1'}]]:by==='date'?[[i,{date:'2026-12-25'}],[i,{date:'2025-05-31'}],[i,{date:'2025-08-15'}]]:[[i,{date:'2026-12-25',end:'2026-12-25'}],[i,{date:'2025-05-25',end:'2025-05-31'}]];});k=0;
+ await Promise.all(Array.from({length:4},async()=>{while(k<more.length){const [id,q]=more[k++];try{await one(id,104,q);lines[lines.length-1]+=' '+JSON.stringify(q);}catch(e){lines.push('ERR '+id+' '+e.message);}}}));
  lines.sort();writeFileSync(out+'compare.txt',lines.join('\n')+'\n');
  const browser=await chromium.launch(),shots=[
   ['list','?view=reports'],['pending','?view=reports&report=cr-8&year=2'],['bills','?view=reports&report=cr-6&year=2'],['day','?view=reports&report=dir-12&date=2026-05-31'],

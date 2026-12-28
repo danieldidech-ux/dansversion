@@ -90,7 +90,7 @@ export function parseReportPage(html,{id=''}={}){
   if(act){add('table',{head:['Effective','Public Act','Bill','Description']}).rows.push(act.slice(1));continue;}
   if(cells.length===1||texts.filter(Boolean).length===1){
    const text=texts.find(Boolean);
-   if(/^No (?:bills|legislation)/i.test(text))continue;
+   if(/^No (?:bills|legislation|public acts)/i.test(text))continue;
    report.blocks.push({k:/^Totals\b/.test(text)?'note':'head',text});continue;
   }
   add('table',{head:null}).rows.push(texts);
@@ -102,7 +102,7 @@ export function parseReportPage(html,{id=''}={}){
  for(const [session,bills] of sessions.slice(1))for(const n of bills)report.otherSessions[n]=session;
  delete report.sessions;report.gaIds=[...gaIds];
  report.empty=!report.blocks.some(b=>b.rows?.length);
- if(report.empty&&!/No (?:bills returned|legislation found|\w+ amendments filed|amendments filed|data found|[\w ]+(?:found|filed|requested|returned))/i.test(plain))throw Error('Unrecognized ILGA report');
+ if(report.empty&&!/No (?:bills returned|legislation found|\w+ amendments filed|amendments filed|data found|public acts for the effective date|[\w ]+(?:found|filed|requested|returned))/i.test(plain))throw Error('Unrecognized ILGA report');
  return report;
 }
 

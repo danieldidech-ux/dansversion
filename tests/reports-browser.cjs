@@ -40,7 +40,7 @@ const fixture=name=>readFileSync(__dirname+'/fixtures/'+name,'utf8');
    const first=page.locator('.report-bills tbody tr').first();
    assert.match(await first.innerText(),/HB0226/);assert.match(await first.innerText(),/Jennifer Gong-Gershowitz/);assert.match(await first.innerText(),/Michael E. Hastings/);
    assert.match(await first.locator('a').first().getAttribute('href'),/view=bill&type=HB&number=226/);
-   assert.equal(await page.locator('.bill-key').count(),1);
+   assert.equal(await page.locator('#chamberPage .bill-key').count(),1);
    await page.getByLabel('Find in this list').fill('procurement');await page.waitForFunction(()=>[...document.querySelectorAll('.report-bills tbody tr')].filter(r=>!r.hidden).length===1);
    assert.ok(await fits(page));
    await page.goto(base+'?view=reports&report=bills-by-sponsor-house-r');
