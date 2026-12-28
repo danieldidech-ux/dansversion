@@ -2,7 +2,7 @@ name: Study ILGA report formats
 on:
   push:
     branches: ['review/native-reports']
-    paths: ['report-probe/urls.json','report-probe/probe.mjs']
+    paths: ['report-probe/urls.json','report-probe/posts.json','report-probe/probe.mjs']
 permissions:
   contents: write
 concurrency:

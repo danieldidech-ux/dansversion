@@ -16,3 +16,21 @@ async function one(item,i){
 }
 let n=0;await Promise.all(Array.from({length:3},async()=>{while(n<list.length){const i=n++;await one(list[i],i);}}));
 writeFileSync(out+'index.json',JSON.stringify(index,null,1));
+// The report forms on ILGA's Reports page, submitted the way its own links submit them.
+if(process.env.POSTS!=='0'){
+ const posts=JSON.parse(readFileSync('report-probe/posts.json','utf8')),rows=[],base='https://www.ilga.gov/Reports';
+ const first=await fetch(base,{headers:{'user-agent':'DansVersion-ILGA-Feed/1.0',cookie:'ILGA.Web.GAId=18; ILGA.Web.GANum=104'}});
+ const cookie=['ILGA.Web.GAId=18; ILGA.Web.GANum=104',...first.headers.getSetCookie().map(c=>c.split(';')[0])].join('; ');
+ const token=(await first.text()).match(/__RequestVerificationToken" type="hidden" value="([^"]+)"/)?.[1];
+ console.log('cookies',first.headers.getSetCookie().map(c=>c.split('=')[0]),'token',!!token);
+ let k=0;await Promise.all(Array.from({length:3},async()=>{while(k<posts.length){const i=k++,p=posts[i],row={i,...p};rows[i]=row;const t=Date.now();
+  try{
+   const body=new URLSearchParams({hdnSubmit:'2',hdnRptType:p.type,hdnRptId:p.id,hdnRptTitle:p.title,cboCRYr:p.year||'2',txtDIRDate:p.date||'12/28/2026',txtStartDate:p.start||'12/28/2026',txtEndDate:p.end||'12/28/2026',...(p.notoken?{}:{__RequestVerificationToken:token})});
+   const r=await fetch(base,{method:'POST',redirect:'manual',body,signal:AbortSignal.timeout(60000),headers:{'user-agent':'DansVersion-ILGA-Feed/1.0',...(p.notoken?{}:{cookie}),'content-type':'application/x-www-form-urlencoded'}});
+   row.status=r.status;row.ctype=r.headers.get('content-type');row.location=r.headers.get('location');const b=Buffer.from(await r.arrayBuffer());row.bytes=b.length;row.ms=Date.now()-t;
+   const text=b.toString();row.script=[...text.matchAll(/(?:window\.open|alert|location(?:\.href)?\s*=)[^\n]{0,300}/g)].map(m=>m[0]).filter(s=>!/MyLegislation/.test(s)).slice(0,6);
+   writeFileSync(out+'post-'+i+(/pdf/.test(row.ctype)?'.pdf':'.html'),b.subarray(0,/pdf/.test(row.ctype)?600000:120000));
+  }catch(e){row.error=String(e.cause||e);}
+ }}));
+ writeFileSync(out+'posts.json',JSON.stringify(rows,null,1));
+}
