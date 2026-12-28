@@ -1,0 +1,54 @@
+name: Refresh Legislative Reports
+# Keeps the saved copies of ILGA's standing reports current (scripts/refresh-reports.mjs).
+# The copies live on the report-data branch, which holds only the latest set and which the
+# feed reads directly, so nothing is deployed. The feed starts this every hour, and every
+# half hour in session (feed.mjs timetable).
+on:
+  workflow_dispatch:
+  push:
+    branches: ['review/native-reports']
+    paths: ['scripts/refresh-reports.mjs','web/classic/report-parse.mjs','web/classic/report-store.mjs','web/classic/reports-data.mjs','.github/workflows/refresh-reports.yml']
+permissions:
+  contents: write
+concurrency:
+  group: refresh-reports
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo apt-get install -yq poppler-utils
+      - name: Get the saved copies
+        run: |
+          mkdir -p "$RUNNER_TEMP/report-data"
+          if git fetch --depth 1 origin report-data; then git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/report-data"; fi
+      - name: Read the reports that changed
+        id: refresh
+        env:
+          NODE_EXTRA_CA_CERTS: sectigo-ovr40.pem
+          REPORT_DATA_DIR: ${{ runner.temp }}/report-data
+        run: node scripts/refresh-reports.mjs
+      - name: Keep them
+        # Reports that were read are kept even when others failed.
+        if: always() && (steps.refresh.outcome == 'success' || steps.refresh.outcome == 'failure')
+        run: |
+          cp report-refresh.json "$RUNNER_TEMP/report-data/refresh.json"
+          cd "$RUNNER_TEMP/report-data"
+          node -e "const m=require('./manifest.json');for(const [k,r] of Object.entries(m.reports))if(!require('fs').existsSync(r.file))throw Error('Missing '+k)"
+          rm -rf .git && git init -q -b report-data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A && git commit -qm "Saved Legislative Reports ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q --force "https://github.com/$GITHUB_REPOSITORY.git" report-data
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Summary
+        if: always()
+        run: |
+          [ -f report-refresh.json ] || exit 0
+          node -e "const r=require('./report-refresh.json');console.log('Saved '+r.saved.length+', unchanged '+r.unchanged+', failed '+r.failures.length);for(const k of ['failures','listChanges','layout','doubts'])for(const x of r[k].slice(0,30))console.log('  '+k+': '+x)" | tee -a "$GITHUB_STEP_SUMMARY"

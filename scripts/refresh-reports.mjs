@@ -27,7 +27,7 @@ import {currentAssembly} from '../web/classic/assembly-lifecycle.mjs';
 import {archiveCookie,currentCookie} from '../web/classic/archive-source.mjs';
 import {parseReportPage,parseStandingReport} from '../web/classic/report-parse.mjs';
 import {allReports,archivedReports,firstArchivedReports,ordinal,reportById,savedInquiries} from '../web/classic/reports-data.mjs';
-import {packReport,partition} from '../web/classic/report-store.mjs';
+import {packReport,partition,readIndex,readPart} from '../web/classic/report-store.mjs';
 
 const run=promisify(execFile),origin='https://www.ilga.gov',folder='/documents/reports/static/';
 const dir=process.env.REPORT_DATA_DIR||'report-data',GA=currentAssembly();
@@ -63,8 +63,10 @@ async function savePdf(id,path,expect){
   const response=await ask(path,{timeout:300000}),out=await open(pdf,'w');
   try{for await(const chunk of response.body)await out.write(chunk);}finally{await out.close();}
   const {stdout}=await run('pdftotext',['-layout',pdf,'-'],{maxBuffer:256*1024*1024});
-  // Reads one page again from below its column headings.
-  const recrop=page=>{
+  // Reads one page again: from below its column headings, or in the order it was written.
+  const recrop=(page,written)=>{
+   log.reread=(log.reread||0)+1;
+   if(written)return execFileSync('pdftotext',['-raw','-f',page,'-l',page,pdf,'-'].map(String),{encoding:'utf8'});
    const words=execFileSync('pdftotext',['-bbox','-f',page,'-l',page,pdf,'-'].map(String),{encoding:'utf8'});
    const heading=words.match(/yMax="([\d.]+)">Short<\/word>/);if(!heading)return '';
    return execFileSync('pdftotext',['-layout','-f',page,'-l',page,'-x',0,'-y',Math.ceil(Number(heading[1])),'-W',3000,'-H',3000,pdf,'-'].map(String),{encoding:'utf8'});
@@ -72,10 +74,29 @@ async function savePdf(id,path,expect){
   const report=parseStandingReport(stdout,path.split('/').pop().replace(/^\d+(?:st|nd|rd|th)/,''),{recrop});
   if(expect&&report.ga!==expect)throw Error('Report names the '+report.ga+'th General Assembly');
   if(!assemblyFor(report.ga)&&report.ga!==GA)throw Error('Unexpected assembly '+report.ga);
+  if(report.ga<104&&/^sponsor-bill/.test(id))await wholeTitles(report);
   if(report.layout)log.layout.push(report.ga+'/'+id+' '+JSON.stringify(report.problems));else if(report.problems)log.doubts.push(report.ga+'/'+id+' '+JSON.stringify(report.problems));
   const pages=report.blocks.filter(b=>b.k==='pre').length;if(pages&&!report.layout)log.doubts.push(report.ga+'/'+id+' '+pages+' pages kept as laid out');
   await save(report.ga,id,{issued:report.issued,subtitle:report.title,empty:report.empty,layout:!!report.layout},report.blocks,origin+encodeURI(path));
  }finally{await rm(pdf,{force:true});}
+}
+
+// The older sponsor listings break long titles in the middle of a word ('ELECTR ONIC').
+// The same assembly's other reports print them whole.
+const titles=new Map();
+async function wholeTitles(report){
+ if(!titles.has(report.ga)){
+  const known=new Map();
+  for(const id of ['committee-status-report-house','committee-status-report-senate','status-of-bills-cumulative']){
+   const saved=manifest.reports[report.ga+'/'+id];if(!saved)continue;
+   const file=await readFile(dir+'/'+saved.file),{parts}=readIndex(file);
+   for(let i=0;i<parts.length;i++)for(const b of readPart(file,i)){const bill=b.head?.indexOf('Bill'),title=b.head?.indexOf('Description');
+    if(bill>=0&&title>=0)for(const row of b.rows){const n=row[bill].replace(/ [a-z]$/,'');if(!known.has(n))known.set(n,row[title]);}}
+  }
+  titles.set(report.ga,known);
+ }
+ const known=titles.get(report.ga),bare=s=>s.replace(/\s/g,'');
+ for(const b of report.blocks)if(b.k==='table')for(const row of b.rows){const whole=known.get(row[0]);if(whole&&bare(whole)===bare(row[1]))row[1]=whole;}
 }
 
 function csvRow(line){
@@ -142,7 +163,8 @@ for(let ga=firstArchivedReports;ga<Math.min(104,GA);ga++){
   if(!data.session||data.gaIds.some(n=>Number(n)!==id))throw Error('Session unavailable');manifest.assemblies[ga]={id,session:data.session};
  }});
 }
-await pool(jobs.filter(j=>!only||only.test(j.name)),3,j=>j.go());
+const chosen=jobs.filter(j=>!only||only.test(j.name)),later=j=>/^\d+\/sponsor-bill/.test(j.name);
+await pool(chosen.filter(j=>!later(j)),3,j=>j.go());await pool(chosen.filter(later),3,j=>j.go());
 
 // ILGA's own list of reports, compared with this site's.
 try{
