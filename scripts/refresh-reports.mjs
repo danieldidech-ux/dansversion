@@ -27,13 +27,17 @@ import {currentAssembly} from '../web/classic/assembly-lifecycle.mjs';
 import {archiveCookie,currentCookie} from '../web/classic/archive-source.mjs';
 import {parseReportPage,parseStandingReport} from '../web/classic/report-parse.mjs';
 import {allReports,archivedReports,firstArchivedReports,ordinal,reportById,savedInquiries} from '../web/classic/reports-data.mjs';
-import {packReport,partition,readIndex,readPart} from '../web/classic/report-store.mjs';
+import {mendTitles} from '../web/classic/report-titles.mjs';
+import {packReport,partition} from '../web/classic/report-store.mjs';
 
 const run=promisify(execFile),origin='https://www.ilga.gov',folder='/documents/reports/static/';
 const dir=process.env.REPORT_DATA_DIR||'report-data',GA=currentAssembly();
 const only=process.env.REPORT_ONLY?new RegExp(process.env.REPORT_ONLY):null;
 const log={startedAt:new Date().toISOString(),assembly:GA,saved:[],unchanged:0,layout:[],doubts:[],failures:[],listChanges:[]};
 const manifest=await readFile(dir+'/manifest.json','utf8').then(JSON.parse).catch(()=>({version:1,reports:{},sources:{},assemblies:{},previous:[]}));
+// When the code that reads the reports changes, every report is read again.
+const code=createHash('sha256');for(const f of ['./refresh-reports.mjs','../web/classic/report-parse.mjs','../web/classic/report-store.mjs','../web/classic/report-titles.mjs'])code.update(await readFile(new URL(f,import.meta.url)));
+const reader=code.digest('hex').slice(0,16),reread=manifest.reader!==reader;if(reread)manifest.sources={};
 await mkdir(dir+'/files',{recursive:true});
 const before=new Set(Object.values(manifest.reports).map(r=>r.file));
 
@@ -57,7 +61,7 @@ async function save(ga,id,info,blocks,source){
  log.saved.push(ga+'/'+id);console.log(new Date().toISOString().slice(11,19),ga+'/'+id,file.length);
 }
 
-async function savePdf(id,path,expect){
+async function readPdf(id,path,expect){
  const pdf=tmpdir()+'/report-'+randomBytes(6).toString('hex')+'.pdf';
  try{
   const response=await ask(path,{timeout:300000}),out=await open(pdf,'w');
@@ -75,30 +79,12 @@ async function savePdf(id,path,expect){
   const report=parseStandingReport(stdout,path.split('/').pop().replace(/^\d+(?:st|nd|rd|th)/,''),{recrop});
   if(expect&&report.ga!==expect)throw Error('Report names the '+report.ga+'th General Assembly');
   if(!assemblyFor(report.ga)&&report.ga!==GA)throw Error('Unexpected assembly '+report.ga);
-  if(report.ga<104&&/^sponsor-bill/.test(id))await wholeTitles(report);
   if(report.layout)log.layout.push(report.ga+'/'+id+' '+JSON.stringify(report.problems));else if(report.problems)log.doubts.push(report.ga+'/'+id+' '+JSON.stringify(report.problems));
   const pages=report.blocks.filter(b=>b.k==='pre').length;if(pages&&!report.layout)log.doubts.push(report.ga+'/'+id+' '+pages+' pages kept as laid out');
-  await save(report.ga,id,{issued:report.issued,subtitle:report.title,empty:report.empty,layout:!!report.layout},report.blocks,origin+encodeURI(path));
+  return report;
  }finally{await rm(pdf,{force:true});}
 }
-
-// The older sponsor listings break long titles in the middle of a word ('ELECTR ONIC').
-// The same assembly's other reports print them whole.
-const titles=new Map();
-async function wholeTitles(report){
- if(!titles.has(report.ga)){
-  const known=new Map();
-  for(const id of ['committee-status-report-house','committee-status-report-senate','status-of-bills-cumulative']){
-   const saved=manifest.reports[report.ga+'/'+id];if(!saved)continue;
-   const file=await readFile(dir+'/'+saved.file),{parts}=readIndex(file);
-   for(let i=0;i<parts.length;i++)for(const b of readPart(file,i)){const bill=b.head?.indexOf('Bill'),title=b.head?.indexOf('Description');
-    if(bill>=0&&title>=0)for(const row of b.rows){const n=row[bill].replace(/ [a-z]$/,'');if(!known.has(n))known.set(n,row[title]);}}
-  }
-  titles.set(report.ga,known);
- }
- const known=titles.get(report.ga),bare=s=>s.replace(/\s/g,'');
- for(const b of report.blocks)if(b.k==='table')for(const row of b.rows){const whole=known.get(row[0]);if(whole&&bare(whole)===bare(row[1]))row[1]=whole;}
-}
+const saveReport=(id,path,report)=>save(report.ga,id,{issued:report.issued,subtitle:report.title,empty:report.empty,layout:!!report.layout},report.blocks,origin+encodeURI(path));
 
 function csvRow(line){
  const cells=[];let cell='',quoted=false;
@@ -143,29 +129,31 @@ if(context.ready)manifest.assemblies[GA]={id:context.id,session:String(context.r
 const jobs=[];
 for(const report of allReports().filter(r=>r.file)){
  const path=folder+report.file.replace('{ga}',GA);
- jobs.push({name:report.id,go:()=>changed(path,modified=>report.id==='member-votes'?saveVotes(GA,path,modified):savePdf(report.id,path))});
+ jobs.push({name:report.id,go:()=>changed(path,modified=>report.id==='member-votes'?saveVotes(GA,path,modified):readPdf(report.id,path).then(r=>saveReport(report.id,path,r)))});
 }
 for(const id of savedInquiries)if(context.ready)jobs.push({name:id,go:async()=>{
  const report=reportById(id),path='/reports/inquiry?Report='+report.inquiry+'&ChamberID='+report.chamber,page=await(await ask(path,{timeout:120000})).text(),data=parseReportPage(page,{id});
  if(data.gaIds.some(n=>Number(n)!==context.id))throw Error('Another assembly’s bills');
  const {blocks,issued,empty}=data,stamp=createHash('sha256').update(JSON.stringify(blocks)).digest('hex');
- if(manifest.sources[GA+path]===stamp){log.unchanged++;manifest.reports[GA+'/'+id].issued=issued;return;}
+ if(manifest.sources[GA+path]===stamp&&manifest.reports[GA+'/'+id]){log.unchanged++;manifest.reports[GA+'/'+id].issued=issued;return;}
  await save(GA,id,{issued,subtitle:[],empty},blocks,origin+path);manifest.sources[GA+path]=stamp;
 }});
 for(let ga=firstArchivedReports;ga<Math.min(104,GA);ga++){
- for(const [id,,file] of archivedReports){
-  if(manifest.reports[ga+'/'+id])continue;
-  const path=folder+file.replace('{th}',ordinal(ga)).replace('{ga}',ga);
-  jobs.push({name:ga+'/'+id,go:()=>changed(path,modified=>id==='member-votes'?saveVotes(ga,path,modified):savePdf(id,path,ga))});
- }
+ const missing=archivedReports.map(([id,,file])=>[id,folder+file.replace('{th}',ordinal(ga)).replace('{ga}',ga)]).filter(([id])=>reread||!manifest.reports[ga+'/'+id]);
+ for(const [id,path] of missing)if(id==='member-votes')jobs.push({name:ga+'/'+id,go:()=>changed(path,modified=>saveVotes(ga,path,modified))});
+ if(missing.some(([id])=>id!=='member-votes'))jobs.push({name:ga+'/closing reports',go:async()=>{
+  // Read together, because each gives titles that another cuts short.
+  const read={},paths={};
+  for(const [id,,file] of archivedReports)if(id!=='member-votes'){paths[id]=folder+file.replace('{th}',ordinal(ga)).replace('{ga}',ga);read[id]=await readPdf(id,paths[id],ga);}
+  mendTitles(read);for(const id in read)await saveReport(id,paths[id],read[id]);
+ }});
  // Bill pages of an earlier assembly are addressed by its regular session's number.
  if(!manifest.assemblies[ga]?.session)jobs.push({name:ga+' session',go:async()=>{
   const id=assemblyFor(ga).id,data=parseReportPage(await(await ask('/Reports/Preview?t=cr&k=6&ga='+id+'&y=1&h=Bills',{ga})).text(),{id:'cr-6'});
   if(!data.session||data.gaIds.some(n=>Number(n)!==id))throw Error('Session unavailable');manifest.assemblies[ga]={id,session:data.session};
  }});
 }
-const chosen=jobs.filter(j=>!only||only.test(j.name)),later=j=>/^\d+\/sponsor-bill/.test(j.name);
-await pool(chosen.filter(j=>!later(j)),3,j=>j.go());await pool(chosen.filter(later),3,j=>j.go());
+await pool(jobs.filter(j=>!only||only.test(j.name)),3,j=>j.go());
 
 // ILGA's own list of reports, compared with this site's.
 try{
@@ -181,7 +169,7 @@ try{
 // Keep the files of the previous list too: the feed may hold that list for a few minutes.
 const now=new Set(Object.values(manifest.reports).map(r=>r.file)),keep=new Set([...now,...before]);
 for(const f of await readdir(dir+'/files'))if(!keep.has('files/'+f))await rm(dir+'/files/'+f);
-manifest.version=1;manifest.updatedAt=new Date().toISOString();delete manifest.previous;
+manifest.version=1;if(!log.failures.length)manifest.reader=reader;manifest.updatedAt=new Date().toISOString();delete manifest.previous;
 await writeFile(dir+'/manifest.json',JSON.stringify(manifest));
 log.finishedAt=manifest.updatedAt;log.bytes=Object.values(manifest.reports).reduce((n,r)=>n+(r.bytes||0),0);
 await writeFile('report-refresh.json',JSON.stringify(log,null,1));

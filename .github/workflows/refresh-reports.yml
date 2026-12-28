@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['review/native-reports']
-    paths: ['scripts/refresh-reports.mjs','web/classic/report-parse.mjs','web/classic/report-store.mjs','web/classic/reports-data.mjs','.github/workflows/refresh-reports.yml']
+    paths: ['scripts/refresh-reports.mjs','web/classic/report-parse.mjs','web/classic/report-store.mjs','web/classic/report-titles.mjs','web/classic/reports-data.mjs','.github/workflows/refresh-reports.yml']
 permissions:
   contents: write
 concurrency:

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parseReportPage,parseStandingReport,sliceColumns} from '../web/classic/report-parse.mjs';
+import {mendTitles} from '../web/classic/report-titles.mjs';
 import {partition,packReport,readIndex,readPart} from '../web/classic/report-store.mjs';
 import {createReportSource,liveReportUrl} from '../web/classic/report-source.mjs';
 import {allReports,archivedReports,reportById,reportGroups,savedInquiries,assemblyYears} from '../web/classic/reports-data.mjs';
@@ -80,6 +81,20 @@ test('a synopsis that runs onto the next page stays one bill',()=>{
  assert.equal(bill[0].b.filter(x=>x[0]==='p').length,1);
  assert.match(bill[0].b.find(x=>x[0]==='p')[1],/^Amends the Illinois Vehicle Code\..*suspended for 2 years\.$/);
  assert.deepEqual(bill[0].b.find(x=>x[0]==='a'),['a','Feb 06 25','H','Filed with the Clerk by Rep. Jason R. Bunting']);
+});
+
+test('titles cut short in one closing report are completed from another',()=>{
+ const table=(head,...rows)=>({blocks:[{k:'table',head,rows}]});
+ const reports={
+  'status-of-bills-cumulative':table(['Bill','Sponsor','Description'],['HB0003 h','Pat Doe','VITAL RECORDS-CERTIFICATES'],['HB0001','Pat Doe','ELECTION CODE']),
+  'committee-status-report-house':table(['Sponsor','Bill','Description'],['Doe','HB0003','VITAL RECORDS-CERTIFICATE'],['Doe','HB0001','$DHS-EXPENSES']),
+  'sponsor-bill-listing-by-name-house':table(['Bill','Short Title'],['HB0003','VITAL RECORDS-CERTIFICA TES'])
+ };
+ assert.equal(mendTitles(reports),1);
+ assert.equal(reports['committee-status-report-house'].blocks[0].rows[0][2],'VITAL RECORDS-CERTIFICATES');
+ assert.equal(reports['sponsor-bill-listing-by-name-house'].blocks[0].rows[0][1],'VITAL RECORDS-CERTIFICATES');
+ // Not the regular session's House Bill 1, so it must not open that bill.
+ assert.equal(reports['committee-status-report-house'].blocks[0].rows[1][1],'HB0001 · Special Session');
 });
 
 test('a saved report gives back exactly what went in, one part at a time',()=>{

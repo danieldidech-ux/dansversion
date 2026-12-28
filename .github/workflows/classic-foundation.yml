@@ -46,6 +46,7 @@ jobs:
           node tests/bill-stripes-browser.cjs
           node tests/hearing-layout-browser.cjs
           node tests/records-browser.cjs
+          node tests/reports-browser.cjs
           node tests/bill-snapshot-browser.cjs
           node tests/saved-pages-browser.cjs
           node tests/district-map-open-browser.cjs
