@@ -681,7 +681,18 @@
             <!-- End Breadcrumbs -->
         
         <div id="copyable-content">
-            <section class="inner-page">
+            
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        const previewUrl = '/Reports/Preview?t=dir&k=17&ga=18&d=05/31/2026&h=Conference Comm. Adopted - Senate on 05/31/2026';
+                        const win = window.open(previewUrl, 'LegReports', 
+                            'resizable=yes,scrollbars=yes,status=yes,menubar=yes,toolbar=yes,left=0,top=0,width=790,height=450');
+
+                        if (!win || win.closed || typeof win.closed === 'undefined') {
+                            alert('We tried to open the report preview in a new window, but your browser may have blocked it. Please check your popup settings.');
+                        }
+                    });
+                </script><section class="inner-page">
     <div class="container">
         <div class="row border-bottom pb-3 mb-3">
             <div class="col-sm">
@@ -818,7 +829,7 @@
                                 </div>
                                 <div class="col-md-4 col-lg-2 d-flex justify-content-md-end justify-content-start">
                                     <div class="input-group date p-0 m-0 w-100">
-                                        <input type="text" value="12/28/2026" name="txtDIRDate" id="txtDIRDate" class="form-control"  aria-label="Date" /> 
+                                        <input type="text" value="05/31/2026" name="txtDIRDate" id="txtDIRDate" class="form-control"  aria-label="Date" /> 
                                         <div class="input-group-append">
                                             <span class="input-group-text">
                                                 <i class="fa fa-calendar" id="txtDIRDateIcon"></i>
@@ -919,7 +930,7 @@
                                     </div>
                                     <div class="col-12 col-md-6 d-flex flex-column flex-md-row justify-content-md-end">
                                         <div class="input-group date mb-2 mb-md-0 mr-md-2">
-                                            <input type="text" class="form-control" name="txtStartDate" id="txtStartDate" value="12/28/2026" aria-label="Start Date" placeholder="Start Date">
+                                            <input type="text" class="form-control" name="txtStartDate" id="txtStartDate" value="05/20/2026" aria-label="Start Date" placeholder="Start Date">
                                             <div class="input-group-append">
                                                 <span class="input-group-text">
                                                     <i class="fa fa-calendar" id="txtStartDateIcon"></i>
@@ -927,7 +938,7 @@
                                             </div>
                                         </div>
                                         <div class="input-group date">
-                                            <input type="text" class="form-control" name="txtEndDate" id="txtEndDate" value="12/28/2026" aria-label="End Date" placeholder="End Date">
+                                            <input type="text" class="form-control" name="txtEndDate" id="txtEndDate" value="05/22/2026" aria-label="End Date" placeholder="End Date">
                                             <div class="input-group-append">
                                                 <span class="input-group-text">
                                                     <i class="fa fa-calendar" id="txtEndDateIcon"></i>
@@ -1060,7 +1071,7 @@
                     </div>
                     <br />
             
-            <input name="__RequestVerificationToken" type="hidden" value="CfDJ8OWty0SeywRLoOAhOIXtsJv8lM4GeJwwTff2ZBwj1Soprb4SQQMQ-iFiFK_n0EVb0_WL_GUT94RYLzNKAbW-JP6u-ZPR4xSnyyXVOyyDCQaEdT8LEiEe-jL-_u5xWMWp4nenvBBGhKY2v20VGIFXagQ" /></form>
+            <input name="__RequestVerificationToken" type="hidden" value="CfDJ8OWty0SeywRLoOAhOIXtsJv3gym7lzrkxPJpIvJ9vRRSBwAzguzKQLj1OvL45k8sfwckfNMsfa4r95N4raR-IW4ZzTnKYHdyjIVCo_EVPaJsJ8dSeTu0EJfoG7CKFb5gjQKZtdjs6IDy1Rwj4OAJdKI" /></form>
     </div>
 
 </section>
