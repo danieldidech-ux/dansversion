@@ -82,9 +82,10 @@ function archivedList(body,ga){
 }
 
 // ---- One report ----
+const initials=key=>key.split(' ').filter(w=>w.replace('.','').length>1).join(' ');
 function context(data,ga){
- const members=new Map(),key=name=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ,-]/g,'').split(/[\s,]+/).filter(Boolean).sort().join(' ');
- if(ga===currentAssembly())for(const chamber of ['House','Senate'])for(const m of savedRoster(chamber).members)members.set(key(m.name),{chamber,id:new URL(m.url).pathname.split('/').filter(Boolean).at(-1)});
+ const members=new Map(),loose=new Map(),key=name=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ,-]/g,'').split(/[\s,]+/).filter(Boolean).sort().join(' ');
+ if(ga===currentAssembly())for(const chamber of ['House','Senate'])for(const m of savedRoster(chamber).members){const found={chamber,id:new URL(m.url).pathname.split('/').filter(Boolean).at(-1)},short=initials(key(m.name));members.set(key(m.name),found);loose.set(short,loose.has(short)?null:found);}
  const current=ga===currentAssembly(),assembly=assemblyFor(ga);
  return {
   bill(type,number){
@@ -94,7 +95,8 @@ function context(data,ga){
   },
   act(id){return Number(id.split('-')[0])>=100?'?'+new URLSearchParams({view:'publicact',number:id}):archiveHref(Number(id.split('-')[0]),'/Legislation/PublicActs/View/'+id.padStart(8,'0'));},
   profile(chamber,id){return current?'?'+new URLSearchParams({view:'profile',chamber,id}):archiveHref(ga,'/'+chamber+'/Members/Details/'+id);},
-  member(name){const m=members.get(key(name.replace(/\s*\([A-Z]\)$/,'')));return m?this.profile(m.chamber,m.id):null;},
+  // Some reports leave out middle initials.
+  member(name){const k=key(name.replace(/\s*\([A-Z]\)$/,'')),m=members.get(k)||loose.get(initials(k));return m?this.profile(m.chamber,m.id):null;},
   current
  };
 }
