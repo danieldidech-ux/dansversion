@@ -43,6 +43,8 @@ export function partition(blocks){
  }
  const out=[...parts.values()];
  for(const p of out){delete p.type;delete p.key;delete p.first;}
+ // Bills come before the governor's appointments, which some reports list first.
+ const later=p=>p.g===typeNames.AM?1:0;out.sort((a,b)=>later(a)-later(b));
  return out.length>1?out:whole;
 }
 export function packReport(info,parts){

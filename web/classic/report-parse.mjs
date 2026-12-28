@@ -260,8 +260,9 @@ function tableReport(pages,kind,recrop){
     const row=block?.count?null:block?.rows.at(-1),more=line.match(/^(\s{20,})\S/);
     if(row&&more){
      // The rest of a description, or of a committee's name under Vote.
-     if(more[1].length-block.descriptionAt<block.tail[0]-more[1].length)row[2]=joinCell(row[2],clean(line));
-     else sliceColumns(line,[Math.min(block.tail[0],more[1].length),...block.tail.slice(1)]).cells.forEach((c,j)=>{row[5+j-(j?1:0)]=joinCell(row[5+j-(j?1:0)],clean(c));});
+     for(const piece of line.matchAll(/\S+(?:\s{1,2}\S+)*/g)){
+      if(piece.index-block.descriptionAt<block.tail[0]-piece.index)row[2]=joinCell(row[2],clean(piece[0]));else row.rest=joinCell(row.rest||'',clean(piece[0]));
+     }
      continue;
     }
     stray.push(line);continue;
@@ -280,9 +281,22 @@ function tableReport(pages,kind,recrop){
    }
   }
  }
+ if(kind==='committee')mendCommittees(blocks);
  for(const b of blocks)for(const row of b.rows||[]){delete row.second;for(const [i,c] of row.entries())row[i]=plainBill(c);}
  for(const b of blocks){delete b.type;delete b.actionAt;delete b.tail;delete b.descriptionAt;delete b.count;}
  return {blocks,split,stray};
+}
+// A long committee name under Vote can touch the last action beside it. The last actions
+// are a short list of set phrases, so the rows that read cleanly show where to cut.
+function mendCommittees(blocks){
+ const rows=blocks.flatMap(b=>b.head===committeeColumns?b.rows:[]),seen=new Map();
+ for(const r of rows)seen.set(r[7],(seen.get(r[7])||0)+1);
+ const common=[...seen].filter(([v,n])=>v&&n>2),known=common.filter(([v,n])=>!common.some(([w,m])=>m>n&&w.endsWith(' '+v))).map(([v])=>v).sort((a,b)=>b.length-a.length);
+ for(const r of rows){
+  if(!known.includes(r[7])){const both=joinCell(r[6],r[7]),end=known.find(v=>both.endsWith(' '+v));if(end){r[6]=both.slice(0,-end.length-1);r[7]=end;}}
+  const assigned=joinCell(r[5],r[6]).match(/^(ASSIGN TO COMM?)\s*(.*)$/);if(assigned){r[5]=assigned[1];r[6]=assigned[2];}
+  r[6]=clean(joinCell(r[6],r.rest||''));delete r.rest;
+ }
 }
 // The rows of a sponsor's listing, or null when a line is not one. Lines before the first
 // row (rows.lead) finish the last row of the page before.
@@ -317,44 +331,58 @@ function actsRow(line,blocks,page){
  return !!row||/^\s*(?:Public Act|Effective|Bill|Number|Description|Date)/.test(line);
 }
 
-const continued=new RegExp('^\\s{0,3}(?:'+TYPES+')\\s*\\d{5,7}\\s+\\(Continued\\)\\s*$');
+const continued=new RegExp('^\\s{0,3}(?:'+TYPES+')\\s*\\d{5,7}\\s+\\(Continued\\)(?:\\s+\\d{3}-\\d{4})?\\s*$');
 // A sponsor list that runs onto a second page prints over that page's heading. The same page
 // read in the order it was written is clean but has no indents; this puts them back.
+const more=/^\(Continued\)(?:\s+(\d{3}-\d{4}))?$/;
+const spaced=l=>l.replace(/^(\s*[A-Z]+\s*\d{5,7})\(Continued\)/,'$1 (Continued)');
 const billLine=new RegExp('^(?:'+TYPES+')\\s*\\d{5,7}(?: \\(Continued\\)| \\d{3}-\\d{4})?$');
-const billAndSponsor=new RegExp('^((?:'+TYPES+')\\s*\\d{5,7}) (\\(?(?:Rep|Sen)\\. .*)$');
-function untangled(text,unfinished='',acting=false){
- const out=[];let mode='',sponsors='',length=0;const lines=text.split('\n').map(clean).filter(Boolean);
- for(const line of lines){
-  if(/^(?:Legislative Information System|\d+\w\w General Assembly|Page:.*|[\d,]+|\d{2}\/\d{2}\/\d{4} .*[AP]M|.{0,60}Synopsis.{0,30})$/.test(line))continue;
+const billAndSponsor=new RegExp('^((?:'+TYPES+')\\s*\\d{5,7}) (\\(?(?:Rep|Sen)\\. .*?)(?: (\\d{3}-\\d{4}))?$');
+const opening=/^(?:Amends|Creates|Appropriates|Provides|Makes|Congratulates|Urges|Declares|Recognizes|Proposes|Repeals|Designates|Directs|Encourages|Commends|Honors|Mourns|Supports|Adopts|Establishes|Requests|Expresses|Nominates|Calls|States|Commemorates|Affirms|Reaffirms|Condemns|Opposes|Thanks|Celebrates|Replaces|RESOLVED)\b/;
+function untangled(text,{unfinished='',acting=false,lastOnly=false}={}){
+ const out=[];let mode='',sponsors='',length=0,last='';
+ const lines=text.split('\n').map(l=>spaced(clean(l))).filter(Boolean),finish=()=>{if(last)out.push(last);last='';};
+ for(const [i,line] of lines.entries()){
+  if(/^(?:Legislative Information System|\d+\w\w General Assembly|Page:.*|[\d,]+|\d{2}\/\d{2}\/\d{4} .*[AP]M|.{0,60}Synopsis.{0,60}|.{0,90}All legislation through .*)$/.test(line))continue;
   if(!mode&&/^(?:Representative|Senator|Speaker|President) /.test(line)){out.push(' '+line);continue;}
-  // Some reports print the first sponsors on the bill's own line.
+  // Some reports print the first sponsors, or the Public Act number, on the bill's own line.
   const both=line.match(billAndSponsor);
-  if(both){out.push(' '+both[1],' '.repeat(12)+both[2]);mode='sponsors';sponsors=both[2];length=line.length;continue;}
-  if(billLine.test(line)){out.push(' '+line);mode='sponsors';sponsors='';if(/\(Continued\)$/.test(line)){sponsors=unfinished;if(acting)mode='actions';}continue;}
-  if(!mode)return null;
-  if(new RegExp('^(?:'+MONTHS+') \\d{2} \\d{2} ').test(line)){out.push('    '+line.replace(/^(\w+ \d+ \d+) (?:([HS]) (?=\S))?/,(all,d,c)=>d+'  '+(c||' ')+'  '));mode='actions';continue;}
+  if(both){finish();out.push(' '+both[1]+(both[3]?' '+both[3]:''));if(!both[3])out.push(' '.repeat(12)+both[2]);mode='sponsors';sponsors=both[3]?'':both[2];length=line.length;continue;}
+  if(billLine.test(line)){
+   finish();const goesOn=/\(Continued\)/.test(line)||lines[i+1]==='(Continued)';
+   out.push(' '+(goesOn?line.replace(/(?: \d{3}-\d{4}| \(Continued\))+$/,'')+' (Continued)':line));
+   mode='sponsors';sponsors=goesOn?unfinished:'';if(goesOn&&acting)mode='actions';continue;
+  }
+  if(line==='(Continued)')continue;
+  if(!mode){if(i>12)return null;continue;}
+  if(new RegExp('^(?:'+MONTHS+') \\d{2} \\d{2} ').test(line)){
+   const dated='    '+line.replace(/^(\w+ \d+ \d+) (?:([HS]) (?=\S))?/,(all,d,c)=>d+'  '+(c||' ')+'  ');
+   // A report that gives only the last action writes it before the synopsis and prints it after.
+   if(lastOnly){last=dated;mode=sponsors&&!/\)$/.test(sponsors)?mode:'body';}else{out.push(dated);mode='actions';}continue;
+  }
   if(mode==='sponsors'){
-   const start=/^\(?(?:Rep|Sen)\. /.test(line),done=/\)$/.test(sponsors)||!/[,-]$/.test(sponsors)&&(length<85||length<100&&/ and [^,]+$/.test(sponsors));
+   const start=/^\(?(?:Rep|Sen)\. /.test(line),done=opening.test(line)||/\)$/.test(sponsors)||!/[,-]$/.test(sponsors)&&(length<85||length<100&&/ and [^,]+$/.test(sponsors));
    if(!citation.test(line)&&!subhead.test(line)&&(start||sponsors&&!done)){sponsors=start?line:sponsors+' '+line;length=line.length;out.push(' '.repeat(12)+line);continue;}
    mode='body';
   }
   if(mode==='actions'){out.push(' '.repeat(17)+line);continue;}
   out.push('  '+line);
  }
- return out;
+ finish();return out;
 }
 
-function synopsisReport(pages,members,recrop){
+function synopsisReport(pages,{members,lastOnly,recrop}){
  const blocks=[],stray=[];let bill=null,member='',mode='';
  // A printed line that stops well short of the margin ends its paragraph.
  const width=page=>Math.max(0,...page.lines.map(l=>l.length));
  for(const page of pages){
+  page.lines=page.lines.map(spaced);
   // 'HJRCA' with its number on the line below.
   page.lines.forEach((l,i,all)=>{const type=l.match(/^\s{0,3}([HS]JRCA)(?=\s|$)(?!\s*\d{5})/),number=type&&all[i+1]?.match(/^\s{0,3}(\d{5,7})(?=\s|$)/);
    if(number){all[i]=' '+type[1]+' '+number[1]+' '+l.slice(type[0].length);all[i+1]=' '.repeat(number[0].length)+all[i+1].slice(number[0].length);}});
   const top=clean(page.lines.find(l=>l.trim()&&!/NO DATA FOUND/.test(l))||'');
   const tangled=!(members?/^(?:Representative|Senator|Speaker|President) /:bill5).test(top)||page.lines.some(l=>/\(Continued\)/.test(l)&&!continued.test(l));
-  if(top&&recrop&&tangled){const lines=untangled(recrop(page.number,true),mode==='sponsors'?bill?.s.at(-1):'',bill?.b.at(-1)?.[0]==='a');if(lines)page.lines=lines;}
+  if(top&&recrop&&tangled){const lines=untangled(recrop(page.number,true),{unfinished:mode==='sponsors'?bill?.s.at(-1):'',acting:bill?.b.at(-1)?.[0]==='a',lastOnly});if(lines)page.lines=lines;}
   const right=width(page);
   for(const line of page.lines){
    const text=clean(line);if(!text||text==='NO DATA FOUND')continue;
@@ -364,9 +392,9 @@ function synopsisReport(pages,members,recrop){
    const start=line.match(bill5);
    if(start){
     const n=billNumber(start[1],start[2]),rest=line.slice(start[0].length).trim();
-    if(/^\(Continued\)$/.test(rest)&&bill?.n===n){if(bill.b.at(-1)?.[0]==='a'){mode='actions';bill.at=null;}else if(mode!=='sponsors')mode='continued';continue;}
+    if(more.test(rest)&&bill?.n===n){if(bill.b.at(-1)?.[0]==='a'){mode='actions';bill.at=null;}else if(mode!=='sponsors')mode='continued';continue;}
     bill={k:'syn',n,s:[],b:[]};mode='sponsors';blocks.push(bill);
-    if(/^\(Continued\)$/.test(rest)){mode='body';continue;}
+    if(more.test(rest)){bill.x=rest.match(more)[1];if(!bill.x)delete bill.x;mode='body';continue;}
     const act=rest.match(/^(.*?)\s*\b(\d{3}-\d{4})$/);
     if(act)bill.x=act[2];else if(rest)bill.s.push(clean(rest));
     continue;
@@ -529,7 +557,7 @@ export function parseStandingReport(text,file,{recrop}={}){
  const base={ga,issued,title,empty,kind};
  if(empty)return {...base,blocks:[]};
  let parsed=null;
- try{parsed=older?olderReport(pages,kind):kind==='synopsis'?synopsisReport(pages,/^Bills by Sponsor/i.test(file),recrop):kind==='roster'||kind==='member'?listReport(pages,kind):kind==='text'?null:tableReport(pages,kind,recrop);}catch{}
+ try{parsed=older?olderReport(pages,kind):kind==='synopsis'?synopsisReport(pages,{members:/^Bills by Sponsor/i.test(file),lastOnly:/with Last Action/i.test(file),recrop}):kind==='roster'||kind==='member'?listReport(pages,kind):kind==='text'?null:tableReport(pages,kind,recrop);}catch{}
  // A value in the wrong column is as doubtful as a line that fits nowhere.
  if(parsed)for(const b of parsed.blocks)if(b.k==='table'&&b.head)for(const row of b.rows)if(row.length===b.head.length&&b.head.some((h,i)=>columnShape[h]&&!columnShape[h].test(row[i])))parsed.stray.push(row.join(' | '));
  const lines=pages.reduce((n,p)=>n+p.lines.filter(l=>l.trim()).length,0);

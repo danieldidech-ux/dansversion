@@ -164,11 +164,13 @@ function synopsis(b,to){
  const out=node('article','','report-bill'),title=node('h3'),m=b.n.match(/^([A-Z]+)(\d+)$/),href=to.bill(m[1],m[2]);
  title.append(href?link(b.n,href):b.n);if(b.x)title.append(' · ',link('Public Act '+b.x,to.act(b.x)));out.append(title);
  for(const s of b.s)out.append(node('p',s,'report-sponsors'));
- const actions=b.b.filter(x=>x[0]==='a');let citations=null;
+ const actions=b.b.filter(x=>x[0]==='a');let citations=null,reference='';
  for(const [kind,text] of b.b){
   if(kind==='a')continue;
   if(kind==='c'){if(!citations){citations=node('p','','report-citations');out.append(citations);}else citations.append(node('br'));citations.append(text);continue;}
-  citations=null;
+  // ILGA repeats 'Adds reference to:' before every citation; once above the list is enough.
+  if(kind==='r'&&text===reference)continue;
+  citations=null;reference=kind==='r'?text:'';
   if(kind==='h')out.append(node('h4',text));else if(kind==='r')out.append(node('p',text,'report-reference'));else out.append(linked(node('p'),text,to,{bills:false}));
  }
  if(actions.length){

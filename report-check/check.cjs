@@ -8,11 +8,12 @@ const base='http://127.0.0.1:10009/classic/',out=process.env.OUT+'/';mkdirSync(o
   const r=reportById(id),q=new URLSearchParams({report:id,...(r.by==='year'?{year:'2'}:r.by==='date'?{date:'2026-05-31'}:r.by==='range'?{date:'2026-05-29',end:'2026-05-31'}:{}),...q0});
   const t=Date.now(),a=await fetch(base+'api/report?ga='+ga+'&'+q),d=a.ok?await a.json():null,ms=Date.now()-t;let note='';
   if(d&&!r.file&&!savedInquiries.includes(id)){
-   const url=liveReportUrl(r,q,{number:ga,id:ga===104?18:17});const html=(await(await fetch(url)).text()).split(/<main/i)[1]||'',links=[...html.matchAll(/BillStatus\?[^"]*?DocNum=(\d+)[^"]*?DocTypeID=(\w+)/gi)].map(m=>m[2].toUpperCase()+m[1].padStart(4,'0'));
+   const url=liveReportUrl(r,q,{number:ga,id:ga===104?18:17});const html=(await(await fetch(url,{headers:{'user-agent':'DansVersion-ILGA-Feed/1.0'}})).text()),links=[...html.matchAll(/BillStatus\?[^"]*?DocNum=(\d+)[^"]*?DocTypeID=\s*(\w+)/gi)].map(m=>m[2].toUpperCase()+m[1].padStart(4,'0'));
    const mine=JSON.stringify(d.blocks),missing=[...new Set(links)].filter(n=>!mine.includes(n)&&!mine.includes(n.replace(/(\d+)$/,' $1')));
    const rows=d.blocks.reduce((n,b)=>n+(b.rows?.length||0),0),total=d.totals.match(/Totals: (\d+)/)?.[1];
    note=' ilga links '+links.length+' bills '+new Set(links).size+' rows '+rows+(total?' total '+total+(Number(total)===rows?'':' MISMATCH'):'')+(missing.length?' MISSING '+missing.slice(0,5):'');
   }else if(d)note=' saved parts '+d.parts.length+' n '+d.parts.reduce((n,p)=>n+p.n,0)+(d.layout?' LAYOUT':'')+(d.empty?' empty':'');
+  if(!a.ok&&!r.file){const u=liveReportUrl(r,q,{number:ga,id:18}),h=await(await fetch(u,{headers:{'user-agent':'DansVersion-ILGA-Feed/1.0'}})).text();writeFileSync(out+'failed-'+id+'.html',h);}
   lines.push(a.status+' '+ms+'ms '+ga+' '+id+note);
  };
  await Promise.all(Array.from({length:4},async()=>{while(k<ids.length){const id=ids[k++];try{await one(id);}catch(e){lines.push('ERR '+id+' '+e.message);}}}));

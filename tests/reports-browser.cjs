@@ -35,7 +35,7 @@ const fixture=name=>readFileSync(__dirname+'/fixtures/'+name,'utf8');
    await page.getByLabel('Find a report').fill('pending governor');assert.equal(await page.locator('.report-group li:visible').count(),1);
    await page.locator('.report-group li:visible a').click();
    await page.locator('.report-bills tbody tr').nth(13).waitFor();
-   assert.match(await page.locator('h1').innerText(),/Bills Pending Governor Action/);
+   assert.match(await page.locator('#chamberPage h1').innerText(),/Bills Pending Governor Action/);
    assert.match(asked.at(-1),/report=cr-8/);assert.match(asked.at(-1),/year=[12]/);
    const first=page.locator('.report-bills tbody tr').first();
    assert.match(await first.innerText(),/HB0226/);assert.match(await first.innerText(),/Jennifer Gong-Gershowitz/);assert.match(await first.innerText(),/Michael E. Hastings/);
