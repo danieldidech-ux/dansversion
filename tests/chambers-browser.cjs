@@ -173,7 +173,7 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
       await page.locator('footer').getByRole('link',{name:'About',exact:true}).click();
       await pageBody.locator('h1',{hasText:'About OGILGA'}).waitFor();
       assert.equal(new URL(page.url()).searchParams.get('view'),'about');
-      assert.match(await pageBody.locator('.chamber-content').innerText(),/not an official website\. It is not run by, endorsed by, or affiliated with the Illinois General Assembly/);
+      assert.match(await pageBody.locator('.chamber-content').innerText(),/not an official website of, or endorsed by, the Illinois General Assembly/);
       assert.match(await page.locator('footer').innerText(),/Not an official site/);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       console.log(device,'native hearing details, witness results and native FOIA and About pages passed');
