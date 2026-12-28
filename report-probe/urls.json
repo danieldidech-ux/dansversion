@@ -1,0 +1,19 @@
+[
+ {
+  "url": "https://www.ilga.gov/Reports",
+  "max": 3000000
+ },
+ "https://www.ilga.gov/reports/inquiry?Report=CalendarConsentBillListRpt&ChamberID=H",
+ "https://www.ilga.gov/reports/inquiry?Report=RulesCommitteeRpt&ChamberID=S",
+ "https://www.ilga.gov/reports/inquiry?Report=SponsorBillListRpt&ChamberID=H",
+ "https://www.ilga.gov/reports/inquiry?Report=CommitteeBillListRpt&ChamberID=H",
+ "https://www.ilga.gov/reports/inquiry?Report=SubCommitteeBillListReport&ChamberID=S",
+ {
+  "url": "https://www.ilga.gov/documents/reports/static/104MemberVotes.csv",
+  "max": 5000
+ },
+ {
+  "url": "https://www.ilga.gov/documents/reports/static/Public%20Acts.pdf",
+  "max": 5000000
+ }
+]
