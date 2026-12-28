@@ -198,6 +198,8 @@ const timetable = [
   // Quick new-bill check: every 15 minutes in session, hourly otherwise, for the assembly
   // whose bills the saved copy covers (refresh-current-bills.mjs): the 104th, then the 105th.
   ['refresh-new-bills.yml', t => savedBillsAssembly(t) && t.getUTCMinutes() % (inSession(t) ? 15 : 60) === 2],
+  // Saved copies of ILGA's standing Legislative Reports, which ILGA rewrites through the day.
+  ['refresh-reports.yml', t => t.getUTCMinutes() === 22 || inSession(t) && t.getUTCMinutes() === 52],
 ];
 const dispatched = new Set();
 async function dispatchDue() {

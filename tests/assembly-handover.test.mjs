@@ -52,6 +52,15 @@ test('before ILGA publishes the 105th, current records wait instead of reading t
   assert.equal(currentCookie(),null,'no 104th cookie is sent for current pages');
 });
 
+test('before ILGA publishes the 105th, its reports wait and the 104th keeps its own', async () => {
+  const asked=[],row='<tr><td><a href="/legislation/BillStatus?DocNum=1&GAID=18&DocTypeID=HB&SessionID=114">HB0001</a></td><td></td><td>A</td><td></td><td>T</td><td>1/12/2027</td><td>House</td><td>Session Sine Die</td></tr>';
+  const loadPage=async(url,fresh,assembly)=>{asked.push([url,assembly]);return {html:/Preview/.test(url)?'<main><h2>X - 105th General Assembly</h2><table>'+row+'</table><p>Report generated from ILGA.gov on 1/14/2027 9:00 AM</p></main>':ga(false),officialUrl:url,retrievedAt:new Date().toISOString()};};
+  assert.equal((await call('/classic/api/report?report=cr-6&year=1',{},loadPage)).status,503);
+  const kept=await call('/classic/api/report?ga=104&report=cr-6&year=2',{},loadPage);
+  assert.equal(kept.status,200);assert.equal(JSON.parse(kept.body).ga,104);
+  assert.match(asked.at(-1)[0],/[?&]ga=18&/);
+});
+
 test('once published, bill ranges use the identifiers ILGA reports for the 105th', async () => {
   await new Promise(r=>setTimeout(r,10)); // let the unpublished answer's short cache lapse
   Date.now=()=>Date.parse('2027-01-14T15:05:00Z');
