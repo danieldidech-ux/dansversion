@@ -1,0 +1,28 @@
+name: Study ILGA report formats
+on:
+  push:
+    branches: ['review/native-reports']
+    paths: ['report-probe/probe.mjs']
+permissions:
+  contents: write
+concurrency:
+  group: report-probe2
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo apt-get install -yq poppler-utils
+      - run: node report-probe/probe.mjs
+        env:
+          NODE_EXTRA_CA_CERTS: sectigo-ovr40.pem
+          REPORT_DATA_DIR: /tmp/report-data
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add report-probe/out && git commit -m "Report samples" && git pull --rebase && git push
