@@ -116,7 +116,7 @@ function linked(out,text,to,{bills=true}={}){
 const sponsorChamber=(number,i)=>{const h=/^H/.test(number||''),s=/^S/.test(number||'');return h||s?(h===!i?'House':'Senate'):'';};
 function person(value,to,chamber=''){
  if(Array.isArray(value)){const [name,chamber,id]=value;return link(name,to.profile(chamber==='H'?'House':'Senate',id));}
- const href=to.member(value,chamber);return href?link(value,href):node('span',value);
+ value=value.replace(/([a-z])- (?=[A-Z])/g,'$1-');const href=to.member(value,chamber);return href?link(value,href):node('span',value);
 }
 // The second sponsor is in italics, as on the site's other lists; 'No Senate sponsor' is not a name.
 function sponsorLine(cell,line,i,text){cell.classList.add('bill-sponsors');if(i&&!/^No (?:House|Senate) sponsor$/.test(text))line.className='opposite-chamber';}
@@ -177,7 +177,7 @@ function synopsis(b,to,opened=false){
   // ILGA repeats 'Adds reference to:' before every citation; once above the list is enough.
   if(kind==='r'&&text===reference)continue;
   citations=null;reference=kind==='r'?text:'';
-  if(kind==='h')out.append(node('h4',text));else if(kind==='r')out.append(node('p',text,'report-reference'));else out.append(linked(node('p'),text,to,{bills:false}));
+  if(kind==='h')out.append(node('h4',text));else if(kind==='r')out.append(node('p',text,'report-reference'));else out.append(linked(node('p'),text.replace(/([A-Za-z])- (?!(?:and|or|nor|to)\b)(?=[a-z])/g,'$1-'),to,{bills:false}));
  }
  if(actions.length){
   const last=node('p','','report-last');const recent=actions.at(-1),date=actions.findLast(a=>a[1])?.[1]||'';

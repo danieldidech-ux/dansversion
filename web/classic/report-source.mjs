@@ -69,12 +69,22 @@ export function createReportSource({
   const found=await billsInOpposite(ga);if(!found.size)return data;
   return {...data,blocks:data.blocks.map(b=>b.head?.[0]==='Bill'&&b.head[1]==='Sponsor'?{...b,head:['Bill','Sponsors',...b.head.slice(2)],rows:b.rows.map(row=>{const bill=found.get(String(row[0]).split(' ')[0]);return bill&&row.length>1?[row[0],bill.sponsors,...row.slice(2)]:row;})}:b)};
  }
+ // ILGA's file of these synopses cuts a long line of sponsors short. Its synopses of all bills do not.
+ async function wholeSponsors(ga,b){
+  try{
+   const entry=(await list()).reports[ga+'/bill-synopsis-all-introduced-bills-with-last-action-cumulative'];if(!entry)return b;
+   const [,type,number]=b.n.match(/^([A-Z]+)(\d+)$/),file=await load(entry.file),parts=readIndex(file).parts;
+   for(const [n,p] of parts.entries())if(!p.r||p.r[0]===type&&p.r[1]<=Number(number)&&Number(number)<=p.r[2]){
+    const same=readPart(file,n).find(x=>x.k==='syn'&&x.n===b.n);if(same)return {...b,s:b.s.map((line,i)=>same.s[i]?.startsWith(line.replace(/\)$/,''))?same.s[i]:line)};}
+  }catch{/* ILGA's shorter line stays. */}
+  return b;
+ }
  // The synopses of these bills open one at a time from a single list of them all.
  async function openingList(ga,id,bill){
   const entry=(await list()).reports[ga+'/'+id];if(!entry)return null;
   const file=await load(entry.file),{parts,...info}=readIndex(file),all=[...parts.keys()].flatMap(n=>readPart(file,n)).filter(b=>b.k==='syn');
   const data={...info,parts:[],part:0,source:entry.source,retrievedAt:manifest.updatedAt};
-  if(bill){const one=all.find(b=>b.n===bill);return one?{...data,blocks:[one]}:null;}
+  if(bill){const one=all.find(b=>b.n===bill);return one?{...data,blocks:[await wholeSponsors(ga,one)]}:null;}
   const found=await billsInOpposite(ga);
   return {...data,blocks:all.length?[{k:'open',rows:all.map(b=>[b.n,found.get(b.n)?.title||'',found.get(b.n)?.sponsors||''])}]:[]};
  }

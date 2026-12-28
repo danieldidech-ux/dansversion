@@ -140,12 +140,15 @@ test('the list of bills in the opposite chamber names both sponsors',async()=>{
 test('synopses of bills in the opposite chamber are one list, and each bill is asked for alone',async()=>{
  const syn=n=>({k:'syn',n,s:['Sen. A'],b:[['p','Text of '+n+' '+'x'.repeat(9000)]]});
  const files={'files/aaaaaaaaaaaaaaaaaaaaaaaa.bin':packReport({ga:104,id:'x',issued:'x',empty:false},partition(['SB0040','SB0142','SB0250'].map(syn))),
-  'files/cccccccccccccccccccccccc.bin':packReport({ga:104,id:'y'},partition([{k:'table',head:['Bill','Sponsors','Description','Last Action'],rows:[['SB0040','Lee Roe\nPat Doe','ONE\nLONG','A'],['SB0142','Lee Roe','TWO\nLONG','A']]}]))};
- const [long,list]=Object.keys(files),id='bills-in-opposite-chamber-with-synopsis-senate',source=createReportSource({read:async n=>n==='manifest.json'?Buffer.from(JSON.stringify({version:1,updatedAt:'2026-12-28T00:00:00Z',reports:{['104/'+id]:{file:long,source:'https://www.ilga.gov/x'},'104/senate-bills-in-house':{file:list}}})):files[n]});
+  'files/cccccccccccccccccccccccc.bin':packReport({ga:104,id:'y'},partition([{k:'table',head:['Bill','Sponsors','Description','Last Action'],rows:[['SB0040','Lee Roe\nPat Doe','ONE\nLONG','A'],['SB0142','Lee Roe','TWO\nLONG','A']]}])),
+  'files/dddddddddddddddddddddddd.bin':packReport({ga:104,id:'z'},partition([{...syn('SB0142'),s:['Sen. A. Smith']},{...syn('SB0250'),s:['Sen. B']}]))};
+ const [long,list,whole]=Object.keys(files),id='bills-in-opposite-chamber-with-synopsis-senate',source=createReportSource({read:async n=>n==='manifest.json'?Buffer.from(JSON.stringify({version:1,updatedAt:'2026-12-28T00:00:00Z',reports:{['104/'+id]:{file:long,source:'https://www.ilga.gov/x'},'104/senate-bills-in-house':{file:list},'104/bill-synopsis-all-introduced-bills-with-last-action-cumulative':{file:whole}}})):files[n]});
  const ask=q=>source.report(104,new URLSearchParams('report='+id+q));
  // An old link to one section still opens the whole list.
  for(const q of ['','&part=2']){const all=await ask(q);assert.deepEqual(all.parts,[]);assert.deepEqual(all.blocks,[{k:'open',rows:[['SB0040','ONE','Lee Roe\nPat Doe'],['SB0142','TWO','Lee Roe\nNo House sponsor'],['SB0250','','']]}]);}
  assert.deepEqual((await ask('&bill=SB0142')).blocks.map(b=>b.n),['SB0142']);
+ // ILGA cuts long lines of sponsors in this file. A different line is left as ILGA has it.
+ assert.deepEqual((await ask('&bill=SB0142')).blocks[0].s,['Sen. A. Smith']);assert.deepEqual((await ask('&bill=SB0250')).blocks[0].s,['Sen. A']);assert.deepEqual((await ask('&bill=SB0040')).blocks[0].s,['Sen. A']);
  assert.deepEqual(await ask('&bill=SB9999'),{missing:true});assert.equal(await ask('&bill=%3Cb%3E'),null);
 });
 
