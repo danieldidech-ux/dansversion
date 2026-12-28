@@ -1,0 +1,389 @@
+/documents/reports/static/Bills In Opposite Chamber-with Synopsis-Senate.pdf
+12/28/2026                                            Legislative Information System                                               02:53:44 PM
+Page: 1                                                  104th General Assembly
+                                             Passed to Opposite Chamber - Since Dec 28, 2026
+
+ SB 00040                 Sen. Willie Preston-Karina Villa-Elgie R. Sims, Jr., Laura M. Murphy, Rachel Ventura, Ram Villivalam, Javier
+                          L. Cervantes, Adriane L. Johnson, Mike Porfirio, Lakesia Collins and Graciela Guzmán
+                          (Rep. Jay Hoffman and Camille Y. Lilly)
+     5 ILCS 375/6.11
+     55 ILCS 5/5-1069.3
+     65 ILCS 5/10-4-2.3
+     105 ILCS 5/10-22.3f
+     215 ILCS 5/356z.80 new
+     215 ILCS 125/5-3                                            from Ch. 111 1/2, par. 1411.2
+     215 ILCS 130/4003                                           from Ch. 73, par. 1504-3
+     215 ILCS 165/10                                             from Ch. 32, par. 604
+     305 ILCS 5/5-16.8
+     30 ILCS 805/8.49 new
+   Amends the Illinois Insurance Code. Provides that a group or individual policy of accident and health insurance or a managed care
+   plan that is amended, delivered, issued, or renewed on or after January 1, 2027 that provides coverage for: habilitative services
+   shall provide coverage for habilitative speech therapy as a treatment for stuttering, regardless of whether the stuttering is classified
+   as developmental; rehabilitative services shall provide coverage for rehabilitative speech therapy as a treatment for stuttering; or
+   habilitative services and rehabilitative services shall provide coverage for habilitative speech therapy as a treatment for stuttering,
+   regardless of whether the stuttering is classified as developmental, and shall provide coverage for rehabilitative speech therapy as
+   a treatment for stuttering. Sets forth requirements and limitations for the coverage. Amends the State Employees Group Insurance
+   Act of 1971, the Counties Code, the Illinois Municipal Code, the School Code, the Health Maintenance Organization Act, the
+   Limited Health Service Organization Act, the Voluntary Health Services Plans Act, and the Illinois Public Aid Code to require
+   coverage under those provisions. Amends the State Mandates Act to require implementation without reimbursement. Effective
+   January 1, 2027.
+        Senate Floor Amendment No. 1
+        Deletes reference to:
+              5 ILCS 375/6.11
+        Deletes reference to:
+              30 ILCS 805/8.49 new
+        Deletes reference to:
+              55 ILCS 5/5-1069.3
+        Deletes reference to:
+              65 ILCS 5/10-4-2.3
+        Deletes reference to:
+              105 ILCS 5/10-22.3f
+        Deletes reference to:
+              215 ILCS 5/356z.80 new
+        Deletes reference to:
+              215 ILCS 125/5-3                                   from Ch. 111 1/2, par. 1411.2
+        Deletes reference to:
+              215 ILCS 165/10                                    from Ch. 32, par. 604
+        Deletes reference to:
+              305 ILCS 5/5-16.8
+        Adds reference to:
+              215 ILCS 5/356z.15
+        Adds reference to:
+              305 ILCS 5/5-5j new
+   Replaces everything after the enacting clause. Amends the Illinois Insurance Code. In provisions concerning habilitative services
+   for children, provides that, for any child under 19 years of age with an early acquired disorder that is diagnosed as a speech-
+   language disorder, including stuttering, the required coverage shall include rehabilitative services in addition to habilitative
+   services. Amends the Limited Health Service Organization Act to require coverage under that Act. Amends the Illinois Public Aid
+   Code. Provides that, subject to federal approval, for services beginning on and after July 1, 2025, the medical assistance program
+   shall provide coverage for medically necessary rehabilitative and habilitative services for individuals under the age of 21 with an
+   early acquired disorder that is diagnosed as a speech-language disorder, including stuttering. Effective July 1, 2025, except that
+   provisions amending the Illinois Insurance Code and the Limited Health Service Organization Act are effective January 1, 2027.
+        House Committee Amendment No. 1
+        Deletes reference to:
+              215 ILCS 5/356z.15
+12/28/2026                                           Legislative Information System                                           02:53:44 PM
+Page: 2                                                 104th General Assembly
+                                            Passed to Opposite Chamber - Since Dec 28, 2026
+
+ SB 00040   (Continued)
+       Deletes reference to:
+             215 ILCS 5/356z.15
+       Deletes reference to:
+             215 ILCS 130/4003
+       Deletes reference to:
+             305 ILCS 5/5-5j new
+       Adds reference to:
+             20 ILCS 20/1
+   Replaces everything after the enacting clause. Amends the Agency Energy Efficiency Act. Makes a technical change in a Section
+   concerning the short title.
+             State Debt Impact Note, House Floor Amendment No. 6 (Government Forecasting & Accountability)
+             SB 0040, House Amendment 6, would not change the amount of authorization for any type of State-issued bond, and,
+             therefore, would not affect the level of State indebtedness.
+             Pension Note, House Floor Amendment No. 6 (Government Forecasting & Accountability)
+             SB 0040, as amended by HA 006, will not impact any public pension fund or retirement system in the State of Illinois.
+      Jan 13 25        S    Filed with Secretary by Sen. Willie Preston
+      Jan 13 25             First Reading
+      Jan 13 25             Referred to Assignments
+      Jan 22 25             Assigned to Insurance
+      Feb 19 25             Postponed - Insurance
+      Feb 19 25             Added as Co-Sponsor Sen. Laura M. Murphy
+      Mar 04 25             Added as Co-Sponsor Sen. Rachel Ventura
+      Mar 04 25             Added as Co-Sponsor Sen. Ram Villivalam
+      Mar 04 25             Added as Co-Sponsor Sen. Javier L. Cervantes
+      Mar 04 25             Added as Co-Sponsor Sen. Adriane L. Johnson
+      Mar 05 25             Postponed - Insurance
+      Mar 11 25             Added as Chief Co-Sponsor Sen. Karina Villa
+      Mar 19 25             Do Pass Insurance; 014-000-000
+      Mar 19 25             Placed on Calendar Order of 2nd Reading March 20, 2025
+      Mar 20 25             Second Reading
+      Mar 20 25             Placed on Calendar Order of 3rd Reading April 1, 2025
+      Mar 31 25             Senate Floor Amendment No. 1 Filed with Secretary by Sen. Willie Preston
+      Mar 31 25             Senate Floor Amendment No. 1 Referred to Assignments
+      Apr 01 25             Senate Floor Amendment No. 1 Assignments Refers to Insurance
+      Apr 02 25             Senate Floor Amendment No. 1 Recommend Do Adopt Insurance; 012-000-000
+      Apr 03 25             Recalled to Second Reading
+      Apr 03 25             Senate Floor Amendment No. 1 Adopted; Preston
+      Apr 03 25             Placed on Calendar Order of 3rd Reading
+      Apr 04 25             Third Reading - Passed; 051-000-000
+      Apr 04 25             Added as Co-Sponsor Sen. Mike Porfirio
+      Apr 04 25             Added as Co-Sponsor Sen. Lakesia Collins
+      Apr 04 25             Added as Co-Sponsor Sen. John F. Curran
+      Apr 04 25             Added as Co-Sponsor Sen. Darby A. Hills
+      Apr 04 25             Added as Chief Co-Sponsor Sen. Elgie R. Sims, Jr.
+      Apr 04 25             Added as Co-Sponsor Sen. Meg Loughran Cappel
+      Apr 04 25        H    Arrived in House
+      Apr 04 25             Alternate Chief Sponsor Changed to Rep. Marcus C. Evans, Jr.
+      Apr 07 25             Chief House Sponsor Rep. Marcus C. Evans, Jr.
+      Apr 07 25             First Reading
+      Apr 07 25             Referred to Rules Committee
+      Apr 17 25             Assigned to Insurance Committee
+      Apr 23 25             Added Alternate Co-Sponsor Rep. Anthony DeLuca
+      Apr 30 25        S    Sponsor Removed Sen. Meg Loughran Cappel
+12/28/2026                                     Legislative Information System                                  02:53:44 PM
+Page: 3                                           104th General Assembly
+                                      Passed to Opposite Chamber - Since Dec 28, 2026
+
+ SB 00040 (Continued)
+     May 09 25   H Rule 19(a) / Re-referred to Rules Committee
+     May 22 25        Assigned to Executive Committee
+     May 22 25        Committee/Final Action Deadline Extended-9(b) May 31, 2025
+     May 22 25        House Committee Amendment No. 1 Filed with Clerk by Rep. Marcus C. Evans, Jr.
+     May 22 25        House Committee Amendment No. 1 Referred to Rules Committee
+     May 22 25        House Committee Amendment No. 1 Rules Refers to Executive Committee
+     May 23 25        Motion Filed to Suspend Rule 21 Executive Committee; Rep. Kam Buckner
+     May 23 25        Motion to Suspend Rule 21 - Prevailed 071-038-000
+     May 23 25        House Committee Amendment No. 1 Adopted in Executive Committee; by Voice Vote
+     May 23 25        Do Pass as Amended / Short Debate Executive Committee; 008-004-000
+     May 23 25        Placed on Calendar 2nd Reading - Short Debate
+     May 23 25        Second Reading - Short Debate
+     May 23 25        Held on Calendar Order of Second Reading - Short Debate
+     May 23 25        Alternate Chief Sponsor Changed to Rep. Jay Hoffman
+     May 23 25        Alternate Co-Sponsor Removed Rep. Anthony DeLuca
+     May 26 25   S Sponsor Removed Sen. Darby A. Hills
+     May 26 25        Sponsor Removed Sen. John F. Curran
+     May 28 25   H Added Alternate Co-Sponsor Rep. Camille Y. Lilly
+     May 28 25        House Floor Amendment No. 2 Filed with Clerk by Rep. Jay Hoffman
+     May 28 25        House Floor Amendment No. 2 Referred to Rules Committee
+     May 28 25        House Floor Amendment No. 3 Filed with Clerk by Rep. Jay Hoffman
+     May 28 25        House Floor Amendment No. 3 Referred to Rules Committee
+     May 30 25        House Floor Amendment No. 4 Filed with Clerk by Rep. Jay Hoffman
+     May 30 25        House Floor Amendment No. 4 Referred to Rules Committee
+     May 31 25        House Floor Amendment No. 5 Filed with Clerk by Rep. Jay Hoffman
+     May 31 25        House Floor Amendment No. 5 Referred to Rules Committee
+     May 31 25        House Floor Amendment No. 5 Fiscal Note Requested as Amended by Rep. Martin McLaughlin
+     May 31 25        House Floor Amendment No. 6 Filed with Clerk by Rep. Jay Hoffman
+     May 31 25        House Floor Amendment No. 6 Referred to Rules Committee
+     May 31 25        House Floor Amendment No. 6 Fiscal Note Requested as Amended by Rep. Jay Hoffman
+     May 31 25        House Floor Amendment No. 6 Balanced Budget Note Requested as Amended by Rep. Jay Hoffman
+     May 31 25        House Floor Amendment No. 6 Correctional Note Requested as Amended by Rep. Jay Hoffman
+     May 31 25        House Floor Amendment No. 6 Home Rule Note Requested as Amended by Rep. Jay Hoffman
+     May 31 25        House Floor Amendment No. 6 Housing Affordability Impact Note Requested as Amended by Rep. Jay
+                      Hoffman
+     May 31 25        House Floor Amendment No. 6 Judicial Note Requested as Amended by Rep. Jay Hoffman
+     May 31 25        House Floor Amendment No. 6 Land Conveyance Appraisal Note Requested as Amended by Rep. Jay
+                      Hoffman
+     May 31 25        House Floor Amendment No. 6 Pension Note Requested as Amended by Rep. Jay Hoffman
+     May 31 25        House Floor Amendment No. 6 Racial Impact Note Requested as Amended by Rep. Jay Hoffman
+     May 31 25        House Floor Amendment No. 6 State Debt Impact Note Requested as Amended by Rep. Jay Hoffman
+     May 31 25        House Floor Amendment No. 6 State Mandates Fiscal Note Requested as Amended by Rep. Jay Hoffman
+     May 31 25        House Floor Amendment No. 6 Rules Refers to Executive Committee
+     May 31 25        House Floor Amendment No. 6 State Debt Impact Note Filed as Amended
+     May 31 25        House Floor Amendment No. 6 Pension Note Filed as Amended
+     May 31 25        House Floor Amendment No. 7 Filed with Clerk by Rep. Jay Hoffman
+     May 31 25        House Floor Amendment No. 7 Referred to Rules Committee
+     May 31 25        Third Reading/Final Action Deadline Extended-9(b) June 1, 2025
+     Jun 01 25   H Rule 19(a) / Re-referred to Rules Committee
+     Jun 01 25        House Floor Amendment No. 6 Rule 19(c) / Re-referred to Rules Committee
+     Aug 28 25   S Added as Co-Sponsor Sen. Graciela Guzmán
+
+=====MIDDLE
+12/28/2026                                    Legislative Information System                               02:53:44 PM
+Page: 44                                         104th General Assembly
+                                     Passed to Opposite Chamber - Since Dec 28, 2026
+
+ SB 01988 (Continued)
+     May 23 25   H House Floor Amendment No. 2 Rules Refers to Executive Committee
+     May 23 25        House Floor Amendment No. 1 Recommends Be Adopted Executive Committee; 008-004-000
+     May 23 25        House Floor Amendment No. 2 Recommends Be Adopted Executive Committee; 008-004-000
+     May 23 25        Second Reading - Short Debate
+     May 23 25        Held on Calendar Order of Second Reading - Short Debate
+     May 27 25   S Added as Co-Sponsor Sen. Mike Simmons
+     May 28 25   H Added Alternate Chief Co-Sponsor Rep. Gregg Johnson
+     May 28 25        Added Alternate Chief Co-Sponsor Rep. Jehan Gordon-Booth
+     May 28 25        Added Alternate Chief Co-Sponsor Rep. Camille Y. Lilly
+     May 28 25        Added Alternate Chief Co-Sponsor Rep. Jaime M. Andrade, Jr.
+     May 28 25        Alternate Chief Co-Sponsor Changed to Rep. Dagmara Avelar
+     May 28 25        Added Alternate Co-Sponsor Rep. Nicolle Grasse
+     May 28 25        Added Alternate Co-Sponsor Rep. Norma Hernandez
+     May 28 25        Added Alternate Co-Sponsor Rep. Joyce Mason
+     May 28 25        Added Alternate Co-Sponsor Rep. Fred Crespo
+     May 28 25        Added Alternate Co-Sponsor Rep. Dave Vella
+     May 28 25        Added Alternate Co-Sponsor Rep. Michelle Mussman
+     May 28 25        Added Alternate Co-Sponsor Rep. Kelly M. Cassidy
+     May 28 25        Added Alternate Co-Sponsor Rep. Amy Briel
+     May 28 25        Added Alternate Co-Sponsor Rep. Maura Hirschauer
+     May 28 25        Added Alternate Co-Sponsor Rep. Natalie A. Manley
+     May 28 25        Added Alternate Co-Sponsor Rep. Anthony DeLuca
+     May 28 25        Added Alternate Co-Sponsor Rep. Elizabeth "Lisa" Hernandez
+     May 28 25        Added Alternate Co-Sponsor Rep. Edgar González, Jr.
+     May 28 25        Added Alternate Co-Sponsor Rep. Daniel Didech
+     May 28 25        Added Alternate Co-Sponsor Rep. Martin J. Moylan
+     May 28 25        Added Alternate Co-Sponsor Rep. Martha Deuter
+     May 28 25        Added Alternate Co-Sponsor Rep. Lisa Davis
+     May 28 25        Added Alternate Co-Sponsor Rep. Will Guzzardi
+     May 28 25        Added Alternate Co-Sponsor Rep. Abdelnasser Rashid
+     May 28 25        Added Alternate Co-Sponsor Rep. Suzanne M. Ness
+     May 28 25        Added Alternate Co-Sponsor Rep. Nabeela Syed
+     May 28 25        Added Alternate Co-Sponsor Rep. Angelica Guerrero-Cuellar
+     May 28 25        Added Alternate Co-Sponsor Rep. Sonya M. Harper
+     May 28 25        Added Alternate Co-Sponsor Rep. Rita Mayfield
+     May 28 25        Added Alternate Co-Sponsor Rep. Anne Stava
+     May 28 25        Added Alternate Co-Sponsor Rep. Janet Yang Rohr
+     May 28 25        Added Alternate Co-Sponsor Rep. Hoan Huynh
+     May 28 25        Added Alternate Co-Sponsor Rep. Margaret Croke
+     May 28 25        Added Alternate Co-Sponsor Rep. Justin Slaughter
+     May 28 25        Added Alternate Co-Sponsor Rep. Theresa Mah
+     May 28 25        Added Alternate Co-Sponsor Rep. Lindsey LaPointe
+     May 28 25        Added Alternate Co-Sponsor Rep. Kevin John Olickal
+     May 28 25        Added Alternate Co-Sponsor Rep. Barbara Hernandez
+     May 28 25        Added Alternate Co-Sponsor Rep. Michael Crawford
+     May 28 25        Added Alternate Co-Sponsor Rep. Robert "Bob" Rita
+     May 28 25        Added Alternate Co-Sponsor Rep. Matt Hanson
+     May 28 25        Added Alternate Co-Sponsor Rep. Laura Faver Dias
+     May 31 25        Third Reading/Final Action Deadline Extended-9(b) June 1, 2025
+     Jun 01 25   H Rule 19(a) / Re-referred to Rules Committee
+     Jun 01 25        House Floor Amendment No. 1 Rule 19(c) / Re-referred to Rules Committee
+     Jun 01 25        House Floor Amendment No. 2 Rule 19(c) / Re-referred to Rules Committee
+12/28/2026                                          Legislative Information System                                            02:53:44 PM
+Page: 45                                               104th General Assembly
+                                           Passed to Opposite Chamber - Since Dec 28, 2026
+
+ SB 02013                 Sen. Steve Stadelman and Doris Turner
+                          (Rep. Dave Vella-Matt Hanson, Camille Y. Lilly and Dagmara Avelar)
+     815 ILCS 505/2HHHH new
+   Amends the Consumer Fraud and Deceptive Business Practices Act. Provides that it is an unlawful practice for any third-party
+   hotel booking service to facilitate the reservation or booking of a physical accommodation in the State without providing specified
+   disclosures to the consumer. Sets forth requirements for the disclosure, including that it is clear and conspicuous. Defines terms.
+   Effective January 1, 2026.
+        Senate Floor Amendment No. 1
+        Deletes reference to:
+              815 ILCS 505/2HHHH new
+        Adds reference to:
+              New Act
+        Adds reference to:
+              815 ILCS 505/2MMMM new
+   Replaces everything after the enacting clause. Creates the Stop Online Booking Scams Act. Provides that a third-party hotel
+   booking website shall not facilitate the reservation or booking of physical accommodations in the State without making clear and
+   conspicuous disclosures to the consumer. Sets forth provisions concerning the placement of the disclosure. Provides that the
+   Attorney General may enforce violations of the Act as an unlawful practice under the Consumer Fraud and Deceptive Business
+   Practices Act. Amends the Consumer Fraud and Deceptive Business Practices Act to make a conforming change. Effective January
+   1, 2027.
+      Feb 06 25       S    Filed with Secretary by Sen. Steve Stadelman
+      Feb 06 25            First Reading
+      Feb 06 25            Referred to Assignments
+      Feb 25 25            Assigned to Judiciary
+      Mar 06 25            Postponed - Judiciary
+      Mar 19 25            Do Pass Judiciary; 009-000-000
+      Mar 19 25            Placed on Calendar Order of 2nd Reading March 20, 2025
+      Apr 11 25            Rule 3-9(a) / Re-referred to Assignments
+      Apr 14 26            Approved for Consideration Assignments
+      Apr 14 26            Placed on Calendar Order of 2nd Reading April 15, 2026
+      Apr 16 26            Second Reading
+      Apr 16 26            Placed on Calendar Order of 3rd Reading April 28, 2026
+      Apr 17 26            Rule 2-10 Third Reading Deadline Established As May 8, 2026
+      Apr 28 26            Senate Floor Amendment No. 1 Filed with Secretary by Sen. Steve Stadelman
+      Apr 28 26            Senate Floor Amendment No. 1 Referred to Assignments
+      Apr 29 26            Senate Floor Amendment No. 1 Assignments Refers to Judiciary
+      Apr 30 26            Senate Floor Amendment No. 1 Recommend Do Adopt Judiciary; 009-000-000
+      May 07 26            Recalled to Second Reading
+      May 07 26            Senate Floor Amendment No. 1 Adopted; Stadelman
+      May 07 26            Placed on Calendar Order of 3rd Reading
+      May 07 26            Third Reading - Passed; 058-000-000
+      May 07 26            Added as Co-Sponsor Sen. Doris Turner
+      May 08 26       H    Arrived in House
+      May 08 26            Chief House Sponsor Rep. Dave Vella
+      May 12 26            First Reading
+      May 12 26            Referred to Rules Committee
+      May 12 26            Assigned to Consumer Protection Committee
+      May 12 26            Committee Deadline Extended-Rule 9(b) May 15, 2026
+      May 12 26            Motion Filed to Suspend Rule 21 Consumer Protection Committee; Rep. Robyn Gabel
+      May 12 26            Motion to Suspend Rule 21 - Prevailed 075-036-001
+      May 14 26            Added Alternate Chief Co-Sponsor Rep. Matt Hanson
+      May 15 26       H    Rule 19(a) / Re-referred to Rules Committee
+      May 21 26            Added Alternate Co-Sponsor Rep. Camille Y. Lilly
+      May 26 26            Added Alternate Co-Sponsor Rep. Dagmara Avelar
+
+=====END
+12/28/2026                                         Legislative Information System                                     02:53:44 PM
+Page: 84                                              104th General Assembly
+                                          Passed to Opposite Chamber - Since Dec 28, 2026
+
+ SJR 00052               Sen. Adriane L. Johnson-Meg Loughran Cappel, Paul Faraci, Suzy Glowiak Hilton and Doris Turner
+                         (Rep. Camille Y. Lilly)
+
+      Declares October 11 through October 17, 2026 as Menopause Awareness Week in the State of Illinois.
+      Feb 05 26      S   Filed with Secretary
+      Feb 05 26          Referred to Assignments
+      Feb 24 26          Added as Chief Co-Sponsor Sen. Meg Loughran Cappel
+      Mar 03 26          Assigned to Public Health
+      Mar 04 26          Added as Co-Sponsor Sen. Paul Faraci
+      Mar 05 26          Added as Co-Sponsor Sen. Suzy Glowiak Hilton
+      Mar 09 26          Added as Co-Sponsor Sen. Doris Turner
+      Mar 11 26          Be Adopted Public Health; 010-000-000
+      Mar 11 26          Placed on Calendar Order of Secretary's Desk Resolutions March 12, 2026
+      May 29 26          Resolution Adopted
+      May 29 26      H   Arrived in House
+      May 29 26          Chief House Sponsor Rep. Camille Y. Lilly
+      May 30 26          Referred to Rules Committee
+      Jun 01 26          Recommends Be Adopted Rules Committee; 005-000-000
+      Jun 01 26          Motion Filed to Suspend House Rule(s) for Immediate Consideration Rep. Robyn Gabel
+      Jun 01 26          3/5 Vote Required
+      Jun 01 26          Motion Prevailed 075-038-001
+      Jun 01 26      H   Resolution Adopted
+
+ SJR 00055               Sen. Chapin Rose-Laura Ellman
+                         (Rep. Robert "Bob" Rita)
+
+      Appoints Christopher B. Meister as Auditor General for a term commencing on May 1, 2026.
+      Feb 24 26      S   Filed with Secretary
+      Feb 24 26          Referred to Assignments
+      Feb 24 26          Approved for Consideration Assignments
+      Feb 24 26          Placed on Calendar Order of Secretary's Desk Resolutions February 25, 2026
+      Feb 25 26          Added as Chief Co-Sponsor Sen. Laura Ellman
+      Feb 25 26          3/5 Vote Required
+      Feb 25 26          Resolution Adopted; 051-000-000
+      Feb 25 26      H   Arrived in House
+      Feb 25 26          Chief House Sponsor Rep. Robert "Bob" Rita
+      Feb 25 26          Referred to Rules Committee
+      Feb 25 26          Recommends Be Adopted Rules Committee; 005-000-000
+      Feb 25 26          Placed on Calendar Order of Resolutions
+      Feb 25 26      H   Resolution Adopted 097-001-000
+12/28/2026                                           Legislative Information System                                              02:53:44 PM
+Page: 85                                                104th General Assembly
+                                            Passed to Opposite Chamber - Since Dec 28, 2026
+
+ SJR 00057                Sen. David Koehler
+                          (Rep. Mary Beth Canty, Will Guzzardi, Dagmara Avelar and Joyce Mason)
+
+      Urges Illinois Health Information Management Association (ILHIMA) to form a working group to evaluate the following: (1)
+   Patient identity challenges across care settings, including acute care, ambulatory, long-term care, public health, and others; (2)
+   Data quality issues that impact matching accuracy, including data capture, standardization, and governance; (3) Operational,
+   workflow, and policy factors influencing patient identification; (4) Interoperability and information exchange considerations; (5)
+   Workforce, education, and best-practice gaps; and (6) Existing state and federal initiatives related to patient identity. Urges this
+   working group to focus on drafting a comprehensive set of recommendations that include potential legislative suggestions
+   designed to improve and expand on the aforementioned items for evaluation in relation to patient identity, data quality, privacy,
+   and information governance. Requests the working group's findings and recommendations to be presented to the Illinois General
+   Assembly to help inform legislative efforts aimed at better supporting the needs of ILHIMA and patients while ensuring patient
+   safety, privacy, and data integrity.
+      Mar 11 26       S    Filed with Secretary
+      Mar 11 26            Referred to Assignments
+      Mar 24 26            Assigned to Health and Human Services
+      Apr 14 26            Be Adopted Health and Human Services; 007-000-000
+      Apr 14 26            Placed on Calendar Order of Secretary's Desk Resolutions April 15, 2026
+      May 30 26            Resolution Adopted
+      May 30 26       H    Arrived in House
+      May 31 26            Chief House Sponsor Rep. Mary Beth Canty
+      May 31 26       H    Referred to Rules Committee
+      Oct 22 26            Added Alternate Co-Sponsor Rep. Will Guzzardi
+      Oct 23 26            Added Alternate Co-Sponsor Rep. Dagmara Avelar
+      Oct 26 26            Added Alternate Co-Sponsor Rep. Joyce Mason
+
+ SJR 00063                Sen. Michael W. Halpin
+                          (Rep. Robyn Gabel)
+
+      RESOLVED, BY THE SENATE OF THE ONE HUNDRED FOURTH GENERAL ASSEMBLY OF THE STATE OF
+   ILLINOIS, THE HOUSE OF REPRESENTATIVES CONCURRING HEREIN, that when the Senate adjourns on Thursday, April
+   16, 2026, it stands adjourned until Tuesday, April 28, 2026, and when it adjourns on that day, it stands adjourned until Wednesday,
+   April 29, 2026, and when it adjourns on that day, it stands adjourned until Thursday, April 30, 2026, and when it stands adjourned
+   on that day, it stands adjourned until Tuesday, May 05, 2026, or until the call of the President; and when the House of
+   Representatives adjourns on Friday, April 17, 2026, it stands adjourned until Tuesday, April 21, 2026, and when it adjourns on that
+   day, it stands adjourned until Wednesday, April 22, 2026, and when it adjourns on that day, it stands adjourned until Thursday,
+   April 23, 2026, and when it adjourns on that day, it stands adjourned until Tuesday, May 05, 2026, or until the call of the Speaker.
+      Apr 16 26       S    Filed with Secretary
+      Apr 16 26            Moved to Suspend Rule Sen. Michael W. Halpin; 3-6(a)
+      Apr 16 26            Prevailed to Suspend Rule 3-6(a)
+      Apr 16 26            Resolution Adopted
+      Apr 16 26       H    Arrived in House
+      Apr 16 26            Chief House Sponsor Rep. Robyn Gabel
+      Apr 16 26       H    Resolution Adopted
+

@@ -1,0 +1,322 @@
+/documents/reports/static/Bills In Opposite Chamber-with Synopsis-House.pdf
+12/28/2026                                           Legislative Information System                                              01:57:09 PM
+Page: 1                                                 104th General Assembly
+                                            Passed to Opposite Chamber - Since Dec 28, 2026
+
+ HB 00035                 Rep. Bob Morgan, Lilian Jiménez, Janet Yang Rohr, Nicolle Grasse, Jennifer Gong-Gershowitz, Curtis J.
+                          Tarver, II and Hoan Huynh
+                          (Sen. Laura Fine and Graciela Guzmán)
+     New Act
+     5 ILCS 100/5-45.65 new
+       Creates the Artificial Intelligence Systems Use in Health Insurance Act. Provides that the Department of Insurance's regulatory
+   oversight of insurers includes oversight of an insurer's use of AI systems to make or support adverse determinations that affect
+   consumers. Provides that any insurer authorized to operate in the State is subject to review by the Department in an investigation
+   or market conduct action regarding the development, implementation, and use of AI systems or predictive models and the
+   outcomes from the use of those AI systems or predictive models. Provides that an insurer authorized to do business in Illinois shall
+   not issue an adverse consumer outcome with regard to the denial, reduction, or termination of insurance plans or benefits that
+   result solely from the use or application of any AI system or predictive model. Provides that any decision-making process for the
+   denial, reduction, or termination of insurance plans or benefits that results from the use of AI systems or predictive models shall be
+   meaningfully reviewed, in accordance with review procedures determined by Department rules, by an individual with authority to
+   override the AI systems and determinations. Authorizes the Department to adopt emergency rules to implement the Act and to
+   adopt rules concerning standards for full and fair disclosure of an insurer's use of AI systems. Makes a conforming change in the
+   Illinois Administrative Procedure Act.
+        House Floor Amendment No. 1
+        Deletes reference to:
+              5 ILCS 100/5-45.65 new
+        Adds reference to:
+              215 ILCS 165/15.35 new
+   Replaces everything after the enacting clause with the provisions of the introduced bill with the following changes. Makes changes
+   to defined terms. Replaces "insurer" with "health insurance issuer" throughout the Act. Provides that the Department of Insurance's
+   regulatory oversight of health insurance coverage includes oversight of the use of AI systems or predictive models to make or
+   support adverse consumer outcomes. Provides that the Department's authority in an investigation or market conduct action
+   includes review regarding the development, implementation, and use of AI systems or predictive models and the outcomes from
+   the use of those AI systems or predictive models. Provides that, when an adverse consumer outcome is an adverse determination
+   regulated under the Managed Care Reform and Patient Rights Act, the individual with authority to override the AI systems and the
+   determinations of the AI systems shall be a clinical peer as required and defined under that Act. Sets forth provisions concerning a
+   health insurance issuer's required compliance under the Act. Removes provisions concerning emergency rulemaking. Amends the
+   Voluntary Health Services Plans Act. Provides that a health service plan corporation is subject to the provisions of the Artificial
+   Intelligence Systems use in Health Insurance Act.
+      Dec 06 24       H    Prefiled with Clerk by Rep. Bob Morgan
+      Jan 09 25            First Reading
+      Jan 09 25            Referred to Rules Committee
+      Feb 04 25            Assigned to Insurance Committee
+      Mar 11 25            Do Pass / Short Debate Insurance Committee; 011-006-000
+      Mar 11 25            Added Co-Sponsor Rep. Lilian Jiménez
+      Mar 12 25            Placed on Calendar 2nd Reading - Short Debate
+      Mar 26 25            Second Reading - Short Debate
+      Mar 26 25            Held on Calendar Order of Second Reading - Short Debate
+      Apr 04 25            House Floor Amendment No. 1 Filed with Clerk by Rep. Bob Morgan
+      Apr 04 25            House Floor Amendment No. 1 Referred to Rules Committee
+      Apr 07 25            House Floor Amendment No. 1 Rules Refers to Insurance Committee
+      Apr 08 25            House Floor Amendment No. 1 Recommends Be Adopted Insurance Committee; 010-004-000
+      Apr 09 25            Added Co-Sponsor Rep. Janet Yang Rohr
+      Apr 09 25            House Floor Amendment No. 1 Adopted
+      Apr 09 25            Placed on Calendar Order of 3rd Reading - Short Debate
+      Apr 09 25            Third Reading - Short Debate - Passed 079-035-000
+      Apr 09 25            Added Co-Sponsor Rep. Nicolle Grasse
+      Apr 09 25            Added Co-Sponsor Rep. Jennifer Gong-Gershowitz
+      Apr 09 25            Added Co-Sponsor Rep. Curtis J. Tarver, II
+      Apr 10 25            Added Co-Sponsor Rep. Hoan Huynh
+      Apr 10 25       S    Arrive in Senate
+      Apr 10 25            Placed on Calendar Order of First Reading
+12/28/2026                                      Legislative Information System                    01:57:09 PM
+Page: 2                                            104th General Assembly
+                                       Passed to Opposite Chamber - Since Dec 28, 2026
+
+ HB 00035 (Continued)
+     Apr 10 25   S Chief Senate Sponsor Sen. Laura Fine
+     Apr 10 25        First Reading
+     Apr 10 25        Referred to Assignments
+     Apr 23 25        Assigned to Executive
+     May 09 25        Rule 2-10 Committee Deadline Established As May 23, 2025
+     May 12 25        Senate Committee Amendment No. 1 Filed with Secretary by Sen. Laura Fine
+     May 12 25        Senate Committee Amendment No. 1 Referred to Assignments
+     May 13 25        Senate Committee Amendment No. 1 Assignments Refers to Executive
+     May 23 25        Rule 2-10 Committee Deadline Established As June 1, 2025
+     May 27 25        Added as Alternate Co-Sponsor Sen. Graciela Guzmán
+     Jun 02 25   S Rule 3-9(a) / Re-referred to Assignments
+     Jun 02 25        Senate Committee Amendment No. 1 Rule 3-9(a) / Re-referred to Assignments
+12/28/2026                                          Legislative Information System                                             01:57:09 PM
+Page: 3                                                104th General Assembly
+                                           Passed to Opposite Chamber - Since Dec 28, 2026
+
+ HB 00054                 Rep. Regan Deering-Charles Meier-Dan Swanson-Wayne A. Rosenthal-Sonya M. Harper, Tony M. McCombie,
+                          (Sen. John F. Curran, Neil Anderson, Mary Edly-Allen, Sally J. Turner, Cristina Castro, Jil Tracy, Laura Fine,
+                          Linda Holmes, Rachel Ventura, Graciela Guzmán, Chris Balkema and Mike Simmons)
+     5 ILCS 490/173 new
+       Amends the State Commemorative Dates Act. Provides that first full week of March each year is designated as Soil Health
+   Week to be observed throughout the State as a week to celebrate and raise awareness regarding the importance of soil health to
+   Illinois agriculture and Illinois farmers. Effective immediately.
+      Dec 11 24       H   Prefiled with Clerk by Rep. Charles Meier
+      Jan 09 25           First Reading
+      Jan 09 25           Referred to Rules Committee
+      Jan 15 25           Added Co-Sponsor Rep. Tony M. McCombie
+      Feb 04 25           Assigned to Agriculture & Conservation Committee
+      Feb 25 25           Do Pass / Short Debate Agriculture & Conservation Committee; 009-000-000
+      Feb 25 25           Added Chief Co-Sponsor Rep. Dan Swanson
+      Feb 25 25           Added Chief Co-Sponsor Rep. Wayne A. Rosenthal
+      Feb 25 25           Added Chief Co-Sponsor Rep. Sonya M. Harper
+      Feb 25 25           Added Co-Sponsor Rep. Mary Gill
+      Feb 25 25           Added Co-Sponsor Rep. Amy Briel
+      Feb 25 25           Added Co-Sponsor Rep. Sharon Chung
+      Feb 25 25           Added Co-Sponsor Rep. Barbara Hernandez
+      Feb 26 25           Placed on Calendar 2nd Reading - Short Debate
+      Mar 06 25           Added Co-Sponsor Rep. Amy Elik
+      Mar 06 25           Added Co-Sponsor Rep. Regan Deering
+      Mar 06 25           Added Co-Sponsor Rep. Bradley Fritts
+      Mar 06 25           Added Co-Sponsor Rep. Kevin Schmidt
+      Mar 07 25           Added Co-Sponsor Rep. Janet Yang Rohr
+      Mar 18 25           Added Co-Sponsor Rep. Jason R. Bunting
+      Mar 18 25           Second Reading - Short Debate
+      Mar 18 25           Placed on Calendar Order of 3rd Reading - Short Debate
+      Apr 04 25           Removed Co-Sponsor Rep. Regan Deering
+      Apr 04 25           Chief Sponsor Changed to Rep. Regan Deering
+      Apr 04 25           Added Chief Co-Sponsor Rep. Charles Meier
+      Apr 07 25           Third Reading - Short Debate - Passed 106-000-000
+      Apr 08 25       S   Arrive in Senate
+      Apr 08 25           Placed on Calendar Order of First Reading
+      Apr 08 25           Chief Senate Sponsor Sen. Dale Fowler
+      Apr 08 25           First Reading
+      Apr 08 25       S   Referred to Assignments
+      Apr 08 25       H   Added Co-Sponsor Rep. Hoan Huynh
+      Apr 08 25       S   Added as Alternate Co-Sponsor Sen. Neil Anderson
+      Apr 09 25           Added as Alternate Co-Sponsor Sen. Mary Edly-Allen
+      Apr 10 25           Added as Alternate Co-Sponsor Sen. Sally J. Turner
+      Apr 10 25       H   Added Co-Sponsor Rep. Lilian Jiménez
+      Apr 11 25       S   Added as Alternate Co-Sponsor Sen. Cristina Castro
+      Apr 24 25           Added as Alternate Co-Sponsor Sen. Jil Tracy
+      Apr 24 25           Added as Alternate Co-Sponsor Sen. Laura Fine
+      Apr 29 25           Added as Alternate Co-Sponsor Sen. Linda Holmes
+      May 07 25           Added as Alternate Co-Sponsor Sen. Rachel Ventura
+      May 27 25           Added as Alternate Co-Sponsor Sen. Graciela Guzmán
+      May 30 25           Added as Alternate Co-Sponsor Sen. Chris Balkema
+      Jul 24 25           Added as Alternate Co-Sponsor Sen. Mike Simmons
+      Jun 01 26           Alternate Chief Sponsor Changed to Sen. John F. Curran
+
+=====MIDDLE
+12/28/2026                                         Legislative Information System                                           01:57:09 PM
+Page: 165                                             104th General Assembly
+                                          Passed to Opposite Chamber - Since Dec 28, 2026
+
+ HB 03286 (Continued)
+     Apr 28 26   S Assigned to Criminal Law
+     May 08 26        Rule 2-10 Committee Deadline Established As May 15, 2026
+     May 15 26        Rule 2-10 Committee Deadline Established As May 22, 2026
+     May 22 26        Rule 2-10 Committee/3rd Reading Deadline Established As May 31, 2026
+     Jun 01 26   S Rule 3-9(a) / Re-referred to Assignments
+     Nov 12 26        Added as Alternate Co-Sponsor Sen. Adriane L. Johnson
+     Nov 13 26        Added as Alternate Co-Sponsor Sen. Robert Peters
+     Nov 16 26        Added as Alternate Co-Sponsor Sen. Graciela Guzmán
+     Nov 18 26        Added as Alternate Co-Sponsor Sen. Mike Simmons
+     Nov 19 26        Added as Alternate Co-Sponsor Sen. David Koehler
+     Dec 22 26        Added as Alternate Co-Sponsor Sen. Sara Feigenholtz
+
+ HB 03294                Rep. Hoan Huynh-Kevin John Olickal-Martin J. Moylan-Theresa Mah, Anne Stava, Joyce Mason, Lilian
+                         (Sen. Adriane L. Johnson-Rachel Ventura)
+     415 ILCS 5/3.309 new
+     415 ILCS 5/21                                            from Ch. 111 1/2, par. 1021
+     415 ILCS 5/22.34
+       Amends the Environmental Protection Act. Defines "organic waste". Provides that no person shall conduct an organic waste
+   composting operation, other than a landscape waste composting operation, without an Agency permit. Exempts from this
+   permitting requirement: (1) persons conducting an organic waste composting operation that (i) has no more than 25 cubic yards of
+   source-separated organic waste, composting additives, composting material, or end-product compost on-site at any one time and
+   (ii) is not engaging in commercial activity and (2) persons conducting an organic waste composting operation that meets certain
+   siting and operational requirements.
+      Feb 06 25      H    Filed with the Clerk by Rep. Hoan Huynh
+      Feb 18 25           First Reading
+      Feb 18 25           Referred to Rules Committee
+      Mar 05 25           Added Co-Sponsor Rep. Anne Stava
+      Mar 06 25           Added Chief Co-Sponsor Rep. Kevin John Olickal
+      Mar 06 25           Added Chief Co-Sponsor Rep. Martin J. Moylan
+      Mar 06 25           Added Chief Co-Sponsor Rep. Theresa Mah
+      Mar 11 25           Assigned to Energy & Environment Committee
+      Mar 13 25           Added Co-Sponsor Rep. Joyce Mason
+      Mar 13 25           Added Co-Sponsor Rep. Lilian Jiménez
+      Mar 19 25           Added Co-Sponsor Rep. Sonya M. Harper
+      Mar 20 25           Do Pass / Short Debate Energy & Environment Committee; 029-000-000
+      Mar 21 25           Placed on Calendar 2nd Reading - Short Debate
+      Mar 26 25           Second Reading - Short Debate
+      Mar 26 25           Held on Calendar Order of Second Reading - Short Debate
+      Apr 08 25           Placed on Calendar Order of 3rd Reading - Short Debate
+      Apr 08 25           Third Reading - Short Debate - Passed 112-000-000
+      Apr 09 25      S    Arrive in Senate
+      Apr 09 25           Placed on Calendar Order of First Reading
+      Apr 09 25           Chief Senate Sponsor Sen. Rachel Ventura
+      Apr 09 25           First Reading
+      Apr 09 25      S    Referred to Assignments
+      Apr 11 25           Alternate Chief Sponsor Changed to Sen. Adriane L. Johnson
+      Apr 11 25           Added as Alternate Chief Co-Sponsor Sen. Rachel Ventura
+12/28/2026                                             Legislative Information System                                                  01:57:09 PM
+Page: 166                                                 104th General Assembly
+                                              Passed to Opposite Chamber - Since Dec 28, 2026
+
+ HB 03312                  Rep. Mary Beth Canty, Kelly M. Cassidy, Will Guzzardi, Kevin John Olickal, Theresa Mah and Lilian Jiménez
+                           (Sen. Mike Simmons-Graciela Guzmán, Lakesia Collins and Rachel Ventura)
+     New Act
+       Creates the Utility Data Access Act. Requires the Illinois Commerce Commission to enact the following procedures: (1) a
+   utility shall retain all consumption data for a period of not less than 2 years; (2) a qualified utility shall retain monthly
+   consumption data used for billing for a period of not less than 15 years; (3) a utility shall honor an account holder's request to
+   transmit the account holder's covered usage data held by the utility to any entity designated by the account holder; (4) a qualified
+   data recipient with respect to a qualified building or qualified property may request that a qualified utility provide aggregated
+   usage data for the qualified building or qualified property; (5) a utility shall deliver requested data on a schedule set by the
+   Commission; and (6) the account holder request process and utility delivery of requested data shall be convenient and secure.
+   Establishes requirements for: the Commission's participation in a stakeholder process; the form and timeline in which covered
+   usage data is provided to the data recipient; entry of data into the benchmarking tool; and the provision of covered usage data to
+   recipients upon account holder authorization. Provides that, except in cases where the utility has not followed processes
+   established by the Act or the utility is grossly negligent, the utility shall be held harmless for third-party misuse of data shared
+   under the Act and no cause of action may be initiated against the utility for such subsequent misuse. Provides that prior to filing
+   for cost recovery, a qualified utility must first demonstrate good faith efforts to secure federal, State, or other relevant funding
+   options. Sets forth provisions regarding funding for the Commission to carry out its responsibilities under the Act and the
+   Commission selecting and engaging outside consultants with experience in benchmarking and utility data access. States findings.
+   Defines terms.
+        House Floor Amendment No. 1
+   Replaces everything after the enacting clause. Reinserts the provisions of the introduced bill with the following changes. In
+   provisions concerning utility data access, provides that the Illinois Commerce Commission shall enact procedures whereby a
+   qualified utility shall retain, for a period of not less than 7 years, monthly consumption data that reflects consumption that
+   occurred in or after 2022 and that was used for billing (rather than a qualified utility shall retain monthly consumption data used
+   for billing for a period of not less than 15 years). Provides that a qualified utility shall retain, for a period of not less than 15 years,
+   monthly consumption data that reflects consumption that occurred in or after 2028 and that was used for billing. Provides that the
+   account holder request process and utility delivery of requested data shall be convenient and secure, and, at the Commission's
+   direction, requests to the utility may be submitted exclusively through an online portal (rather than only the request process shall
+   be convenient and secure). Provides that data recipients may request and receive timely revisions correcting erroneous utility data.
+   Removes provisions concerning the stakeholder process. Provides that, for any covered usage data that a utility provides to a data
+   recipient must be available to be requested online, except that a nonqualified utility may provide only paper request forms upon a
+   showing of hardship (rather than the covered usage data must be available to be requested online and in printable paper form).
+   Makes other changes.
+      Feb 06 25        H    Filed with the Clerk by Rep. Mary Beth Canty
+      Feb 18 25             First Reading
+      Feb 18 25             Referred to Rules Committee
+      Mar 11 25             Assigned to Public Utilities Committee
+      Mar 19 25             Do Pass / Short Debate Public Utilities Committee; 013-007-000
+      Mar 19 25             Placed on Calendar 2nd Reading - Short Debate
+      Mar 26 25             Second Reading - Short Debate
+      Mar 26 25             Held on Calendar Order of Second Reading - Short Debate
+      Mar 27 25             Added Co-Sponsor Rep. Kelly M. Cassidy
+      Apr 04 25             Added Co-Sponsor Rep. Will Guzzardi
+      Apr 07 25             House Floor Amendment No. 1 Filed with Clerk by Rep. Mary Beth Canty
+      Apr 07 25             House Floor Amendment No. 1 Referred to Rules Committee
+      Apr 07 25             House Floor Amendment No. 1 Rules Refers to Public Utilities Committee
+      Apr 08 25             House Floor Amendment No. 1 Recommends Be Adopted Public Utilities Committee; 013-007-000
+      Apr 09 25             Added Co-Sponsor Rep. Kevin John Olickal
+      Apr 09 25             Added Co-Sponsor Rep. Theresa Mah
+      Apr 09 25             Added Co-Sponsor Rep. Lilian Jiménez
+      Apr 10 25             House Floor Amendment No. 1 Adopted
+      Apr 10 25             Placed on Calendar Order of 3rd Reading - Short Debate
+      Apr 10 25             Third Reading - Short Debate - Passed 072-038-000
+      Apr 14 25        S    Arrive in Senate
+      Apr 14 25             Placed on Calendar Order of First Reading
+      Apr 14 25             Chief Senate Sponsor Sen. Mike Simmons
+
+=====END
+12/28/2026                                            Legislative Information System                                                01:57:09 PM
+Page: 326                                                104th General Assembly
+                                             Passed to Opposite Chamber - Since Dec 28, 2026
+
+ HJRCA                     Rep. Emanuel "Chris" Welch-Jehan Gordon-Booth-Elizabeth "Lisa" Hernandez-Theresa Mah-La Shawn K.
+ 00028                     Ford, Janet Yang Rohr, Bob Morgan, William "Will" Davis, Carol Ammons, Mary Beth Canty, Laura Faver
+                           Dias, Will Guzzardi, Norma Hernandez, Abdelnasser Rashid, Nabeela Syed, Kevin John Olickal, Kam Buckner,
+                           Edgar González, Jr., Nicolle Grasse, Kelly M. Cassidy, Michelle Mussman, Diane Blair-Sherlock, Lisa Davis,
+                           Camille Y. Lilly, Kimberly Du Buclet, Dagmara Avelar, Maura Hirschauer, Lilian Jiménez, Maurice A. West, II,
+                           Debbie Meyers-Martin, Hoan Huynh and Michael J. Kelly
+                           (Sen. Don Harmon)
+     9991 ILCS 5/Art. IV heading
+     9991 ILCS 5/4003                                            ILCON Art. IV, Sec. 3
+      Proposes to amend the Legislature Article of the Illinois Constitution concerning the decennial redistricting of Legislative and
+   Representative Districts. Provides that Legislative and Representative Districts shall each be drawn, in order of priority, (1) to be
+   substantially equal in population; (2) to ensure that no citizen is denied an equal opportunity to participate in the political process
+   and to elect representatives of his or her choice on account of race; (3) to create, where practical, racial coalition or influence
+   Districts; (4) to be contiguous; and (5) to the extent practicable, to be compact. Effective upon being declared adopted.
+      Apr 20 26        H    Filed with the Clerk by Rep. Emanuel "Chris" Welch
+      Apr 20 26             Read in Full a First Time
+      Apr 20 26             Referred to Rules Committee
+      Apr 21 26             Rules Refers to Executive Committee
+      Apr 21 26             Motion Filed to Suspend Rule 21 Executive Committee; Rep. Marcus C. Evans, Jr.
+      Apr 21 26             Motion to Suspend Rule 21 - Prevailed 063-036-000
+      Apr 21 26             Do Pass / Short Debate Executive Committee; 008-004-000
+      Apr 21 26             Read in Full a Second Time
+      Apr 21 26             Held on Calendar Order of Second Reading - Short Debate
+      Apr 22 26             Placed on Calendar Order of 3rd Reading - Short Debate
+      Apr 22 26             Read in Full a Third Time
+      Apr 22 26             Added Chief Co-Sponsor Rep. Jehan Gordon-Booth
+      Apr 22 26             Added Chief Co-Sponsor Rep. Elizabeth "Lisa" Hernandez
+      Apr 22 26             Added Chief Co-Sponsor Rep. Theresa Mah
+      Apr 22 26             Added Chief Co-Sponsor Rep. La Shawn K. Ford
+      Apr 22 26             3/5 Vote Required
+      Apr 22 26             Third Reading - Short Debate - Passed 074-038-000
+      Apr 22 26             Added Co-Sponsor Rep. Janet Yang Rohr
+      Apr 22 26             Added Co-Sponsor Rep. Bob Morgan
+      Apr 22 26             Added Co-Sponsor Rep. William "Will" Davis
+      Apr 22 26             Added Co-Sponsor Rep. Carol Ammons
+      Apr 22 26             Added Co-Sponsor Rep. Mary Beth Canty
+      Apr 22 26             Added Co-Sponsor Rep. Laura Faver Dias
+      Apr 22 26             Added Co-Sponsor Rep. Will Guzzardi
+      Apr 22 26             Added Co-Sponsor Rep. Norma Hernandez
+      Apr 22 26             Added Co-Sponsor Rep. Abdelnasser Rashid
+      Apr 22 26             Added Co-Sponsor Rep. Nabeela Syed
+      Apr 22 26             Added Co-Sponsor Rep. Kevin John Olickal
+      Apr 22 26             Added Co-Sponsor Rep. Kam Buckner
+      Apr 22 26             Added Co-Sponsor Rep. Edgar González, Jr.
+      Apr 22 26             Added Co-Sponsor Rep. Nicolle Grasse
+      Apr 22 26             Added Co-Sponsor Rep. Kelly M. Cassidy
+      Apr 22 26             Added Co-Sponsor Rep. Michelle Mussman
+      Apr 22 26             Added Co-Sponsor Rep. Diane Blair-Sherlock
+      Apr 22 26             Added Co-Sponsor Rep. Lisa Davis
+      Apr 22 26             Added Co-Sponsor Rep. Camille Y. Lilly
+      Apr 22 26             Added Co-Sponsor Rep. Kimberly Du Buclet
+      Apr 22 26             Added Co-Sponsor Rep. Dagmara Avelar
+      Apr 22 26             Added Co-Sponsor Rep. Maura Hirschauer
+      Apr 22 26             Added Co-Sponsor Rep. Lilian Jiménez
+12/28/2026                                  Legislative Information System           01:57:09 PM
+Page: 327                                      104th General Assembly
+                                   Passed to Opposite Chamber - Since Dec 28, 2026
+
+ HJRCA (Continued)
+ 00028
+     Apr 22 26 H Added Co-Sponsor Rep. Maurice A. West, II
+     Apr 22 26     Added Co-Sponsor Rep. Debbie Meyers-Martin
+     Apr 22 26     Added Co-Sponsor Rep. Hoan Huynh
+     Apr 23 26     Added Co-Sponsor Rep. Michael J. Kelly
+     Apr 28 26 S Arrive in Senate
+     Apr 28 26     Chief Senate Sponsor Sen. Don Harmon
+     Apr 28 26 S Referred to Assignments
+
