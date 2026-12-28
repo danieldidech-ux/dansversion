@@ -1,0 +1,327 @@
+330
+04/06/21                                  Legislative Information System                                           16:46:04
+                                             101st General Assembly
+Page: 001
+                                               Status of Legislation
+
+                                                  All Legislation
+                                           For 01/09/2019 to 01/13/2021
+
+
+                                                                     Last Action
+AM                                                                      Date
+            Sponsor         Description                               Chamber Last Action
+1000281     Antonio Muñoz   APPOINT - KREG ALLISON                   01-18-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000291     Antonio Muñoz   APPOINT - JANE HAYS                      01-28-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000292     Antonio Muñoz   APPOINT - CHERILYN MURER                 01-28-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000293     Antonio Muñoz   APPOINT - MICHELLE OWNBEY                01-28-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000305     Antonio Muñoz   APPOINT - MANUEL SANCHEZ                 01-28-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000307     Antonio Muñoz   APPOINT-JAMES AYERS                      01-28-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000308     Antonio Muñoz   APPOINT-JAMES HIBBERT                    01-28-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000309     Antonio Muñoz   APPOINT-CLAUDIA QUEZADA                  01-28-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000312     Antonio Muñoz   APPOINT-PATRICK M. TWOMEY                01-28-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000313     Antonio Muñoz   APPOINT-JANE RYAN                        01-28-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000314     Antonio Muñoz   APPOINT-ELLEN JOHNSON                    01-28-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000318     Antonio Muñoz   APPOINT-TRACY KEARNEY                    02-19-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000319     Antonio Muñoz   APPOINT-MARK SPLITSTONE                  02-19-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000320     Antonio Muñoz   APPOINT-JULIUS W. BECTON III             02-19-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000321     Antonio Muñoz   APPOINT-MICHAEL J. BUSCH                 02-19-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000322     Antonio Muñoz   APPOINT-WILLIAM G. HUISKAMP              02-19-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000329     Antonio Muñoz   APPOINT-ANASTASIA PALIVOS                02-04-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000330     Antonio Muñoz   APPOINT-MITCHELL HOLZRICHTER             02-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000331     Antonio Muñoz   APPOINT-GARRICK HODGE                    03-01-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000333     Antonio Muñoz   APPOINT-MERYL PANIAK                     03-01-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000335     Antonio Muñoz   APPOINT-PETER KARAHALIOS                 03-01-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000336     Antonio Muñoz   APPOINT-MICHAEL HANSEN                   02-19-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000337     Antonio Muñoz   APPOINT-BRADLEY HART                     03-01-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000338     Antonio Muñoz   APPOINT-MICHAEL BIGGER                   03-04-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000339     Antonio Muñoz   APPOINT-ELENI BOUSIS                     03-04-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000341     Antonio Muñoz   APPOINT-CHERYL MAINOR                    03-04-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000342     Antonio Muñoz   APPOINT-COLLEEN WENGLER                  03-01-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000343     Antonio Muñoz   APPOINT-DONALD EDWARDS                   01-31-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000345     Antonio Muñoz   APPOINT-JOHN BAMBENEK                    03-01-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000349     Antonio Muñoz   APPOINT-CYNTHIA CAHILL                   03-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000350     Antonio Muñoz   APPONT-ANN S. DETERS                     03-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000351     Antonio Muñoz   APPOINT-BARBARA HEMME                    03-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000352     Antonio Muñoz   APPOINT-RONALD MCNEIL                    03-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000356     Antonio Muñoz   APPOINT-DONALD PUCHALSKI                 03-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000357     Antonio Muñoz   APPOINT-RAY CHOUDHRY                     03-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000358     Antonio Muñoz   APPOINT-JOY FRENCH BECKER                03-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000360     Antonio Muñoz   APPOINT-JEFFREY L. LEWIS                 03-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000365     Antonio Muñoz   APPOINT-PHILIP DRAY                      03-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000366     Antonio Muñoz   APPOINT-DOUGLAS G. MATZNER               03-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000367     Antonio Muñoz   APPOINT-CRAIG NIEDERBERGER               03-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000369     Antonio Muñoz   APPOINT-KEITH SNYDER                     03-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000370     Antonio Muñoz   APPOINT-DONALD G. O'CONNELL              03-29-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000371     Antonio Muñoz   APPOINT-NICHOLAS PARISE                  04-02-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000372     Antonio Muñoz   APPOINT-AMY BILTON                       04-02-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000373     Antonio Muñoz   APPOINT-CHRISTOPHER GLYNN                04-02-19 S Withdrawn Pursuant Rule 10-2 (f)
+04/06/21                                  Legislative Information System                                           16:46:04
+                                             101st General Assembly
+Page: 002
+                                               Status of Legislation
+
+                                                  All Legislation
+                                           For 01/09/2019 to 01/13/2021
+
+
+                                                                     Last Action
+AM                                                                      Date
+            Sponsor         Description                               Chamber Last Action
+1000374     Antonio Muñoz   APPOINT-NEIL R. HELLER                   03-01-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000375     Antonio Muñoz   APPOINT-GERALD GORMAN                    03-29-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000376     Antonio Muñoz   APPOINT-SHELLEY STERN GRACH              04-02-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000377     Antonio Muñoz   APPOINT-JOSEPH SZOKOL                    04-02-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000379     Antonio Muñoz   APPOINT-THOMAS C. BRITTON                02-19-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000381     Antonio Muñoz   APPOINT-DARREN HANCOCK                   04-02-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000385     Antonio Muñoz   APPOINT-JAMES BANKS                      03-22-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000386     Antonio Muñoz   APPOINT-EARL DOTSON                      03-22-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000388     Antonio Muñoz   APPOINT-SANFORD E. PERL                  01-31-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000392     Antonio Muñoz   APPOINT-JAMES V. RILEY                   05-31-19 S Appointment Confirmed
+1000394     Antonio Muñoz   APPOINT-KATHERINE HENNESSY               03-29-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000395     Antonio Muñoz   APPOINT-STACEY WOEHRLE                   03-22-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000396     Antonio Muñoz   APPOINT-MARK COZZI                       03-01-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000397     Antonio Muñoz   APPOINT-AMY LEMAN                        05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000398     Antonio Muñoz   APPOINT-AIMEE POSKIN                     05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000399     Antonio Muñoz   APPOINT-CORLISS CARNER                   04-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000400     Antonio Muñoz   APPOINT-PAIGE PONDER                     05-24-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000401     Antonio Muñoz   APPOINT-MEREDITH DAW                     05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000402     Antonio Muñoz   APPOINT-JOHN PINGO                       05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000403     Antonio Muñoz   APPOINT-JEFFREY WHITE                    05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000405     Antonio Muñoz   APPOINT-GREGORY HASS                     05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000406     Antonio Muñoz   APPOINT-EMMA MARIE JOHNS                 05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000407     Antonio Muñoz   APPOINT-CATHERINE LOMASNEY               05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000408     Antonio Muñoz   APPOINT-DAVID FRIEDLAND                  05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000409     Antonio Muñoz   APPOINT-JUSTIN BLANDFORD                 02-15-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000411     Antonio Muñoz   APPOINT-BRADLEY STEPHENS                 03-22-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000412     Antonio Muñoz   APPOINT-MERLIN LEHMAN                    05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000413     Antonio Muñoz   APPOINT-JOANNA BELLE                     04-12-19 S Appointment Confirmed
+                            GUNDERSON
+1000414     Antonio Muñoz   APPOINT-DIANE L. SALTOUN                 04-12-19 S Appointment Confirmed
+1000415     Antonio Muñoz   APPOINT-SUSAN SMITH                      05-31-19 S Appointment Confirmed
+1000418     Antonio Muñoz   APPOINT- SUSAN HALING                    05-31-19 S Appointment Confirmed
+1000419     Antonio Muñoz   APPOINT-LISA DANIELS                     05-31-19 S Appointment Confirmed
+1000421     Antonio Muñoz   APPOINT-MATTHEW HOWER                    04-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000422     Antonio Muñoz   APPOINT-U-JUNG CHOE                      04-26-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000423     Antonio Muñoz   APPOINT-CYNTHIA SANTOS                   05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000424     Antonio Muñoz   APPOINT-JASON BARCLAY                    04-05-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000425     Antonio Muñoz   APPOINT-GREG SRONCE                      05-24-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000426     Antonio Muñoz   APPOINT-KATHERINE BURSON                 05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000427     Antonio Muñoz   APPOINT-HUGH SCATES                      05-10-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000428     Antonio Muñoz   APPOINT-MARK SHAW                        04-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000429     Antonio Muñoz   APPOINT-SHAUN MURPHY                     03-01-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000430     Antonio Muñoz   APPOINT-REV. ROBERT PATTERSON            05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000432     Antonio Muñoz   APPOINT-KEVIN MCDERMOTT                  05-20-19 S Withdrawn Pursuant Rule 10-2 (f)
+1000434     Antonio Muñoz   APPOINT-MARIA BOCANEGRA                  04-25-19 S Withdrawn Pursuant Rule 10-2 (f)
+04/06/21                                            Legislative Information System                                                16:46:04
+                                                       101st General Assembly
+Page: 166
+                                                         Status of Legislation
+
+                                                            All Legislation
+                                                     For 01/09/2019 to 01/13/2021
+
+
+                                                                               Last Action
+Senate                                                                            Date
+Bills       Sponsor                 Description                                 Chamber Last Action
+00159       Dave Syverson           VEH CD-STUDENT                             01-13-21 S Session Sine Die
+                                    TRANSPORTATION
+00160       Neil Anderson           SCH CD-FIREARM SAFETY COURSE               01-13-21 S Session Sine Die
+00161s      John F. Curran          ATTY GEN-WORKER PROTECT UNIT               08-23-19 S Public Act . . . . . . . . . 101-0527
+00162b      Linda Holmes            INSURANCE-DIAGNOSTIC                       08-26-19 S Public Act . . . . . . . . . 101-0580
+                                    MAMMOGRAM
+00163       Cristina Castro         ANTI-WAGE THEFT-STATE                      01-13-21 S Session Sine Die
+                                    CONTRACT
+00164       Paul Schimpf            PENS CD-TRS-PRIVATE SCHOOL                 01-13-21 S Session Sine Die
+00165       Steve Stadelman         BUSINESS-TECH                              01-13-21 S Session Sine Die
+00166       David Koehler           EDUCATION-TECH                             01-13-21 S Session Sine Die
+00167       Neil Anderson           DENTAL SERVICE                             07-26-19 S Public Act . . . . . . . . . 101-0162
+00168s      Dale Fowler             CONVEYANCE-SIU TO CARTERVILLE              01-13-21 S Session Sine Die
+00169s      John G. Mulroe          CIV PRO-NOTICE OF FORECLOSURE              08-16-19 S Public Act . . . . . . . . . 101-0399
+00170       Napoleon Harris, III    FINANCIALLY DISTRESSED CITIES              01-13-21 S Session Sine Die
+00171s      Iris Y. Martinez        DRYCLEANER RESPONSE TRUST                  08-16-19 S Public Act . . . . . . . . . 101-0400
+                                    FUND
+00172       Iris Y. Martinez        UNIV OF IL-STUDENT TRUSTEE                 08-09-19 S Public Act . . . . . . . . . 101-0300
+00173       Neil Anderson           GENERAL ASSEMBLY-FIREARM BILL              01-13-21 S Session Sine Die
+00174s      John G. Mulroe          IN-OFFICE MEMBERSHIP CARE ACT              08-02-19 S Public Act . . . . . . . . . 101-0190
+00175       Napoleon Harris, III    COOK CTY WATER                             01-13-21 S Session Sine Die
+                                    INFRASTRUCTURE
+00176       Napoleon Harris, III    SPORTS WAGERING ACT                        01-13-21 S Session Sine Die
+00177b      Napoleon Harris, III    BUSINESS ENTERPRISE-VARIOUS                12-10-19 S Public Act . . . . . . . . . 101-0601
+00178       Omar Aquino             BONDS-PENSION OBLIGATION                   01-13-21 S Session Sine Die
+00179       Andy Manar              $CAPITAL DEVELOPMENT BOARD                 01-13-21   S Session Sine Die
+00180       Julie A. Morrison       ETHICS-MEMBER LOBBYING                     01-13-21 S Session Sine Die
+00181       John G. Mulroe          CIV PRO-CITATIONS-SUMMONS                  08-02-19 S Public Act . . . . . . . . . 101-0191
+00182s      Julie A. Morrison       ESTATES-HEALTH DIRECTIVES                  07-26-19 S Public Act . . . . . . . . . 101-0163
+00183       Heather A. Steans       CRIMINAL LAW-TECH                          01-13-21 S Session Sine Die
+00184       Heather A. Steans       CRIMINAL LAW-TECH                          01-13-21 S Session Sine Die
+00185h      Rachelle Crowe          SCH CD-ROE-GRANT PROGRAMS                  01-13-21 S Session Sine Die
+00186       Laura M. Murphy         INC TX-SOUNDPROOFING                       01-13-21 S Session Sine Die
+00187s      Ram Villivalam          AGING-ALZHEIMER'S DISEASE                  01-13-21 S Session Sine Die
+00188       Ram Villivalam          SCH CD-CHI CHARTER SCH                     01-13-21 S Session Sine Die
+00189       Jim Oberweis            MUNI CD-ELECTRONIC                         01-13-21 S Session Sine Die
+                                    PUBLICATION
+00190s      Julie A. Morrison       PERSONNEL CD-ELIGIBILITY LISTS             08-02-19 S Public Act . . . . . . . . . 101-0192
+00191h      Laura Fine              JUV CT-FAMILY SUPPORT PROGRAM              07-12-19 S Public Act . . . . . . . . . 101-0078
+00192       Laura Fine              JUV CT-TEMP CUSTODY                        01-13-21 S Session Sine Die
+00193b      Julie A. Morrison       JUV CT-DURATION OF WARDSHIP                08-23-19 S Public Act . . . . . . . . . 101-0528
+00194       Dale Fowler             PENCD-IMRF-DNST FIRE-HIRE DATE             01-13-21 S Session Sine Die
+00195       Michael E. Hastings     TITLE INS-INDEPENDENT                      08-09-19 S Public Act . . . . . . . . . 101-0301
+                                    ESCROWEE
+00196h      John J. Cullerton       OPEN MEETINGS ACT-EXCEPTIONS               05-15-19 S Public Act . . . . . . . . . 101-0005
+00197       Jacqueline Y. Collins   SCH CD-CHARTER SCHOOLS                     01-13-21 S Session Sine Die
+00198       Laura Fine              HGHWY CD-MOTOR FUEL TAX                    01-13-21 S Session Sine Die
+04/06/21                                              Legislative Information System                                                16:46:04
+                                                         101st General Assembly
+Page: 167
+                                                           Status of Legislation
+
+                                                              All Legislation
+                                                       For 01/09/2019 to 01/13/2021
+
+
+                                                                                 Last Action
+Senate                                                                              Date
+Bills       Sponsor                    Description                                Chamber Last Action
+00199       John F. Curran             CONTROLLED                                01-13-21 S Session Sine Die
+                                       SUBSTANCES-FENTANYL
+00200       John F. Curran             CRIM CD-EXPLOITATION-ELDERLY              01-13-21 S Session Sine Die
+00201s      Don Harmon                 WILDLIFE-LEAD AMMUNITION                  01-13-21 S Session Sine Die
+00202       Dale A. Righter            JUV CT-COMMITMENT UNTIL 21                01-13-21 S Session Sine Die
+00203       Don Harmon                 COMPANY-SPECIFIC SUBSIDIES                01-13-21 S Session Sine Die
+00204       Antonio Muñoz              REGULATION-TECH                           01-13-21 S Session Sine Die
+00205s      Antonio Muñoz              MWRD-TIME TO ISSUE NOTES                  08-09-19 S Public Act . . . . . . . . . 101-0302
+00206       Antonio Muñoz              COM COL-CHICAGO-ELECT BOARD               01-13-21 S Session Sine Die
+00207       Antonio Muñoz              LOCAL GOVERNMENT-TECH                     01-13-21 S Session Sine Die
+00208       Antonio Muñoz              PENCD-SERS-CONSERVATION                   01-13-21 S Session Sine Die
+                                       POLICE
+00209s      Jennifer Bertino-Tarrant   SCH CD-SPECIAL ED AGREEMENTS              07-26-19 S Public Act . . . . . . . . . 101-0164
+00210       Laura M. Murphy            INTERSCHOLASTIC ATHLET-SPEC               01-13-21 S Session Sine Die
+                                       ED
+00211s      Scott M. Bennett           PROCURE-RENEW ENERGY                      08-02-19 S Public Act . . . . . . . . . 101-0193
+                                       RESOURCES
+00212       David Koehler              MUNI CD-ROT REFERENDUM                    01-13-21 S Session Sine Die
+00213       David Koehler              MUNI CD-STORM WATER DISPOSAL              01-13-21 S Session Sine Die
+00214       David Koehler              MUNICIPAL GAS USE TAX                     01-13-21 S Session Sine Die
+00215       Rachelle Crowe             DEPT OF INS-TITLE INSURANCE               01-13-21 S Session Sine Die
+00216       Don Harmon                 INC TX-APPRENTICESHIP                     01-13-21 S Session Sine Die
+00217       Andy Manar                 SCH CD-MILITARY SERVICE-SALARY            01-13-21 S Session Sine Die
+00218s      Thomas Cullerton           PARENTAL RIGHT TERMINATION                08-23-19 S Public Act . . . . . . . . . 101-0529
+00219s      Thomas Cullerton           CD CORR-CHILD PORNOGRAPHY                 01-13-21 S Session Sine Die
+00220h      Laura M. Murphy            CONDOS:DEFAULT-WRITTEN                    08-23-19 S Public Act . . . . . . . . . 101-0530
+                                       NOTICE
+00221       Rachelle Crowe             ILLINOIS TRUST CODE                       01-13-21 S Session Sine Die
+00222b      Antonio Muñoz              GAMBLING-SPORTS WAGERING                  12-06-19 S Public Act . . . . . . . . . 101-0597
+00223       Cristina Castro            LOCAL PROFESSIONAL SERVICES               01-13-21 S Session Sine Die
+00224       Cristina Castro            CD CORR-MENTAL HEALTH                     01-13-21 S Session Sine Die
+                                       SERVICES
+00225       Pat McGuire                $DHS COMMUNITY-INTEGRATED                 01-13-21   S Session Sine Die
+                                       LVNG
+00226       Pat McGuire                STATE GOVERNMENT-TECH                     01-13-21 S Session Sine Die
+00227s      Don Harmon                 COMPTROLLER-VOUCHER INFO                  01-13-21 S Session Sine Die
+00228s      Don Harmon                 DISADVANTAGED BUSINESS-SALES              01-13-21 S Session Sine Die
+00229       Ram Villivalam             STATE GOVERNMENT-TECH                     01-13-21 S Session Sine Die
+00230       Ann Gillespie              REGULATION-TECH                           01-13-21 S Session Sine Die
+00231       Ram Villivalam             EMPLOYMENT-TECH                           01-13-21 S Session Sine Die
+00232       Ram Villivalam             REVENUE-TECH                              01-13-21 S Session Sine Die
+00233       Ram Villivalam             REGULATION-TECH                           01-13-21 S Session Sine Die
+00234       Ram Villivalam             REGULATION-TECH                           01-13-21 S Session Sine Die
+00235       Ram Villivalam             REGULATION-TECH                           01-13-21 S Session Sine Die
+00236       Ram Villivalam             PUBLIC AID-TECH                           01-13-21 S Session Sine Die
+00237       Ram Villivalam             PUBLIC AID-TECH                           01-13-21 S Session Sine Die
+00238       Julie A. Morrison          BOAT SIZE FOX WATERWAY                    01-13-21 S Session Sine Die
+04/06/21                                               Legislative Information System                              16:46:04
+                                                          101st General Assembly
+Page: 328
+                                                            Status of Legislation
+
+                                                               All Legislation
+                                                        For 01/09/2019 to 01/13/2021
+
+
+                                                                                  Last Action
+SJR                                                                                  Date
+            Sponsor                    Description                                 Chamber Last Action
+00038       Brian W. Stewart           TROOPER JONES-STORY HIGHWAY                01-13-21 S Session Sine Die
+00039       Melinda Bush               TROOPER GERALD ELLIS HIGHWAY               01-13-21 S Session Sine Die
+00040       Jennifer Bertino-Tarrant   TEACHER APPRECIATION WEEK                  06-01-19 S Adopted Both Houses
+00041b      Pat McGuire                ICCB/IBHE JOINT COUNCIL                    05-31-19 S Adopted Both Houses
+00042       Celina Villanueva          PASTOR V. RODRIGUEZ AVE.                   01-13-21 S Session Sine Die
+00043s      Julie A. Morrison          HPV VACCINE-ENCOURAGE                      01-13-21 S Session Sine Die
+00044       Don Harmon                 IRA COLLINS SHAPIRO DEV CNTR               01-13-21 S Session Sine Die
+00045       Don Harmon                 IRA COLLINS ADMIN BLDG                     01-13-21 S Session Sine Die
+00046       Kimberly A. Lightford      ADJOURN HOUSE & SENATE                     06-01-19 H Resolution Adopted
+00047       Paul Schimpf               TROOPER HOPKINS MEMORIAL                   01-13-21 S Session Sine Die
+                                       HGWAY
+00048       Chuck Weaver               STAFF SGT. LINCOLN MEM BRIDGE              01-13-21 S Session Sine Die
+00049s      Mattie Hunter              KIDNEY DISEASE TASK FORCE                  01-13-21 S Session Sine Die
+00050       Andy Manar                 MEDAL OF HONOR-STATE FUNERAL               01-13-21 S Session Sine Die
+00051       Dale Fowler                RURAL TASK FORCE-EXTEND                    01-13-21 S Session Sine Die
+00052       Dan McConchie              ROUTE 53 TASK FORCE                        01-13-21 S Session Sine Die
+00053       Don Harmon                 TEACHER APPRECIATION WEEK                  01-13-21 S Session Sine Die
+00054       William E. Brady           PFC KICK MEMORIAL BRIDGE                   01-13-21 S Session Sine Die
+00055       Suzy Glowiak Hilton        5G TASK FORCE                              01-13-21 S Session Sine Die
+00056       Suzy Glowiak Hilton        SUPPORT-MENTAL HEALTH CRISIS               01-13-21 S Session Sine Die
+00057       Don Harmon                 IMMIGRATION                                01-13-21 S Session Sine Die
+                                       PARDONS-GOVERNOR
+00058       Bill Cunningham            ADJOURN HOUSE & SENATE                     01-29-20 S Adopted Both Houses
+00059       Steve McClure              PFC POWERS MEMORIAL HIGHWAY                01-13-21 S Session Sine Die
+00060       David Koehler              DNR-RULES-FLOODPLAINS                      01-13-21 S Session Sine Die
+00061       Jil Tracy                  LANDON EQUESTRIAN CAMP                     01-13-21 S Session Sine Die
+00062       Julie A. Morrison          DCFS WORKING GROUP                         01-13-21 S Session Sine Die
+00063       Suzy Glowiak Hilton        5G TASK FORCE                              01-13-21 S Session Sine Die
+00064       Robert F. Martwick         WORLD WAR II MEDALLIONS                    01-13-21 S Session Sine Die
+00065       Don Harmon                 YEAR OF THE NURSE & MIDWIFE                01-13-21 S Session Sine Die
+00066       William E. Brady           WITHDRAW SJRCA 1 FROM BALLOT               01-13-21 S Session Sine Die
+00067       Andy Manar                 IL STATE ARMORY MLK JR. PLAQUE             01-13-21 S Session Sine Die
+
+
+                                                                                  Last Action
+SJRCA                                                                                Date
+            Sponsor                    Description                                 Chamber Last Action
+00001s      Don Harmon                 CONAMEND-INCOME TAX RATES                  05-27-19 S Adopted Both Houses
+00002       Jacqueline Y. Collins      GENDER NEUTRAL-BILL OF RIGHTS              01-13-21 S Session Sine Die
+00003       Don Harmon                 CONAMEND- LEGISLATURE LIMITS               01-13-21 S Session Sine Die
+00004       Julie A. Morrison          CON AMEND-REDISTRICTING                    01-13-21 S Session Sine Die
+00005       Paul Schimpf               CON AMEND-BUDGET SPENDING                  01-13-21 S Session Sine Die
+00006       Paul Schimpf               CONAMEND-GOV/LT GOV TERM                   01-13-21 S Session Sine Die
+00007       Dan McConchie              CON AMEND-PASSAGE OF BILLS                 01-13-21 S Session Sine Die
+00008       Dan McConchie              CON                                        01-13-21 S Session Sine Die
+                                       AMEND-COMPENSATION-BUDGET
+00009       Chuck Weaver               CONAMEND-PENSION RIGHTS                    01-13-21 S Session Sine Die
+04/06/21                                        Legislative Information System                             16:46:04
+                                                   101st General Assembly
+Page: 329
+                                                     Status of Legislation
+
+                                                        All Legislation
+                                                 For 01/09/2019 to 01/13/2021
+
+
+                                                                           Last Action
+SJRCA                                                                         Date
+            Sponsor               Description                               Chamber Last Action
+00010       Thomas Cullerton      CON AMEND-RATE OF GROWTH                 01-13-21 S Session Sine Die
+00011       Jason A. Barickman    CON AMEND-LEADER TERM LIMITS             01-13-21 S Session Sine Die
+00012       Dan McConchie         CON AMEND-TAX-2/3RDS VOTE                01-13-21 S Session Sine Die
+00013       Ram Villivalam        CONAMEND-RIGHTS TO UNIONIZE              01-13-21 S Session Sine Die
+00014       Rachelle Crowe        CON AMEND-HOME RULE                      01-13-21 S Session Sine Die
+00015       Chapin Rose           CON AMEND-TERM LIMITS                    01-13-21 S Session Sine Die
+00016       Chapin Rose           CONAMEND-RECALL ALL OFFICIALS            01-13-21 S Session Sine Die
+00017       Dale Fowler           CONAMEND-RIGHT TO HUNT & FISH            01-13-21 S Session Sine Die
+00018       Melinda Bush          CON AMEND-REDISTRICTING                  01-13-21 S Session Sine Die
+00019       Jason A. Barickman    CON AMEND-GA LEADER INCOME               01-13-21 S Session Sine Die
+00020       Michael E. Hastings   CON AMEND-STATE MANDATES                 01-13-21 S Session Sine Die
+00021       Michael E. Hastings   ILCON-LGDF                               01-13-21 S Session Sine Die
+00022       Laura Ellman          CON AMEND-OATH OF OFFICE                 01-13-21 S Session Sine Die
+00023       Ram Villivalam        CON AMEND-WORKERS' RIGHTS                01-13-21 S Session Sine Die
+
+
+                                                                           Last Action
+JSR                                                                           Date
+            Sponsor               Description                               Chamber Last Action
+00001       Gregory Harris        COMMITTEE-INVITE GOVERNOR                02-20-19 H Resolution Adopted
+00002       Gregory Harris        COMMITTEE-INVITE GOVERNOR                01-29-20 H Resolution Adopted
+00003       Gregory Harris        COMMITTEE-INVITE GOVERNOR                02-19-20 H Resolution Adopted
+

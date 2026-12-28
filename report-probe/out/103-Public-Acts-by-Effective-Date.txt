@@ -1,0 +1,298 @@
+23
+10/19/2026                               Legislative Information System                              11:07:21 AM
+Page: 1                                     103rd General Assembly
+                                          Public Acts by Effective Date
+
+    Effective Date   Public Act Number        Bill Number           Description
+     04/27/2023          103-0001              HB 00559             REGULATION-TECH
+     05/10/2023          103-0002              HB 03162             PEN CD-CHI POLICE/FIRE-COVID
+     05/31/2023          103-0003              HB 02800             QUICK-TAKE-MENARD/MCHENRY CO
+     05/31/2023          103-0004              SB 00089             INS CD-IIGF/CYBERSECURITY
+     06/06/2023          103-0005              HB 03062             LANDLORD/TENANT-SCREEN REPORT
+     06/07/2023          103-0006              SB 00250             $FY24 APPROPRIATIONS
+     06/07/2023          103-0008              HB 03817             FY24 BUDGET IMPLEMENTATION
+     06/07/2023          103-0009              SB 01963             USE/OCC TX-CROSS REFERENCE
+     06/09/2023          103-0010              HB 00217             CIVIL LAW-TECH
+     06/09/2023          103-0011              HB 01049             DOG BREED INS PROTECTION ACT
+     06/09/2023          103-0012              HB 01067             SUPERINTENDENT OF PUBLIC WORKS
+     06/09/2023          103-0013              HB 01105             ICC APPROVAL OF EMINENT DOMAIN
+     06/09/2023          103-0016              HB 01283             TWP CD-SPECIAL SERVICE AREAS
+     06/09/2023          103-0017              HB 01297             PEN CD-TRS-OPTIONAL CREDIT
+     06/09/2023          103-0033              HB 02390             POLICE OFFICERS-RETURN TO DUTY
+     06/09/2023          103-0034              HB 02412             STATE POLICE-ORGANIZATION
+     06/09/2023          103-0036              HB 02448             CONSERVATION POLICE-STANDARDS
+     06/09/2023          103-0037              HB 02461             NUISANCE WILDLIFE CONTROL
+     06/09/2023          103-0038              HB 02618             DCFS-CRIM HISTORY CHECKS
+     06/09/2023          103-0043              HB 03155             SECURE CHOICE-ADMINISTRATION
+     06/09/2023          103-0047              HB 03425             SCH CD-BULLYING NOTIFICATION
+     06/09/2023          103-0049              HB 03523             SCH CD-SCH TRUSTEE BOND
+     06/09/2023          103-0054              SB 00049             HIGHER ED-DEBT ASSISTANCE
+     06/09/2023          103-0059              SB 00101             INS-PEDIATRIC AUTOIMMUNE COVER
+     06/09/2023          103-0061              SB 00201             FORECLOSURE-SEAL FILE-COVID19
+     06/09/2023          103-0062              SB 00203             PESTICIDES-PENALTIES
+     06/09/2023          103-0066              SB 00247             NONPROFIT CORP-CONSERVATION
+     06/09/2023          103-0068              SB 00303             PHARM-ED AND TRAINING PROGRAM
+     06/09/2023          103-0071              SB 00422             CRIMINAL LAW-TECH
+     06/09/2023          103-0075              SB 00762             REGULATION-TECH
+     06/09/2023          103-0076              SB 00855             STATE GOVERNMENT-TECH
+     06/09/2023          103-0077              SB 01066             GOVERNMENT-TECH
+     06/09/2023          103-0078              SB 01067             GOVERNMENT-TECH
+     06/09/2023          103-0079              SB 01098             LOCAL GOVERNMENT-TECH
+     06/09/2023          103-0080              SB 01115             PUBLIC EMPLOYEE BENEFITS-TECH
+     06/09/2023          103-0081              SB 01127             REGULATION-TECH
+     06/09/2023          103-0083              SB 01225             PROP TX-COMMON AREA
+     06/09/2023          103-0085              SB 01351             SCH CD-TEACHER EVAL-LAST YEAR
+     06/09/2023          103-0088              SB 01468             PEN CD-TRS-RETURN TO SERVICE
+     06/09/2023          103-0089              SB 01484             COOPERATIVE HOUSING FUND
+     06/09/2023          103-0090              SB 01494             INS-DOMESTIC STOCK CO/DIVISION
+     06/09/2023          103-0095              SB 01595             VITAL RECORDS-CERTIFICATES
+     06/16/2023          103-0101              HB 03902             STATE GOVT-GENERAL MANDATES
+     06/16/2023          103-0102              SB 01298             NURSING HOMES-DIRECTORY
+     06/27/2023          103-0103              HB 00579             REGULATION-TECH
+     06/27/2023          103-0105              HB 01364             9-8-8 TASK FORCE
+     06/27/2023          103-0107              HB 03296             CREDIT UNION REGULATORY FEES
+     06/27/2023          103-0108              SB 02228             PERSONNEL CODE REVISIONS
+     06/27/2023          103-0109              SB 02379             COUNSEL-IMMIGRATION
+     06/29/2023          103-0110              SB 01924             SCH CD&PEN CD-SUPERINTENDENTS
+     06/29/2023          103-0111              SB 02390             SCHOOL CODE-VARIOUS
+     06/30/2023          103-0113              HB 00047             INS CD-IIGF/CYBERSECURITY
+     06/30/2023          103-0116              HB 01123             SCH CD-SCHOOL REPORT CARD
+10/19/2026                               Legislative Information System                          11:07:21 AM
+Page: 2                                     103rd General Assembly
+                                          Public Acts by Effective Date
+
+    Effective Date   Public Act Number        Bill Number           Description
+     06/30/2023          103-0122              HB 01291             SCH CD-TEACHER-ANNUAL INCENTIV
+     06/30/2023          103-0125              HB 01465             HWY CD-CONSTRUCTION BIDDING
+     06/30/2023          103-0128              HB 01561             SCHCD-EMPLOYEE TRAUMA TRAINING
+     06/30/2023          103-0129              HB 01566             AUDIT EXPENSE FUND
+     06/30/2023          103-0133              HB 01635             LAND TRANSFER-LAKE COUNTY
+     06/30/2023          103-0136              HB 01920             CIVIL LAW-TECH
+     06/30/2023          103-0137              HB 02033             LOCAL GOV BONDS-ORDINANCE
+     06/30/2023          103-0140              HB 02091             SOS-AGE FOR DRIVING TEST
+     06/30/2023          103-0141              HB 02097             DOC LAND TRANSFER-CREST HILL
+     06/30/2023          103-0144              HB 02160             SCH CD-SCH TREASURER/TOWNSHIP
+     06/30/2023          103-0146              HB 02192             PARK DISTRICT CD-SOLAR ENERGY
+     06/30/2023          103-0148              HB 02224             RUUPA-LOC GOV/ST AGENCY MONEYS
+     06/30/2023          103-0151              HB 02258             FURNITURE FIRE SAFETY-REPEAL
+     06/30/2023          103-0152              HB 02266             PERSONNEL REVIEW BOARD
+     06/30/2023          103-0153              HB 02277             DAY CARE CENTER-PARK EXEMPT
+     06/30/2023          103-0154              HB 02289             FIRST 2023 GENERAL REVISORY
+     06/30/2023          103-0157              HB 02442             SCH CD-SUBSEQUENT ENDORSEMENT
+     06/30/2023          103-0167              HB 02776             EPA-NOTICE LEAD PIPE REPLACE
+     06/30/2023          103-0168              HB 02788             EPA-COMPLIANCE AGREEMENTS
+     06/30/2023          103-0169              HB 02820             HEALTH-MATERNITY TRAINING
+     06/30/2023          103-0173              HB 02963             DIXON PARK DIST-SOLAR PANELS
+     06/30/2023          103-0174              HB 02972             RESCUE SQUAD DISTRICTS-FEES
+     06/30/2023          103-0175              HB 03071             EDUC/SCH CD-VARIOUS
+     06/30/2023          103-0179              HB 03149             VEH CD-VARIOUS
+     06/30/2023          103-0180              HB 03206             DFPR-ELECTRONIC CREDENTIALS
+     06/30/2023          103-0181              HB 03224             SCH CD-SPECIAL ED-TRANSITION
+     06/30/2023          103-0182              HB 03227             DEPT OF LABOR-RECOVERED WAGES
+     06/30/2023          103-0185              HB 03322             GANG DATABASES-USE-EVIDENCE
+     06/30/2023          103-0186              HB 03337             MUNI CD-INCORPORATED TOWNS
+     06/30/2023          103-0188              HB 03351             IL SOLAR FOR ALL-PREVAIL WAGE
+     06/30/2023          103-0200              HB 03722             RESIDENTIAL SOUND INSULATION
+     06/30/2023          103-0214              SB 00046             IL WATERWAY PORTS COMMISSION
+     06/30/2023          103-0221              SB 01673             MWRD-FLOODPLAIN/STORMWATER
+     06/30/2023          103-0225              SB 01745             WILDLIFE CD-NUISANCE ANIMALS
+     06/30/2023          103-0227              SB 01774             CLINICAL TRIAL PARTICIPATION
+     06/30/2023          103-0229              SB 01790             COGFA-REPORTING CHANGES
+     06/30/2023          103-0230              SB 01804             EPA-REFRIGERANT
+     06/30/2023          103-0233              SB 01834             JUV CT-UNATTENDED MINOR
+     06/30/2023          103-0235              SB 01840             PARK DIST CD-PUBLIC SAFETY
+     06/30/2023          103-0237              SB 01879             UTIL-ALT RETAIL SUPPLIER
+     06/30/2023          103-0238              SB 01882             DOG & CAT TESTING RESTRICTIONS
+     06/30/2023          103-0244              SB 01935             PROPERTY CONTROL-VETERANS
+     06/30/2023          103-0246              SB 01997             COUNTIES CD-BLDG REGULATION
+     06/30/2023          103-0248              SB 02013             IHDA-HOUSING QUALITY STANDARDS
+     06/30/2023          103-0250              SB 02037             COMMUNITY LAND TRUST
+     06/30/2023          103-0251              SB 02057             OCCUPATIONAL THERAPY-VARIOUS
+     06/30/2023          103-0253              SB 02146             CREMATORY REGULATION ACT
+     06/30/2023          103-0256              SB 02247             ABLE ACCOUNT PROGRAM
+     06/30/2023          103-0261              SB 02322             ESSENTIAL SUPPORT PERSON ACT
+     06/30/2023          103-0263              SB 02337             SCH CD-GIFTED/AP REPORTING
+     06/30/2023          103-0267              SB 02419             LICENSE TO READ ACT
+     07/01/2023          103-0006              SB 00250             $FY24 APPROPRIATIONS
+     07/01/2023          103-0007              HB 03551             PROCUREMENT CD-SINGLE PRIME
+10/19/2026                               Legislative Information System                         11:07:21 AM
+Page: 12                                    103rd General Assembly
+                                          Public Acts by Effective Date
+
+    Effective Date   Public Act Number        Bill Number           Description
+     06/01/2024          103-0265              SB 02391             SCH CD-COMMUNITY SCHOOLS
+     06/01/2024          103-0569              HB 02473             VET MED/SURGERY ACT-VARIOUS
+     06/01/2024          103-0581              SB 01769             GOVT ZERO EMISSION VEHICLES
+     06/01/2024          103-0583              SB 01988             PROP TX-APPEALS
+     06/05/2024          103-0589              SB 00251             $DOR
+     06/05/2024          103-0590              SB 01996             MANUFACTURING MENTORSHIP
+     06/07/2024          103-0592              HB 04951             NEIGHBORHOOD CONCERT TAX
+     06/07/2024          103-0593              SB 03268             DHFS-FUND TRANSFERS
+     06/25/2024          103-0594              SB 00001             CHILDHOOD EDUCATION-TECH
+     06/26/2024          103-0595              HB 05005             EDUCATION SAVINGS PROGRAMS
+     07/01/2024          103-0056              SB 00057             HIGHR ED-LOAN REPAYMENT AWARDS
+     07/01/2024          103-0210              HB 03882             STANDARD ID-DOCUMENTATION
+     07/01/2024          103-0393              SB 01993             SCH CD-LOCAL ASSESSMENT-NOTICE
+     07/01/2024          103-0417              HB 01122             FREELANCE WORKER PROTECTION
+     07/01/2024          103-0477              SB 00285             CONTROLLED SUB-ELECTRON RECORD
+     07/01/2024          103-0556              SB 01782             CHILD LABOR-ONLINE CONTENT
+     07/01/2024          103-0588              HB 04959             CREATIVE ECONOMY TASK FORCE
+     07/01/2024          103-0589              SB 00251             $DOR
+     07/01/2024          103-0591              HB 04582             FINANCE-FUND TRANSFERS
+     07/01/2024          103-0596              HB 00612             REVENUE-TECH
+     07/01/2024          103-0597              HB 04226             CT REPORTER-PROFICIENCY TEST
+     07/01/2024          103-0598              HB 04417             SCH-CD WORKPLACE READINESS WK
+     07/01/2024          103-0600              HB 04488             CROHNS AND COLITIS AWARENESS
+     07/01/2024          103-0601              HB 04615             CAMPGROUND HOT TUBS
+     07/01/2024          103-0602              HB 04621             PRETRIAL SERVICES
+     07/01/2024          103-0604              HB 04720             HIGHER ED SAVINGS-MEDICAID
+     07/01/2024          103-0605              HB 04844             FIRST 2024 GENERAL REVISORY
+     07/01/2024          103-0606              HB 05166             ELK GROVE FIRE PROTECTION DIST
+     07/01/2024          103-0607              HB 05287             COUNTY CD-OFFICER STIPENDS
+     07/01/2024          103-0609              HB 05495             ISP-VARIOUS
+     07/01/2024          103-0610              HB 05507             GENDER IDENTITY-CORRECT INFO
+     07/01/2024          103-0613              HB 05539             PUBLIC UTILITIES-UNIVERSITIES
+     07/01/2024          103-0616              HB 05601             STATE AGENCIES-VARIOUS
+     07/01/2024          103-0617              SB 00463             EDUCATION-TECH
+     07/01/2024          103-0625              SB 02798             LAND TRANSFER-MONROE, KANE CO
+     07/01/2024          103-0628              SB 02822             DENTAL SEDATION PERMITS
+     07/01/2024          103-0631              SB 02859             PROP TX-WASTEWATER
+     07/01/2024          103-0633              SB 02862             BD HIGHER ED-IN-DEMAND JOBS
+     07/01/2024          103-0636              SB 03165             RECYCLING NEEDS ASSESSMENT
+     07/01/2024          103-0638              SB 03175             HIGHWAY NOISE SUPPRESSION
+     07/01/2024          103-0639              SB 03414             INS-CONTINUOUS GLUCOSE MONITOR
+     07/01/2024          103-0640              SB 03451             RAIL SAFETY RECOMMENDATIONS
+     07/01/2024          103-0641              SB 03473             SCH CD-DIABETES INFORMATION
+     07/01/2024          103-0642              SB 03475             HOTEL TX-DEPOSITS
+     07/01/2024          103-0643              SB 03476             USE/OCC TX-MEALS
+     07/01/2024          103-0644              SB 03606             SCH CD-SPECIAL ED-SEPARATE SCH
+     07/01/2024          103-0645              SB 03648             COMMUNITY EM SERVICES&SUPPORT
+     07/01/2024          103-0646              SB 03679             BUSINESS IMPROVEMENT DISTRICTS
+     07/02/2024          103-0647              HB 05290             HAZARDOUS SUBSTANCES COUNCIL
+     07/18/2024          103-0651              SB 01289             INS-DENTAL CARE/REIMBURSEMENT
+     07/19/2024          103-0652              HB 00340             EDUCATION-TECH
+     07/19/2024          103-0653              HB 01672             STATE GOVERNMENT-TECH
+     07/19/2024          103-0655              HB 02232             PROP TX-REISSUE DECISIONS
+10/19/2026                               Legislative Information System                          11:07:21 AM
+Page: 13                                    103rd General Assembly
+                                          Public Acts by Effective Date
+
+    Effective Date   Public Act Number        Bill Number           Description
+     07/19/2024          103-0657              HB 03241             DISCRIMINATORY SENTENCING
+     07/19/2024          103-0658              HB 03886             IDPH-PUBLIC HEALTH EMERGENCIES
+     07/19/2024          103-0668              HB 04264             MENSTRUAL PRODUCT-DONATIONS
+     07/19/2024          103-0676              HB 04581             SCH CD-SPEC ED-RESIDENT DIST
+     07/19/2024          103-0679              HB 04661             PUBLIC UTILITY-INFRASTRUCTURE
+     07/19/2024          103-0685              HB 05022             APRN PSYCHIATRIC VISITS
+     07/19/2024          103-0687              HB 05059             PRE-LICENSE DENTAL PRACTICE
+     07/19/2024          103-0690              HB 05094             DIRECT CARE EXPANSION ACT
+     07/19/2024          103-0692              HB 05104             PEN CD-CHI POLICE-COVID-19
+     07/19/2024          103-0695              HB 05218             CNA EXAM IN SPANISH
+     07/19/2024          103-0698              HB 05247             QUICK-TAKE-CITY OF ELMHURST
+     07/19/2024          103-0699              HB 05256             PERSONNEL-AUTISM PREFERENCE
+     07/19/2024          103-0704              HB 05296             DNR-MONARCH ACT
+     07/19/2024          103-0705              HB 05317             DENTAL CARE-ELECTRONIC BILLING
+     07/19/2024          103-0712              HB 05412             REV AND MICRO-REPORTS
+     07/19/2024          103-0713              HB 05418             SCH CONST-MAINTENANCE GRANTS
+     07/19/2024          103-0718              HB 05493             INSURANCE-VARIOUS
+     07/30/2024          103-0721              SB 03646             CHILD LABOR LAW OF 2024
+     08/01/2024          103-0472              SB 00090             EDUCATION-HARASSMENT
+     08/02/2024          103-0723              SB 03762             LANGUAGE EQUITY AND ACCESS ACT
+     08/02/2024          103-0729              HB 04813             DOIT-ACCESSIBILITY STANDARDS
+     08/02/2024          103-0731              HB 04863             DPT MIL AFF LAND CONVEYANCE
+     08/02/2024          103-0732              HB 04874             CONTROL SUB-OPIOIDS-COMPLIANCE
+     08/02/2024          103-0738              HB 04939             STATE LIBRARY-UNIVERSITIES
+     08/02/2024          103-0741              HB 04993             VITAL RECORDS-DEATH NOTICE
+     08/02/2024          103-0742              HB 05232             DCEO-DISPARITY STUDY
+     08/02/2024          103-0743              HB 05250             SCH CD-ACCELERATED PLACEMENT
+     08/02/2024          103-0748              SB 00086             HIGHER ED-COSIGNER LOANS
+     08/02/2024          103-0751              SB 00773             REGULATION-TECH
+     08/02/2024          103-0753              SB 02573             INS-CANCER COVERAGE/WIGS
+     08/02/2024          103-0755              SB 02626             CRIM ID ACT-EXPUNGEMENT FILING
+     08/02/2024          103-0757              SB 02660             MASSAGE THERAPY-MISCONDUCT
+     08/02/2024          103-0759              SB 02675             SCH CONSTRUCT-EARLY CHLD GRANT
+     08/02/2024          103-0768              SB 02976             HISTORIC PRESERVATION BOARD
+     08/02/2024          103-0769              SB 02979             BIPA-PROCEDURE-DAMAGES
+     08/02/2024          103-0772              SB 03077             FOOD INFRASTRUCTURE-GRANT
+     08/02/2024          103-0773              SB 03091             IDNR-LAND TRANSFER-WILL CO
+     08/02/2024          103-0774              SB 03110             SCH CD-REGIONAL BOARD VACANCY
+     08/02/2024          103-0775              SB 03111             ASSISTED LIVING-LICENSE RENEW
+     08/02/2024          103-0777              SB 03130             INSURANCE-VARIOUS
+     08/02/2024          103-0778              SB 03133             EDUCATION SAVINGS PROGRAMS
+     08/02/2024          103-0779              SB 03134             EMS-STATEWIDE SUSPENSION
+     08/02/2024          103-0780              SB 03156             SCH CD-VARIOUS
+     08/05/2024          103-0781              HB 03144             DCEO-CHAMBER OF COMMERCE
+     08/06/2024          103-0782              SB 02803             IL ID CARD-FEDERAL PRISONERS
+     08/07/2024          103-0784              HB 00581             REGULATION-TECH
+     08/07/2024          103-0786              HB 05239             REPRODUCTIVE HEALTH-INTERSTATE
+     08/09/2024          103-0790              HB 00305             EDUCATION-TECH
+     08/09/2024          103-0791              HB 00478             LOCAL GOVERNMENT-TECH
+     08/09/2024          103-0793              HB 01377             PROP TX-NEW RESIDENTIAL
+     08/09/2024          103-0795              HB 01855             ILLINOIS FORESTRY FIX
+     08/09/2024          103-0807              HB 04179             EMERGENCY SERVICE DIST-VARIOUS
+     08/09/2024          103-0810              HB 04219             SCH CD-FENTANYL EDUCATION
+10/19/2026                               Legislative Information System                        11:07:21 AM
+Page: 21                                    103rd General Assembly
+                                          Public Acts by Effective Date
+
+    Effective Date   Public Act Number        Bill Number           Description
+     01/01/2025          103-1037              SB 03713             CRIME VICTIMS COMP ACT
+     01/01/2025          103-1038              SB 03716             LAKE MICH MONITORING-REPORTING
+     01/01/2025          103-1039              SB 03740             REAL ESTATE LICENSING-VARIOUS
+     01/01/2025          103-1041              SB 03751             EQUITABLE HEALTH OUTCOMES ACT
+     01/01/2025          103-1042              SB 03753             MHDD CD-PROGRESSIVE SANCTIONS
+     01/01/2025          103-1043              SB 03763             REPEAL REYES SYN REPORTING ACT
+     01/01/2025          103-1044              SB 03767             DFPR-LICENSE ENDORSEMENTS
+     01/01/2025          103-1045              SB 03768             SCH CD-SPECIAL ED-DEAF-BLIND
+     01/01/2025          103-1046              SB 03771             HIGHER ED-EXONERATED GRANTS
+     01/01/2025          103-1047              SB 03775             VEH CD-VARIOUS
+     01/01/2025          103-1048              SB 03779             SOCIAL WORK-OPIOID ANTAGONIST
+     01/01/2025          103-1050              SB 03793             COMMUNITY ACTION BOARD-MEMBERS
+     01/01/2025          103-1051              SB 03807             BUILD ILLINOIS ACT-LOAN LIMIT
+     01/01/2025          103-1057              SB 00688             LOCAL GOVERNMENT-TECH
+     01/21/2025          103-1060              HB 00793             STATE GOVERNMENT-TECH
+     02/05/2025          103-1061              HB 04781             DCFS-KINSHIP IN DEMAND
+     02/07/2025          103-1062              HB 02840             DESIGNATIONS-NUT-WALNUT
+     02/07/2025          103-1064              HB 05373             CONT SUB-CHRONIC PAIN TREATMEN
+     02/20/2025          103-1066              HB 00587             REGULATION-TECH
+     03/01/2025          103-1063              HB 05164             NAME CHANGE-PUB CHANGES-FEES
+     03/21/2025          103-1068              HB 00817             STATE GOVERNMENT-TECH
+     03/21/2025          103-1070              HB 04224             LIBRARY-BOND PERCENTAGE
+     03/21/2025          103-1074              HB 04828             ISOLATED CONFINEMENT RESTRICT
+     03/21/2025          103-1075              HB 04907             REPEAL REYES SYN REPORTING ACT
+     03/21/2025          103-1076              SB 00457             EDUCATION-TECH
+     03/21/2025          103-1078              SB 00867             STATE GOVERNMENT-TECH
+     03/21/2025          103-1080              SB 00952             CIVIL LAW-TECH
+     03/21/2025          103-1081              SB 02655             MEDICAID EXPANSION TASK FORCE
+     03/21/2025          103-1082              SB 03180             CHILD PERFORMERS-HOUR REQS
+     05/11/2025          103-1065              HB 04144             PUBLIC WATER SUPPLY DISRUPT
+     06/01/2025          103-0771              SB 02987             SCH CD-BOARD MEMBER TRAINING
+     07/01/2025          103-0304              HB 02297             GENDER-INCLUSIVE DATA REPORTS
+     07/01/2025          103-0429              HB 02189             ACCESS TO AFFORD INSULIN ACT
+     07/01/2025          103-0682              HB 04727             VITAL RECORDS-BIRTH RECORD
+     07/01/2025          103-0837              HB 04895             SCH CD-CLIMATE CHANGE EDUC
+     07/01/2025          103-0844              HB 05000             ASSISTED LIVING CATHETER CARE
+     07/01/2025          103-0845              HB 05028             LABOR-OSHA-OPIOID GUIDANCE
+     07/01/2025          103-0948              SB 03182             BIRTH CERTIFICATE-STILLBIRTH
+     07/01/2025          103-1056              HB 05172             ADMIN HEARINGS-INTERPRETERS
+     07/01/2025          103-1071              HB 04410             CRIMINAL-PROSTITUTION
+     01/01/2026          103-0659              HB 04055             PRIOR AUTHORIZATION-EMERGENCY
+     01/01/2026          103-0701              HB 05282             INS CD-MISCARRIAGE/STILLBIRTH
+     01/01/2026          103-0703              HB 05295             INS-HORMONE THERAPY-MENOPAUSE
+     01/01/2026          103-0747              SB 00056             INS-MEDICARE ENROLLMENT PERIOD
+     01/01/2026          103-0804              HB 03773             LIMIT PREDICTIVE ANALYTICS USE
+     01/01/2026          103-0808              HB 04180             INSURANCE-DIAGNOSTIC MAMMOGRAM
+     01/01/2026          103-1031              SB 03652             DOMESTIC VIOLENCE-REMEDIES
+     01/01/2026          103-1067              HB 00297             EDUCATION-TECH
+     01/01/2026          103-1069              HB 02474             DAY CARE HOME CAPACITY
+     01/01/2026          103-1072              HB 04412             CHILD CARE-BACKGROUND CHECK
+     01/01/2026          103-1073              HB 04439             ST AGENCY WEBSITE COOKIES
+     01/01/2026          103-1077              SB 00727             HEALTH-TECH
+     01/01/2026          103-1079              SB 00899             TRANSPORTATION-TECH
+10/19/2026                               Legislative Information System                        11:07:21 AM
+Page: 22                                    103rd General Assembly
+                                          Public Acts by Effective Date
+
+    Effective Date   Public Act Number        Bill Number           Description
+     07/01/2026          103-0594              SB 00001             CHILDHOOD EDUCATION-TECH
+

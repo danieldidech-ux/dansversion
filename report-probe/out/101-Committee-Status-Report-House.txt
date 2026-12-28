@@ -1,0 +1,276 @@
+361
+04/07/2021                                                     Legislative Information System                                                       8:52:52
+                                                                  101st General Assembly
+Page: 001
+                                                                   All Chamber Members
+
+House - Adoption & Child Welfare
+
+                                                                                                Committee
+Sponsor           Bill Number              Description                Date In   Date Out        Recommendation    Vote          Last Action       Chamber
+Mah               HJR 00024        CITIZENSHIP-U.S. ADOPTEES          2/13/19    2/19/19         RECMNDS BE AD    013-000-000   ADOPT BOTH HSES      H
+Fine              SB 00191         JUV CT-FAMILY SUPPORT PROGRAM      4/9/19     5/7/19          DP AMD-SHRT D    013-000-000   PA                   S
+Morrison          SB 00193         JUV CT-DURATION OF WARDSHIP        4/9/19     5/7/19          DP AMD-SHRT D    013-000-000   PA                   S
+Villa             HR 00248         TRAUMA-INFORMED AWARENESS DAY      4/9/19     4/30/19         RECMNDS BE AD    013-000-000   RESO ADOPTED         H
+Flowers           HR 00362         FAMILY FIRST PREVENTION ACT        5/14/19    5/16/19         RECMNDS BE AD    010-000-000   RESO ADOPTED         H
+Link              SB 00391         MED ASSISTANCE-MENTAL HEALTH       4/30/19    5/10/19         TO RULES/19(A)   Rules         PA                   S
+Feigenholtz       HR 00422         AUDIT-DCFS                         5/29/19    5/30/19         RECMNDS BE AD    009-000-000   SESS SINE DIE        H
+McCombie          HR 00686         CHILD ABUSE PREVENTION MONTH       2/25/20    3/3/20          RECMNDS BE AD    014-000-000   SESS SINE DIE        H
+Ammons            HR 00695         PRESERVE AFRICAN AM. FAMILY        2/25/20    3/3/20          RECMNDS BE AD    013-000-000   SESS SINE DIE        H
+Sommer            HR 00740         BEST PRACTICES-PREVENT ABUSE       2/25/20    3/3/20          RECMNDS BE AD    014-000-000   SESS SINE DIE        H
+Kifowit           HB 00831         CHILD ABUSE REPORTS-DPH-DHFS       2/5/19     2/13/19         DP SHORT DBAT    012-000-000   PA                   H
+Gong-Gershowitz   HB 00836         GUARDIANS-MINOR:NON-US PARENT      2/5/19     2/13/19         DP SHORT DBAT    012-000-000   PA                   H
+Welch             HB 00909         CHILDREN'S ADVOCACY-INTERVIEW      2/5/19     2/19/19         DP SHORT DBAT    013-000-000   PA                   H
+Fine              SB 01116         JUV CT-APPLICABILITY               4/24/19    4/30/19         DP SHORT DBAT    013-000-000   PA                   S
+Morrison          SB 01239         ANCRA-CRIM INVESTIGATIONS          4/9/19     4/30/19         DP SHORT DBAT    013-000-000   PA                   S
+Scherer           HB 01551         JUV CT-FAMILY SUPPORT PROGRAM      2/13/19    2/19/19         DP SHORT DBAT    013-000-000   PA                   H
+Gong-Gershowitz   HB 01553         JUV CT-SPECIAL IMMIGRANT MINOR     2/13/19    3/12/19         DP AMD-SHRT D    011-001-000   PA                   H
+Rezin             SB 01568         CORONER-SUDDEN INFANT DEATH        4/30/19    5/7/19          DP SHORT DBAT    013-000-000   PA                   S
+Peters            SB 01743         DCFS-FOSTER CARE SURVEY            4/9/19     5/7/19          DP SHORT DBAT    013-000-000   PA                   S
+Morrison          SB 01778         ANCRA-MANDATED REPORTERS           4/30/19    5/7/19          DP AMD-SHRT D    008-004-001   PA                   S
+Castro            SB 01797         CHILD WELFARE WORKFORCE            4/9/19     4/30/19         DP SHORT DBAT    013-000-000   PA                   S
+Wheeler           HB 02140         SPERM BANK-DONOR RECORDS           2/19/19    3/29/19         TO RULES/19(A)   Rules         SESS SINE DIE        H
+Feigenholtz       HB 02153         ADOPTION ADVISORY COUNCIL          2/19/19    3/12/19         DP SHORT DBAT    012-000-000   SESS SINE DIE        H
+Sosnowski         HB 02335         ADOPTION ACT-FINAL ORDER-DCFS      2/26/19    3/29/19         TO RULES/19(A)   Rules         SESS SINE DIE        H
+Flowers           HB 02432         FOSTER CHILD-PSYCH DRUGS           2/18/20    6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+Feigenholtz       HB 02571         RESIDENTIAL TREATMENT-MINORS       2/26/19    3/12/19         DP AMD-SHRT D    012-000-000   PA                   H
+Ramirez           HB 02723         CHILD WELFARE WORKFORCE            2/26/19    3/12/19         DP SHORT DBAT    012-000-000   PA                   H
+Welter            HB 03153         DCFS-LOCKED SUGGESTION BOXES       3/5/19     3/12/19         DP SHORT DBAT    012-000-000   SESS SINE DIE        H
+Feigenholtz       HB 03587         ADOPTION-POST-PLACEMENT            3/5/19     3/12/19         DP SHORT DBAT    013-000-000   PA                   H
+Scherer           HB 03959         CHILD PROTECTIVE INVESTIGATOR      1/28/20    2/4/20          DP SHORT DBAT    012-000-000   SESS SINE DIE        H
+Scherer           HB 03969         DCFS-MECHANICAL RESTRAINTS         1/28/20    6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+Kifowit           HB 04672         DCFS-FOSTER YOUTH-TRAVEL BAG       3/3/20     6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+Mazzochi          HB 04769         DCFS-VITAMIN K SHOTS               3/12/20    6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+Parkhurst         HB 04803         DCFS-YOUTH IN CARE-EDUCATION       2/25/20    6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+Kifowit           HB 04880         DCFS-MECHANICAL RESTRAINTS         3/3/20     6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+Kifowit           HB 04940         FOSTER KID-NEW PLACEMENT LIMIT     3/3/20     6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+Stuart            HB 05171         DCFS-FUNERAL/BURIAL COVERAGE       3/12/20    6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+Weber             HB 05281         DCFS-ANCRA-AJ'S LAW                3/12/20    6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+Mah               HB 05338         DAY CARE-CLOSURE NOTICE            3/12/20    6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+04/07/2021                                                              Legislative Information System   8:52:52
+                                                                           101st General Assembly
+Page: 002
+                                                                            All Chamber Members
+
+House - Adoption & Child Welfare
+BILLS REMAINING IN COMMITTEE:
+        ON INTERIM STUDY CALENDAR                                 0
+        OTHER                                                     0
+                                                           Total: 0
+BILLS RECALLED FROM COMMITTEE:
+      BILLS RECALLED FROM COMMITTEE                               13
+                                                           Total: 13
+BILLS ACTED UPON BY COMMITTEE:
+      COMM BILL DP                                                 0
+      COMM BILL DPA                                                0
+      MTN DISCHRG COM                                              0
+      DO PASS STD DBT                                              0
+      DP AMND/ST DBT                                               0
+      DP SHORT DBATE                                               14
+      DP AMD-SHRT DBT                                              5
+      BE ADOPT                                                     0
+      BE ADOPT AMND                                                0
+      BE ADPT-ST DBT                                               0
+      ADPT AMD-ST DBT                                              0
+      RECMNDS BE ADPT                                              7
+      RCMNDS ADPT AMD                                              0
+      RECDS BE ADT L                                               0
+      RCMDS ADPT LOST                                              0
+      RCMD ADP SH DBT                                              0
+      ADPT AMD-SH DBT                                              0
+      APROVE CONSIDTN                                              0
+      NOT APRV CONSID                                              0
+      APRV CONSIDRTN                                               0
+      APROVE CONSIDTN                                              0
+      RECMDS BE ADOPT                                              0
+      RCMDS ADPT-LOST                                              0
+      RECMDS BE ADOPT                                              0
+      RECMDS BE ADOPT                                              0
+      RUL REFER FLOOR                                              0
+      RECMDS BE ADOPT                                              0
+      RECMDS BE ADOPT                                              0
+      RCMDS ADPT LOST                                              0
+      RCMDS NOT ADOPT                                              0
+                                                            Total: 26
+                                    Total Bills sent to Committee: 39
+04/07/2021                                                   Legislative Information System                                                          8:52:52
+                                                                101st General Assembly
+Page: 181
+                                                                 All Chamber Members
+
+
+
+House - Rules
+
+                                                                                              Committee
+Sponsor            Bill Number           Description                Date In   Date Out        Recommendation   Vote              Last Action       Chamber
+Harmon             SJR 00001     INCOME TAX RATE AMEND-ARGUMEN      5/22/20    5/22/20         APROVE CONSI    003-000-000       RESO ADOPTED         H
+Harmon             SJRCA00001    CONAMEND-INCOME TAX RATES          5/2/19     5/7/19          ASSIGN TO COM   Revenue & Fina    ADOPT BOTH HSES      S
+Castro             SJR 00001     SGT MARCOS GUDINO BRIDGE           4/30/19    5/7/19          ASSIGN TO COM   Transportation: R ADOPT BOTH HSES      S
+Thapedi            HJR 00001     CYBERSECURITY TSK FORCE-EXTEND     1/10/19    2/13/19         ASSIGN TO COM   Cybersecurity, D  RESO ADOPT AMND      H
+Lightford          SB 00001      MINIMUM WAGE/INCOME TAX CREDIT     2/7/19     2/7/19          ASSIGN TO COM   Labor & Commer    PA                   S
+Flowers            HJR 00002     RETURN IL TO PROSPERITY COMMN      7/2/19                                                       SESS SINE DIE        H
+McSweeney          HJRCA00002    CON AMEND-REVENUE BILLS            1/10/19                                                      SESS SINE DIE        H
+Bush               SJR 00002     DYSLEXIA AWARENESS WEEK            5/2/19      5/7/19        ASSIGN TO COM    Human Services    ADOPT BOTH HSES      S
+McSweeney          HJRCA00003    CON AMEND-TERM LIMITS              1/10/19                                                      SESS SINE DIE        H
+Ford               HJR 00003     PROPERTY TASK FORCE                7/2/19                                                       SESS SINE DIE        H
+Evans              HJR 00004     NCI DESIGNATION-SUPPORT            1/10/19     2/13/19       ASSIGN TO COM    Human Services    RESO ADOPTED         H
+McSweeney          HJRCA00004    CON AMEND-ABOLISH LT GOVERNOR      1/10/19                                                      SESS SINE DIE        H
+Schimpf            SJR 00004     EXTEND SW CONNECTOR TASK FORCE     4/30/19     5/7/19        ASSIGN TO COM    Transportation: R ADOPT BOTH HSES      S
+Greenwood          HB 00004      MEDICAID-DOULA SERVICES            6/23/20                                                      SESS SINE DIE        H
+McSweeney          HJRCA00005    CON AMEND-ABOLISH LT GOVERNOR      1/10/19                                                      SESS SINE DIE        H
+Hoffman            HJR 00005     LEVEE & FLOODPLAIN TASK FORCE      7/2/19                                                       SESS SINE DIE        H
+Flowers            HR 00005      OPPOSE RACIST IDEOLOGY             1/10/19     2/13/19       ASSIGN TO COM    State Governmen RESO ADOPTED           H
+Reick              HJR 00006     COMMISSION ON FISCAL REFORM        7/2/19                                                       SESS SINE DIE        H
+Bennett            HJRCA00006    CON AMEND-TERM LIMITS              1/18/19                                                      SESS SINE DIE        H
+Rose               SJR 00006     AGENT BENSYL MEMORIAL HIGHWAY      6/23/20                                                      SESS SINE DIE        S
+Flowers            HR 00006      SOCIAL SECURITY WEP-ELIMINATE      1/10/19     2/13/19       ASSIGN TO COM    Personnel & Pens RESO ADOPTED          H
+Flowers            HB 00006      IDPH-WOMEN'S HEALTH CLINICS        6/23/20                                                      SESS SINE DIE        H
+Wehrli             HJRCA00007    CONAMEND-BALANCED BUDGET           1/18/19                                                      SESS SINE DIE        H
+McSweeney          HJR 00007     ISP-FORENSIC SERVICES-AUDIT        1/29/19     2/13/19       ASSIGN TO COM    State Governmen ADOPT BOTH HSES        H
+Flowers            HB 00007      MEDICAID-DOULA-MIDWIFE SERVICE     6/23/20                                                      SESS SINE DIE        H
+Flowers            HR 00007      ENVIRONMENTAL JUSTICE AGENDA       1/10/19     2/13/19       ASSIGN TO COM    Energy & Enviro RESO ADOPTED           H
+Batinick           HJR 00008     IDOT-INTERSTATE PROJECT AUTH       7/2/19                                                       SESS SINE DIE        H
+Wehrli             HJRCA00008    GA MEMBERS-TERM LIMITS             1/18/19                                                      SESS SINE DIE        H
+Flowers            HB 00008      MEDICARE FOR ALL HEALTH CARE       6/23/20                                                      SESS SINE DIE        H
+Wehrli             HJRCA00009    CON AMEND-REDISTRICTING            1/18/19                                                      SESS SINE DIE        H
+Hernandez, Elizabe HJR 00009     MEDIA LITERACY TASK FORCE          7/2/19                                                       SESS SINE DIE        H
+Manar              SJR 00009     CPL. HEINEMEIER HIGHWAY            5/30/19     5/30/19       ASSIGN TO COM    Transportation: R ADOPT BOTH HSES      S
+Flowers            HB 00009      PAID FAMILY LEAVE ACT              6/23/20                                                      SESS SINE DIE        H
+Flowers            HR 00009      REINSTATE-INDIGENT BURIALS         7/2/19                                                       SESS SINE DIE        H
+Bennett            SB 00009      COAL ASH POLLUTION PREVENTION      5/9/19      5/14/19       ASSIGN TO COM    Energy & Enviro PA                     S
+Bennett            HJR 00010     BILL CAMPBELL MEM. HIGHWAY         7/2/19                                                       SESS SINE DIE        H
+Durkin             HJRCA00010    CONAMEND-LEGISLATIVE REDISTRCT     1/18/19                                                      SESS SINE DIE        H
+Manar              SB 00010      PARAPROFESSIONAL EDUCATOR          6/28/19     10/21/19      APROVE CONSI     004-000-000       PA                   S
+Stuart             HR 00010      STATE BOARD OF ED-NO EDTPA         1/10/19     2/13/19       ASSIGN TO COM    Elem Sec Ed: Adm RESO ADOPTED          H
+Flowers            HB 00010      PHARMACY-PRESCRIPTION LIMITS       3/29/19                                                      SESS SINE DIE        H
+04/07/2021                                                Legislative Information System                                                             8:52:52
+                                                             101st General Assembly
+Page: 182
+                                                              All Chamber Members
+
+House - Rules
+
+                                                                                           Committee
+Sponsor         Bill Number           Description                Date In   Date Out        Recommendation   Vote                 Last Action       Chamber
+Bennett         HJRCA00011    CONAMEND-BALANCED BUDGET           1/22/19                                                         SESS SINE DIE        H
+Hoffman         HJR 00011     LEVEE & FLOODPLAIN TASK FORCE      7/2/19                                                          SESS SINE DIE        H
+Flowers         HB 00011      BIOLOGICAL SPECIMEN-GUARDIAN       3/29/19                                                         SESS SINE DIE        H
+Stuart          HR 00011      DYSTONIA AWARENESS MONTH           1/10/19     2/13/19       ASSIGN TO COM    Human Services       RESO ADOPTED         H
+Wehrli          HJR 00012     AUDITOR GENERAL-REMOVAL            7/2/19                                                          SESS SINE DIE        H
+Butler          HJRCA00012    LEGISLATURE-OFFICER LIMITS         1/28/19                                                         SESS SINE DIE        H
+Bennett         HR 00012      VICTIMS OF COMMUNISM DAY           1/10/19     2/13/19       ASSIGN TO COM    State Governmen      RESO ADOPTED         H
+Flowers         HB 00012      $ISBE-AUTISM PROGRAMS              6/23/20                                                         SESS SINE DIE        H
+Caulkins        HJRCA00013    CON AMEND-GA TERM LIMITS           1/29/19                                                         SESS SINE DIE        H
+Bennett         HJR 00013     SCHOOL CAMERAS TASK FORCE          7/2/19                                                          SESS SINE DIE        H
+Crowe           SJR 00013     ELDER ABUSE TASK FORCE             5/2/19      5/7/19        ASSIGN TO COM    Human Services       ADOPT BOTH HSES      S
+Martinez        SJR 00014     HOME BIRTH CRISIS COMMITTEE        3/14/19     3/26/19       ASSIGN TO COM    Health Care Lice     ADOPT BOTH HSES      S
+Connor          HJR 00014     TROOPER WARNER MEMORIAL WAY        1/29/19     2/13/19       ASSIGN TO COM    Transportation: R    SESS SINE DIE        H
+Skillicorn      HJRCA00014    RETIREMENT INCOME TAXATION         1/29/19                                                         SESS SINE DIE        H
+Flowers         HB 00014      SEXUAL ASSAULT EVIDNC TRACKING     3/29/19                                                         SESS SINE DIE        H
+Flowers         HR 00014      NEW NATL INFRASTRUCTURE BANK       1/10/19     2/13/19       ASSIGN TO COM    Financial Institu    RESO ADOPTED         H
+Spain           HJRCA00015    CON AMEND-REDISTRICTING            1/29/19                                                         SESS SINE DIE        H
+Murphy          HJR 00015     VIETNAM VETS RECOGNITION DAY       1/29/19     2/13/19       ASSIGN TO COM    Veterans' Affairs    ADOPT BOTH HSES      H
+Flowers         HB 00015      CRIM CD-CIVIL RIGHTS VIOLATION     6/23/20                                                         SESS SINE DIE        H
+Murphy          HJR 00016     STATE HEALTH CLINIC-TASK FORCE     1/29/19     2/13/19       ASSIGN TO COM    State Governmen      ADOPT BOTH HSES      H
+Miller          HJRCA00016    CON AMEND-GA TERM LIMITS           2/1/19                                                          SESS SINE DIE        H
+Hunter          SJR 00016     BLACK HIV/AIDS AWARENESS DAY       5/17/19     5/23/19       ASSIGN TO COM    Human Services       ADOPT BOTH HSES      S
+Flowers         HB 00016      SCH CD-CHI-SAFE PASSAGE ROUTE      3/29/19                                                         SESS SINE DIE        H
+Link            SJR 00017     APPOINT LEGISLATIVE INSP GEN       2/7/19      2/7/19        ASSIGN TO COM    Executive            ADOPT BOTH HSES      S
+Windhorst       HJRCA00017    CON AMEND-GA TERM LIMITS           2/5/19                                                          SESS SINE DIE        H
+Morgan          HJR 00017     TROOPER LAMBERT MEMORIAL HGHW      1/29/19     2/13/19       ASSIGN TO COM    Transportation: R    ADOPT BOTH HSES      H
+Flowers         HB 00017      $ISBE-TRANSPORTATION               7/2/19                                                          SESS SINE DIE        H
+Thapedi         HJR 00018     EXTEND-TRADE POLICY TASK FORCE     1/29/19     2/13/19       ASSIGN TO COM    International Trad   ADOPT BOTH HSES      H
+Windhorst       HJRCA00018    CON AMEND-EXEC TERM LIMITS         2/5/19                                                          SESS SINE DIE        H
+Syverson        SJR 00018     AUTO DIALING TASK FORCE            7/2/19                                                          SESS SINE DIE        S
+Brady           HR 00018      MENNONITE COLLEGE NURSING DAY      1/10/19     2/13/19       ASSIGN TO COM Higher Educatio         RESO ADOPTED         H
+Harris          HJR 00019     JOINT SESSION-BUDGET MESSAGE       1/28/19     1/28/19       RECMNDS BE AD 005-000-000             ADOPT BOTH HSES      H
+Skillicorn      HJRCA00019    CONAMEND-REPEAL PENSION RIGHTS     2/13/19                                                         SESS SINE DIE        H
+Flowers         HB 00019      COMMUNITY BANK OF IL ACT           6/23/20                                                         SESS SINE DIE        H
+Bailey          HJR 00020     US CONST-ART V-APPLICATION         7/2/19                                                          SESS SINE DIE        H
+Sosnowski       HJRCA00020    CONAMEND-REPEAL PENSION RIGHTS     2/13/19                                                         SESS SINE DIE        H
+Flowers         HB 00020      MIN WAGE-$15 PER HOUR              3/29/19                                                         SESS SINE DIE        H
+Bennett         HR 00020      RESTITUTION TO VICTIM FIRST        1/10/19     2/13/19       ASSIGN TO COM    Judiciary - Crimin   RESO ADOPTED         H
+Mazzochi        HJRCA00021    CONAMEND-PENSION RIGHTS            2/13/19                                                         SESS SINE DIE        H
+Bourne          HJR 00021     SGT. GREGORY MEMORIAL RD.          2/5/19      2/13/19       ASSIGN TO COM    Transportation: R    ADOPT BOTH HSES      H
+Tracy           SJR 00021     CHILDREN WITH DISABILITIES         4/30/19     5/7/19        ASSIGN TO COM    Elem Sec Ed: Sch     ADOPT BOTH HSES      S
+Flowers         HB 00021      COMPLAINTS AGAINST POLICE          3/29/19                                                         SESS SINE DIE        H
+04/07/2021                                                    Legislative Information System                                                       8:52:52
+                                                                 101st General Assembly
+Page: 359
+                                                                  All Chamber Members
+
+
+
+House - Veterans' Affairs
+
+                                                                                               Committee
+Sponsor            Bill Number          Description                  Date In   Date Out        Recommendation    Vote          Last Action       Chamber
+Murphy             HJR 00015     VIETNAM VETS RECOGNITION DAY        2/13/19    2/26/19         RECMNDS BE AD    011-000-000   ADOPT BOTH HSES      H
+Manar              SJR 00050     MEDAL OF HONOR-STATE FUNERAL        3/17/20    6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        S
+McDermed           HR 00060      AGENT ORANGE-VETS                   2/13/19    2/26/19         RECMNDS BE AD    010-000-000   RESO ADOPTED         H
+Kifowit            HJR 00084     VETERANS-DENTAL CARE                1/28/20    2/4/20          RECMNDS BE AD    015-000-000   SESS SINE DIE        H
+Kifowit            HJR 00092     VETERANS-NO CO-PAY                  1/28/20    2/4/20          RECMNDS BE AD    015-000-000   SESS SINE DIE        H
+Halpin             HR 00168      VETERAN SUICIDE-OAK RIDGE           3/12/19    3/19/19         RECMNDS BE AD    013-000-000   RESO ADOPTED         H
+Gabel              HR 00391      VET CENTER WEEK                     5/23/19    5/24/19         RECMNDS BE AD    010-000-000   RESO ADOPTED         H
+LaPointe           HR 00680      LOCATE AND RETURN IL MIA            2/25/20    6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+Swanson            HB 00835      HONOR AND REMEMBER FLAG             2/5/19     3/19/19         DP AMD-SHRT D    012-000-000   SESS SINE DIE        H
+Weaver             SB 01007      COUNTIES-DOCUMENTS-MILITARY         4/30/19    5/7/19          DP SHORT DBAT    013-000-000   PA                   S
+Bennett            SB 01468      MILITARY DISCOUNT-DEPENDENTS        4/9/19     5/7/19          DP SHORT DBAT    012-000-000   PA                   S
+Kifowit            HB 02293      VEH CD-MARINE CORPS PLATES          2/19/19    2/26/19         DP SHORT DBAT    011-000-000   PA                   H
+Welch              HB 02803      HIGHER ED VETERANS SERVICE ACT      2/26/19    3/29/19         TO RULES/19(A)   Rules         SESS SINE DIE        H
+Mason              HB 03017      VETERANS CYBER ACADEMY PILOT        2/26/19    3/29/19         TO RULES/19(A)   Rules         SESS SINE DIE        H
+Meyers-Martin      HB 03424      DEPT VET AFF-TASK FORCE             3/5/19     3/26/19         DP SHORT DBAT    013-000-000   SESS SINE DIE        H
+Manley             HB 03502      DEP VET AFF-JOB PREFERENCES         3/5/19     3/29/19         TO RULES/19(A)   Rules         TABLED               H
+Connor             HB 03508      DEPT VET AFF-TRANSITION             3/5/19     3/29/19         TO RULES/19(A)   Rules         SESS SINE DIE        H
+Kifowit            HB 03961      VETERANS' AILMENTS TASK FORCE       1/28/20    2/4/20          DP SHORT DBAT    014-000-000   SESS SINE DIE        H
+Kifowit            HB 04624      VETERANS-SUGGESTION BOX             3/3/20     6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+Mason              HB 04903      VETERANS BILL OF RIGHTS             3/12/20    6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+Mason              HB 04944      VETERAN BENEFIT-DISCHARGE TYPE      3/12/20    6/23/20         TO RULES/19(B)   Rules         SESS SINE DIE        H
+04/07/2021                                                              Legislative Information System   8:52:52
+                                                                           101st General Assembly
+Page: 360
+                                                                            All Chamber Members
+
+House - Veterans' Affairs
+BILLS REMAINING IN COMMITTEE:
+        ON INTERIM STUDY CALENDAR                                 0
+        OTHER                                                     0
+                                                           Total: 0
+BILLS RECALLED FROM COMMITTEE:
+      BILLS RECALLED FROM COMMITTEE                               9
+                                                           Total: 9
+BILLS ACTED UPON BY COMMITTEE:
+      COMM BILL DP                                                 0
+      COMM BILL DPA                                                0
+      MTN DISCHRG COM                                              0
+      DO PASS STD DBT                                              0
+      DP AMND/ST DBT                                               0
+      DP SHORT DBATE                                               5
+      DP AMD-SHRT DBT                                              1
+      BE ADOPT                                                     0
+      BE ADOPT AMND                                                0
+      BE ADPT-ST DBT                                               0
+      ADPT AMD-ST DBT                                              0
+      RECMNDS BE ADPT                                              6
+      RCMNDS ADPT AMD                                              0
+      RECDS BE ADT L                                               0
+      RCMDS ADPT LOST                                              0
+      RCMD ADP SH DBT                                              0
+      ADPT AMD-SH DBT                                              0
+      APROVE CONSIDTN                                              0
+      NOT APRV CONSID                                              0
+      APRV CONSIDRTN                                               0
+      APROVE CONSIDTN                                              0
+      RECMDS BE ADOPT                                              0
+      RCMDS ADPT-LOST                                              0
+      RECMDS BE ADOPT                                              0
+      RECMDS BE ADOPT                                              0
+      RUL REFER FLOOR                                              0
+      RECMDS BE ADOPT                                              0
+      RECMDS BE ADOPT                                              0
+      RCMDS ADPT LOST                                              0
+      RCMDS NOT ADOPT                                              0
+                                                            Total: 12
+                                    Total Bills sent to Committee: 21
+
