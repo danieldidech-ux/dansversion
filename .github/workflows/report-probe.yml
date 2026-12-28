@@ -1,25 +1,31 @@
-name: Study ILGA report formats
+name: Build saved reports on the test branch
 on:
   push:
     branches: ['review/native-reports']
-    paths: ['report-probe/probe.mjs','report-probe/list.json']
+    paths: ['scripts/refresh-reports.mjs','web/classic/report-parse.mjs','web/classic/report-store.mjs','web/classic/reports-data.mjs']
 permissions:
   contents: write
 concurrency:
   group: report-probe
+  cancel-in-progress: true
 jobs:
-  probe:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: sudo apt-get install -yq poppler-utils && node report-probe/probe.mjs
+      - run: sudo apt-get install -yq poppler-utils
+      - run: node scripts/refresh-reports.mjs
         env:
           NODE_EXTRA_CA_CERTS: sectigo-ovr40.pem
-      - run: |
+          REPORT_DATA_DIR: /tmp/report-data
+      - if: always()
+        run: |
+          mkdir -p report-review && cp report-refresh.json report-review/ && du -sh /tmp/report-data > report-review/size.txt && ls -S /tmp/report-data/files | wc -l >> report-review/size.txt
+          cp /tmp/report-data/manifest.json report-review/
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add report-probe/out && git commit -m "Report format samples" && git pull --rebase && git push
+          git add report-review && git commit -m "Test build of saved reports" && git pull --rebase && git push
