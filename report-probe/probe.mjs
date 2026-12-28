@@ -1,26 +1,14 @@
-// Test-branch helper: samples each public ILGA report so its layout can be studied.
-import {readFileSync,writeFileSync,mkdirSync,rmSync,statSync} from 'node:fs';
-import {execFileSync} from 'node:child_process';
-import {gzipSync} from 'node:zlib';
-const {previews,pdfs}=JSON.parse(readFileSync('report-probe/list.json','utf8')),out='report-probe/out/',base='https://www.ilga.gov';
-rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
-const get=(u,ms=60000)=>fetch(u,{signal:AbortSignal.timeout(ms),headers:{'user-agent':'DansVersion-ILGA-Feed/1.0',cookie:'ILGA.Web.GAId=18; ILGA.Web.GANum=104'}});
-const pool=async(list,n,work)=>{let k=0;await Promise.all(Array.from({length:n},async()=>{while(k<list.length){const i=k++;try{await work(list[i],i);}catch(e){console.log('fail',JSON.stringify(list[i]),String(e.cause||e));}}}));};
+// Test-branch helper: checks how ILGA's reports behave for earlier assemblies.
+import {writeFileSync,mkdirSync,rmSync} from 'node:fs';
+const out='report-probe/out/',base='https://www.ilga.gov';rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
 const rows=[];
-const dates=['04/11/2025','05/31/2025','08/15/2025','05/31/2026','04/16/2026','02/06/2026'];
-await pool(previews,3,async([t,k])=>{
- const tries=t==='cr'?['y=2','y=1']:dates.map(d=>'d='+d+(Number(k)>=22&&![24,25,26,27,31,32,33,34,37,38].includes(Number(k))?'&d2='+d:''));
- let best=null;
- for(const q of tries){const u=base+'/Reports/Preview?t='+t+'&k='+k+'&ga=18&'+q+'&h=X',s=Date.now(),r=await get(u),x=await r.text(),main=x.match(/<main[\s\S]*?<\/main>/i)?.[0]||x;
-  rows.push({t,k,q,status:r.status,bytes:x.length,links:(main.match(/BillStatus/gi)||[]).length,ms:Date.now()-s});
-  if(!best||main.length>best.length)best=main;}
- writeFileSync(out+t+'-'+k+'.html',best.slice(0,60000));
-});
-const info=[];
-await pool(pdfs,2,async(p,i)=>{
- const r=await get(base+encodeURI(p),240000),f='/tmp/r'+i+'.pdf';writeFileSync(f,Buffer.from(await r.arrayBuffer()));const s=Date.now();
- execFileSync('pdftotext',['-layout',f,f+'.txt']);const text=readFileSync(f+'.txt','utf8'),pages=text.split('\f');
- info.push({p,bytes:statSync(f).size,pages:pages.length-1,text:text.length,gz:gzipSync(text).length,ms:Date.now()-s});
- const mid=Math.floor(pages.length/2);writeFileSync(out+'pdf-'+i+'.txt',p+'\n'+pages.slice(0,3).join('\f')+'\n=====MIDDLE\n'+pages.slice(mid,mid+2).join('\f')+'\n=====END\n'+pages.slice(-3).join('\f'));
-});
-writeFileSync(out+'previews.json',JSON.stringify(rows));writeFileSync(out+'pdfs.json',JSON.stringify(info));
+const get=async(name,path,ga,id,max=90000)=>{const t=Date.now();try{const r=await fetch(base+path,{signal:AbortSignal.timeout(90000),headers:{'user-agent':'DansVersion-ILGA-Feed/1.0',cookie:'ILGA.Web.GAId='+id+'; ILGA.Web.GANum='+ga}});const x=await r.text(),m=x.match(/<main[\s\S]*?<\/main>/i)?.[0]||x;rows.push({name,path,ga,status:r.status,bytes:x.length,ms:Date.now()-t,links:(m.match(/BillStatus/gi)||[]).length,labels:[...new Set(m.match(/\d+(?:st|nd|rd|th) General Assembly/g))]});writeFileSync(out+name+'.html',m.slice(0,max));}catch(e){rows.push({name,path,ga,error:String(e.cause||e)});}};
+const jobs=[];
+for(const [ga,id] of [[104,18],[103,17],[102,16],[98,12],[93,3],[90,7],[85,2],[77,29]])jobs.push(['index-'+ga,'/Reports',ga,id,130000]);
+for(const [ga,id] of [[103,17],[98,12],[93,3],[90,7]]){jobs.push(['cr6-'+ga,'/Reports/Preview?t=cr&k=6&ga='+id+'&y=1&h=X',ga,id]);jobs.push(['cr16-'+ga,'/Reports/Preview?t=cr&k=16&ga='+id+'&y=1&h=X',ga,id]);}
+jobs.push(['dir3-103','/Reports/Preview?t=dir&k=3&ga=17&d=02/17/2023&h=X',103,17]);
+for(const [r,c] of [['CalendarConsentBillListRpt','H'],['RulesCommitteeRpt','H'],['RulesCommitteeRpt','S'],['CommitteeBillListRpt','H'],['CommitteeBillListRpt','S'],['SubCommitteeBillListReport','H'],['SubCommitteeBillListReport','S']]){jobs.push([r+c+'-104','/reports/inquiry?Report='+r+'&ChamberID='+c,104,18]);jobs.push([r+c+'-103','/reports/inquiry?Report='+r+'&ChamberID='+c,103,17]);}
+jobs.push(['SponsorS-104','/reports/inquiry?Report=SponsorBillListRpt&ChamberID=S',104,18]);jobs.push(['SponsorS-103','/reports/inquiry?Report=SponsorBillListRpt&ChamberID=S',103,17]);
+for(const p of ['103MemberVotes.csv','102MemberVotes.csv'])jobs.push(['votes-'+p,'/documents/reports/static/'+p,103,17,2000]);
+let k=0;await Promise.all(Array.from({length:3},async()=>{while(k<jobs.length)await get(...jobs[k++]);}));
+writeFileSync(out+'rows.json',JSON.stringify(rows,null,1));
