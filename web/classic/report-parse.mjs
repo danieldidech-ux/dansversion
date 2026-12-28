@@ -143,9 +143,10 @@ export function sliceColumns(line,starts){
   if(i<starts.length){
    to=starts[i];
    if(to<line.length){
-    let best=-1;
-    for(let d=0;d<=6&&best<0;d++)for(const p of [to-d,to+d])if(p>from&&p<=line.length&&/\s/.test(line[p-1])&&(p===line.length||/\S/.test(line[p])||d===0&&/\s/.test(line[p]))){best=p;break;}
-    if(best<0){if(/\S/.test(line[to-1]))split++;}else to=best;
+    // The next column's value, set off by two spaces, wins over a cut at the heading itself.
+    const near=space=>{for(let d=0;d<=6;d++)for(const p of [to-d,to+d])if(p>from&&p<line.length&&/\S/.test(line[p])&&/^\s+$/.test(line.slice(p-space,p)))return p;return -1;};
+    let best=near(2);if(best<0)best=/\s/.test(line[to-1])||/\s/.test(line[to])?to:near(1);
+    if(best<0)split++;else to=best;
    }else to=line.length;
   }
   cells.push(line.slice(from,Math.max(from,to)).trim());from=Math.max(from,to);
@@ -362,7 +363,7 @@ function synopsisReport(pages,members,recrop){
     }
     mode='body';
    }
-   if(citation.test(text)){bill.b.push(['c',text.replace(/\s+(?=from Ch\.)/,' ')]);bill.open=false;continue;}
+   if(citation.test(text)){bill.b.push(['c',text.replace(/^9991 ILCS 5\/(?:\d+\s+ILCON )?/,'ILCON ')]);bill.open=false;continue;}
    if(subhead.test(text)){bill.b.push([/reference to:$/.test(text)?'r':'h',text]);bill.open=false;continue;}
    const last=bill.b.at(-1);
    if(bill.open&&last?.[0]==='p')last[1]+=' '+text;else bill.b.push(['p',text]);
@@ -476,6 +477,7 @@ function olderReport(pages,kind){
  return {blocks,stray,split:0};
 }
 
+const columnShape={Date:/^\d{2}\/\d{2}\/\d{4}$/,'Date In':/^\d{1,2}\/\d{1,2}\/\d{4}$/,'Date Out':/^(?:\d{1,2}\/\d{1,2}\/\d{4})?$/,'Amendment Date':/^\d{2}\/\d{2}\/\d{4}/,Chamber:/^[HSB]$/,Bill:/^[A-Z]{2,5}\d{4,7}(?: [a-z])?(?: · .*)?$/};
 export function parseStandingReport(text,file,{recrop}={}){
  const kind=standingKind(file),older=!/Legislative Information System\s[^\f]{0,400}?\d{1,2}:\d{2}:\d{2} [AP]M/.test(text.slice(0,4000));
  const {pages,issued,ga}=older?olderPages(text):reportPages(text);
@@ -485,6 +487,8 @@ export function parseStandingReport(text,file,{recrop}={}){
  if(empty)return {...base,blocks:[]};
  let parsed=null;
  try{parsed=older?olderReport(pages,kind):kind==='synopsis'?synopsisReport(pages,/^Bills by Sponsor/i.test(file),recrop):kind==='roster'||kind==='member'?listReport(pages,kind):kind==='text'?null:tableReport(pages,kind,recrop);}catch{}
+ // A value in the wrong column is as doubtful as a line that fits nowhere.
+ if(parsed)for(const b of parsed.blocks)if(b.k==='table'&&b.head)for(const row of b.rows)if(row.length===b.head.length&&b.head.some((h,i)=>columnShape[h]&&!columnShape[h].test(row[i])))parsed.stray.push(row.join(' | '));
  const lines=pages.reduce((n,p)=>n+p.lines.filter(l=>l.trim()).length,0);
  // Fall back to the report's own page layout rather than show a doubtful reading of it.
  if(!parsed||!parsed.blocks.length||(parsed.stray.length+parsed.split)>Math.max(2,lines*.002))
