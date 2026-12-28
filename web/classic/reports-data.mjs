@@ -185,6 +185,8 @@ export const reportGroups=[
 ];
 // The two sponsor inquiry lists take ILGA up to 30 seconds to build, so they are saved too.
 export const savedInquiries=['bills-by-senate-sponsor','bills-by-house-sponsor'];
+// These are shown as one list of bills, and each bill opens to its synopsis.
+export const openingReports=['bills-in-opposite-chamber-with-synopsis-house','bills-in-opposite-chamber-with-synopsis-senate'];
 // ILGA keeps these for the 93rd through 103rd General Assemblies, and none for earlier ones.
 export const archivedReports=[
  ['status-of-bills-cumulative','Status of Bills - Cumulative','{th}Status of Bills-Cumulative.pdf'],

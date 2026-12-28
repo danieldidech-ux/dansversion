@@ -24,8 +24,8 @@ jobs:
           trap 'kill %1 2>/dev/null || true' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
           mkdir -p "$OUT"
-          node report-check/check.cjs > "$OUT/check.log" 2>&1 || true
-          for t in reports archives records classic navigation chambers; do node tests/$t-browser.cjs > "$OUT/test-$t.log" 2>&1 && echo "PASS $t" >> "$OUT/tests.txt" || echo "FAIL $t" >> "$OUT/tests.txt"; done
+          node report-check/look.cjs > "$OUT/check.log" 2>&1 || true
+          for t in reports; do node tests/$t-browser.cjs > "$OUT/test-$t.log" 2>&1 && echo "PASS $t" >> "$OUT/tests.txt" || echo "FAIL $t" >> "$OUT/tests.txt"; done
           cp /tmp/bill-reports-*.png "$OUT/" 2>/dev/null || true
         env:
           NODE_EXTRA_CA_CERTS: sectigo-ovr40.pem

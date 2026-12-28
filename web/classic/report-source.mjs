@@ -3,7 +3,7 @@
 import {readFile} from 'node:fs/promises';
 import {assemblyFor} from './assemblies.mjs';
 import {parseReportPage} from './report-parse.mjs';
-import {reportById,savedInquiries,assemblyYears,archivedReports,firstArchivedReports} from './reports-data.mjs';
+import {reportById,savedInquiries,openingReports,assemblyYears,archivedReports,firstArchivedReports} from './reports-data.mjs';
 import {readIndex,readPart} from './report-store.mjs';
 
 const origin='https://www.ilga.gov';
@@ -52,6 +52,32 @@ export function createReportSource({
   const index=readIndex(file),number=part===null?0:Number(part),blocks=readPart(file,number);if(!blocks)return null;
   return {...index,parts:index.parts.map(({at,z,...p})=>p),part:number,blocks,source:entry.source,retrievedAt:manifest.updatedAt};
  }
+ // ILGA's two long lists of bills in the opposite chamber give each bill's short title and both
+ // sponsors, which its other reports on the same bills leave out.
+ async function billsInOpposite(ga){
+  const found=new Map();
+  for(const [id,chamber] of [['house-bills-in-senate','Senate'],['senate-bills-in-house','House']]){
+   try{
+    const entry=(await list()).reports[ga+'/'+id];if(!entry)continue;const file=await load(entry.file);
+    for(const n of readIndex(file).parts.keys())for(const b of readPart(file,n))if(b.head?.join()==='Bill,Sponsors,Description,Last Action')for(const row of b.rows){
+     const [first,second]=String(row[1]).split('\n');found.set(String(row[0]).split(' ')[0],{sponsors:first+'\n'+(second||'No '+chamber+' sponsor'),title:String(row[2]).split('\n')[0]});}
+   }catch{/* The report still shows what it holds itself. */}
+  }
+  return found;
+ }
+ async function withOppositeSponsors(ga,data){
+  const found=await billsInOpposite(ga);if(!found.size)return data;
+  return {...data,blocks:data.blocks.map(b=>b.head?.[0]==='Bill'&&b.head[1]==='Sponsor'?{...b,head:['Bill','Sponsors',...b.head.slice(2)],rows:b.rows.map(row=>{const bill=found.get(String(row[0]).split(' ')[0]);return bill&&row.length>1?[row[0],bill.sponsors,...row.slice(2)]:row;})}:b)};
+ }
+ // The synopses of these bills open one at a time from a single list of them all.
+ async function openingList(ga,id,bill){
+  const entry=(await list()).reports[ga+'/'+id];if(!entry)return null;
+  const file=await load(entry.file),{parts,...info}=readIndex(file),all=[...parts.keys()].flatMap(n=>readPart(file,n)).filter(b=>b.k==='syn');
+  const data={...info,parts:[],part:0,source:entry.source,retrievedAt:manifest.updatedAt};
+  if(bill){const one=all.find(b=>b.n===bill);return one?{...data,blocks:[one]}:null;}
+  const found=await billsInOpposite(ga);
+  return {...data,blocks:all.length?[{k:'open',rows:all.map(b=>[b.n,found.get(b.n)?.title||'',found.get(b.n)?.sponsors||''])}]:[]};
+ }
  return {
   // Which saved reports exist for an assembly, for the report list.
   async list(ga){const {reports,assemblies}=await list(),found={};for(const [key,r] of Object.entries(reports)){const [n,id]=key.split('/');if(Number(n)===ga)found[id]={issued:r.issued,empty:r.empty};}
@@ -64,7 +90,9 @@ export function createReportSource({
    const archived=ga<104,report=reportById(id);
    if(archived?!(ga>=firstArchivedReports&&archivedReports.some(r=>r[0]===id)):!report)return null;
    if(archived||report.file||savedInquiries.includes(id)){
-    const data=await saved(ga,id,part);if(!data)return {missing:true};
+    const bill=params.get('bill');if(bill!==null&&!/^[A-Z]{2,5}\d{4,7}(?: · [\w ]{1,40})?$/.test(bill))return null;
+    let data=openingReports.includes(id)?await openingList(ga,id,bill):await saved(ga,id,part);if(!data)return {missing:true};
+    if(id==='bills-in-opposite-chamber-with-description')data=await withOppositeSponsors(ga,data);
     return {...data,session:(await list()).assemblies?.[ga]?.session||null};
    }
    const assembly=assemblyFor(ga),url=assembly&&liveReportUrl(report,params,assembly);if(!url)return null;
