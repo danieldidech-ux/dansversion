@@ -54,7 +54,7 @@ async function save(ga,id,info,blocks,source){
  const file=packReport({ga,id,...info},partition(blocks)),name='files/'+createHash('sha256').update(file).digest('hex').slice(0,24)+'.bin';
  await writeFile(dir+'/'+name,file);
  manifest.reports[ga+'/'+id]={file:name,issued:info.issued,empty:!!info.empty,source,bytes:file.length};
- log.saved.push(ga+'/'+id);
+ log.saved.push(ga+'/'+id);console.log(new Date().toISOString().slice(11,19),ga+'/'+id,file.length);
 }
 
 async function savePdf(id,path,expect){
@@ -64,9 +64,10 @@ async function savePdf(id,path,expect){
   try{for await(const chunk of response.body)await out.write(chunk);}finally{await out.close();}
   const {stdout}=await run('pdftotext',['-layout',pdf,'-'],{maxBuffer:256*1024*1024});
   // Reads one page again: from below its column headings, or in the order it was written.
-  const recrop=(page,written)=>{
+  let written=null;
+  const recrop=(page,asWritten)=>{
    log.reread=(log.reread||0)+1;
-   if(written)return execFileSync('pdftotext',['-raw','-f',page,'-l',page,pdf,'-'].map(String),{encoding:'utf8'});
+   if(asWritten)return (written||=execFileSync('pdftotext',['-raw',pdf,'-'],{encoding:'utf8',maxBuffer:256*1024*1024}).split('\f'))[page-1]||'';
    const words=execFileSync('pdftotext',['-bbox','-f',page,'-l',page,pdf,'-'].map(String),{encoding:'utf8'});
    const heading=words.match(/yMax="([\d.]+)">Short<\/word>/);if(!heading)return '';
    return execFileSync('pdftotext',['-layout','-f',page,'-l',page,'-x',0,'-y',Math.ceil(Number(heading[1])),'-W',3000,'-H',3000,pdf,'-'].map(String),{encoding:'utf8'});

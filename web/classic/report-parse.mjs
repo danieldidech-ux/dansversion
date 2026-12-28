@@ -315,6 +315,9 @@ function synopsisReport(pages,members,recrop){
  // A printed line that stops well short of the margin ends its paragraph.
  const width=page=>Math.max(0,...page.lines.map(l=>l.length));
  for(const page of pages){
+  // 'HJRCA' with its number on the line below.
+  page.lines.forEach((l,i,all)=>{const type=l.match(/^\s{0,3}([HS]JRCA)(?=\s|$)(?!\s*\d{5})/),number=type&&all[i+1]?.match(/^\s{0,3}(\d{5,7})(?=\s|$)/);
+   if(number){all[i]=' '+type[1]+' '+number[1]+' '+l.slice(type[0].length);all[i+1]=' '.repeat(number[0].length)+all[i+1].slice(number[0].length);}});
   const top=clean(page.lines.find(l=>l.trim()&&!/NO DATA FOUND/.test(l))||'');
   if(top&&recrop&&!(members?/^(?:Representative|Senator|Speaker|President) /:bill5).test(top)){const lines=untangled(recrop(page.number,true));if(lines)page.lines=lines;}
   const right=width(page);

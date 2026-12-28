@@ -117,6 +117,8 @@ function person(value,to){
 function wrapTable(table){const wrap=node('div','','table-scroll');wrap.append(table);return wrap;}
 function headRow(table,labels){const row=table.createTHead().insertRow();for(const l of labels){const th=node('th',l);th.scope='col';row.append(th);}}
 function billCell(cell,value,to){
+ // A special session numbers its bills from 1 again, so these are not the regular session's.
+ if(String(value).includes(' · ')){cell.append(value);return null;}
  const m=String(value).match(/^([A-Z]+)(\d+)(?: ([hsb]))?$/);if(!m||!billWords.test(m[1]+m[2])){linked(cell,value,to);return null;}
  const number=m[1]+String(Number(m[2])).padStart(4,'0'),href=to.bill(m[1],m[2]);cell.append(href?link(number,href):number);
  if(m[3])cell.append(node('span',amended[m[3]],'report-mark'));
