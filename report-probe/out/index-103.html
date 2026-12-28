@@ -1,0 +1,122 @@
+<main id="main-content">
+        
+    
+            <!-- ======= Breadcrumbs ======= -->
+            <section id="breadcrumbs" class="noprint breadcrumbs text-center border-bottom" style="background-image: url('https://cdn.ilga.gov/assets/img/site/il_seal_blue.png');">
+                <div class="d-flex mx-auto justify-content-center">
+                    <h2>Legislative Reports</h2>
+                </div>
+                <div class="d-flex">
+                    <ol aria-label="breadcrumb" class="d-flex mx-auto justify-content-center">
+                        
+        <li><a href="/" class="active">Home</a></li>
+        <li>Legislative Reports</li>
+
+                    </ol>
+                </div>
+            </section>
+            <!-- End Breadcrumbs -->
+        
+        <div id="copyable-content">
+            <section class="inner-page">
+    <div class="container">
+        <div class="row border-bottom pb-3 mb-3">
+            <div class="col-sm">
+                <h2>Legislative Reports - 104th General Assembly (2025-2026)</h2>
+            </div>
+        </div>
+            <div class="card">
+                <div class="card-header bg-ilga">
+                    <div class="row">
+                        <div class="col-md-10">
+                            <h2 class="h4 card-title">Summary Reports</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <ul class="list-unstyled">
+                                <li class="list-item"><a target="_blank" href="/documents/reports/static/103rdStatus of Bills-Cumulative.pdf">Status of Bills - Cumulative</a></li>
+                                <li class="list-item"><a target="_blank" href="/documents/reports/static/103rdSponsor Bill Listing By Name-Senate.pdf">Senate Sponsor's bills</a></li>
+                                <li class="list-item"><a target="_blank" href="/documents/reports/static/103rdSponsor Bill Listing By Name-House.pdf">House Sponsor's bills</a></li>
+                                <li class="list-item"><a target="_blank" href="/documents/reports/static/103rdPublic Acts by Effective Date.pdf">Public Acts by Effective Date - Cumulative</a></li>
+                                <li class="list-item"><a target="_blank" href="/documents/reports/static/103rdCommittee Status Report - Senate.pdf">Senate Committee Status Report</a></li>
+                                <li class="list-item"><a target="_blank" href="/documents/reports/static/103rdCommittee Status Report - House.pdf">House Committee Status Report</a></li>
+                                <li class="list-item"><a target="_blank" href="/documents/reports/static/103MemberVotes.csv">Member Vote Detail Report File</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+
+</section>
+<script language="JavaScript" TYPE="text/javascript">
+    function Preview(RptType, RptId, RptTitle) {
+        dml = document.frmReports;
+        dml.hdnRptType.value = RptType;
+        dml.hdnRptId.value = RptId;
+        dml.hdnRptTitle.value = RptTitle;
+        dml.hdnSubmit.value = 2;
+        dml.submit();
+    }
+    function GaSubmit() {
+        dml = document.frmReports;
+        dml.hdnSubmit.value = 1;
+        dml.submit();
+    }
+    function goTo(element) {
+        if (element.value == 'Build') {
+            window.location.href = '/MyLegislation/Query';
+        }
+        if (element.value == 'AddBills') {
+            window.location.href = '/MyLegislation/AddBills';
+        }
+        if (element.value == 'BuildILCS') {
+            window.location.href = '/MyLegislation/QueryILCS';
+        }
+        if (element.value == 'Reports') {
+            window.location.href = '/MyLegislation/Reports';
+        }
+        if (element.value == 'Index') {
+            window.location.href = '/MyLegislation';
+        }
+        if (element.value == 'Migrate') {
+            window.location.href = '/MyLegislation/Migrate';
+        }
+    }
+    $(document).ready(function () {
+        $('#txtDIRDate').datepicker({
+            todayBtn: true,  // Show "Today" button
+            todayHighlight: true,  // Highlight today's date
+            autoclose: true  // Close the datepicker when a date is selected
+        });
+
+        $('#txtDIRDateIcon').click(function () {
+            $('#txtDIRDate').focus(); // Simulate a click on the input field
+        });
+
+        $('#txtStartDate').datepicker({
+            todayBtn: true,  // Show "Today" button
+            todayHighlight: true,  // Highlight today's date
+            autoclose: true  // Close the datepicker when a date is selected
+        });  // Set default date to today
+
+        $('#txtStartDateIcon').click(function () {
+            $('#txtStartDate').focus(); // Simulate a click on the input field
+        });
+
+        $('#txtEndDate').datepicker({
+            todayBtn: true,  // Show "Today" button
+            todayHighlight: true,  // Highlight today's date
+            autoclose: true  // Close the datepicker when a date is selected
+        });  // Set default date to today
+
+        $('#txtEndDateIcon').click(function () {
+            $('#txtEndDate').focus(); // Simulate a click on the input field
+        });
+    });
+</script>
+        </div>
+    </main>
