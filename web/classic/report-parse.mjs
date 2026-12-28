@@ -245,7 +245,7 @@ function tableReport(pages,kind,recrop){
      // A long committee name pushes the last two columns onto the next line.
      const whole=line.trimEnd()+'   '+page.lines[i+1].trim();m=whole.match(committeeRow);
      const rest=m&&whole.slice(whole.indexOf(m[4],whole.indexOf(m[2]))+m[4].length).trim().split(/\s{2,}/);
-     if(rest?.length===5){i++;if(!block||block.count)open(committeeColumns);block.tail=[1e4];
+     if(rest?.length===5){i++;if(!block||block.count)open(committeeColumns);block.tail=[1e4];block.descriptionAt=0;
       block.rows.push([clean(m[1]),clean(m[2]),clean(m[3]),fullYear(m[4]),fullYear(rest[0]),...rest.slice(1,4),m[5]]);continue;}
      m=null;
     }
@@ -254,14 +254,14 @@ function tableReport(pages,kind,recrop){
      const {cells:c,split:s}=sliceColumns(' '.repeat(at)+line.slice(at).replace(/\s+[HSB]\s*$/,''),[at,...starts.slice(5,8)]);split+=s;
      const out=c[0].match(/^(\d{1,2}\/\d{1,2}\/\d{2,4})?\s*(.*)$/);
      if(!block||block.count)open(committeeColumns);
-     block.tail=[at,...starts.slice(5,8)];
+     block.tail=[at,...starts.slice(5,8)];block.descriptionAt=line.indexOf(m[3],line.indexOf(m[2])+m[2].length);
      block.rows.push([clean(m[1]),clean(m[2]),clean(m[3]),fullYear(m[4]),fullYear(out[1]||''),joinCell(out[2],c[1]),c[2],c[3],m[5]]);continue;
     }
     const row=block?.count?null:block?.rows.at(-1),more=line.match(/^(\s{20,})\S/);
     if(row&&more){
      // The rest of a description, or of a committee's name under Vote.
-     if(more[1].length<block.tail[0])row[2]=joinCell(row[2],clean(line));
-     else sliceColumns(line,block.tail).cells.forEach((c,j)=>{row[5+j-(j?1:0)]=joinCell(row[5+j-(j?1:0)],clean(c));});
+     if(more[1].length-block.descriptionAt<block.tail[0]-more[1].length)row[2]=joinCell(row[2],clean(line));
+     else sliceColumns(line,[Math.min(block.tail[0],more[1].length),...block.tail.slice(1)]).cells.forEach((c,j)=>{row[5+j-(j?1:0)]=joinCell(row[5+j-(j?1:0)],clean(c));});
      continue;
     }
     stray.push(line);continue;
@@ -281,7 +281,7 @@ function tableReport(pages,kind,recrop){
   }
  }
  for(const b of blocks)for(const row of b.rows||[]){delete row.second;for(const [i,c] of row.entries())row[i]=plainBill(c);}
- for(const b of blocks){delete b.type;delete b.actionAt;delete b.tail;delete b.count;}
+ for(const b of blocks){delete b.type;delete b.actionAt;delete b.tail;delete b.descriptionAt;delete b.count;}
  return {blocks,split,stray};
 }
 // The rows of a sponsor's listing, or null when a line is not one. Lines before the first
@@ -321,11 +321,15 @@ const continued=new RegExp('^\\s{0,3}(?:'+TYPES+')\\s*\\d{5,7}\\s+\\(Continued\\
 // A sponsor list that runs onto a second page prints over that page's heading. The same page
 // read in the order it was written is clean but has no indents; this puts them back.
 const billLine=new RegExp('^(?:'+TYPES+')\\s*\\d{5,7}(?: \\(Continued\\)| \\d{3}-\\d{4})?$');
+const billAndSponsor=new RegExp('^((?:'+TYPES+')\\s*\\d{5,7}) (\\(?(?:Rep|Sen)\\. .*)$');
 function untangled(text,unfinished='',acting=false){
  const out=[];let mode='',sponsors='',length=0;const lines=text.split('\n').map(clean).filter(Boolean);
  for(const line of lines){
   if(/^(?:Legislative Information System|\d+\w\w General Assembly|Page:.*|[\d,]+|\d{2}\/\d{2}\/\d{4} .*[AP]M|.{0,60}Synopsis.{0,30})$/.test(line))continue;
   if(!mode&&/^(?:Representative|Senator|Speaker|President) /.test(line)){out.push(' '+line);continue;}
+  // Some reports print the first sponsors on the bill's own line.
+  const both=line.match(billAndSponsor);
+  if(both){out.push(' '+both[1],' '.repeat(12)+both[2]);mode='sponsors';sponsors=both[2];length=line.length;continue;}
   if(billLine.test(line)){out.push(' '+line);mode='sponsors';sponsors='';if(/\(Continued\)$/.test(line)){sponsors=unfinished;if(acting)mode='actions';}continue;}
   if(!mode)return null;
   if(new RegExp('^(?:'+MONTHS+') \\d{2} \\d{2} ').test(line)){out.push('    '+line.replace(/^(\w+ \d+ \d+) (?:([HS]) (?=\S))?/,(all,d,c)=>d+'  '+(c||' ')+'  '));mode='actions';continue;}
