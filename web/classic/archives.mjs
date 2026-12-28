@@ -7,6 +7,7 @@ import {showArchive,savedArchive,refreshArchive,prefetchArchives} from './archiv
 const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 const link=(text,href)=>Object.assign(node('a',text),{href});
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
+const reportsHref=ga=>'?'+new URLSearchParams({view:'reports',ga});
 export function archiveHref(ga,source=''){return '?'+new URLSearchParams({view:'archive',ga,...(source?{source}:{})});}
 const supported=/^\/(?:Legislation(?:\/|$)|(?:House|Senate)\/(?:Members|Committees|Hearings|Rules|Schedules|Journals|Transcripts|AudioVideo)(?:\/|$)|Reports(?:\/|$)|Search(?:\/|$)|Documents\/|Uploads\/)/i;
 function destination(raw,base,ga){
@@ -14,6 +15,7 @@ function destination(raw,base,ga){
  if(u.protocol==='mailto:'||u.protocol==='tel:')return u.href;
  if(u.protocol!=='https:'||!['ilga.gov','www.ilga.gov','lrb.ilga.gov','cdn.ilga.gov'].includes(u.hostname)||u.username||u.password)return null;
  if(u.pathname==='/')return archiveHref(ga);
+ if(/^\/Reports\/?$/i.test(u.pathname))return reportsHref(ga);
  if(/^\/ga\/?$/i.test(u.pathname))return '?view=assemblies';
  const statute=u.pathname.match(/^\/Legislation\/ILCS\/(Chapters|Acts|Articles|details)$/i);
  if(statute){const p=new URLSearchParams(u.search);p.set('view','statutes');p.set('part',statute[1]);return '?'+p;}
@@ -63,7 +65,7 @@ function copy(out,source,base,ga){
 const topics=[["Senate",[["Members","/Senate/Members/List"],["Committees","/Senate/Committees"],["Schedules","/Senate/Schedules"],["Rules","/Senate/Rules"],["Journals","/Senate/Journals"],["Transcripts","/Senate/Transcripts"]]],["House",[["Members","/House/Members/List"],["Committees","/House/Committees"],["Schedules","/House/Schedules"],["Rules","/House/Rules"],["Journals","/House/Journals"],["Transcripts","/House/Transcripts"]]],["Legislation & Laws",[["Bills & Resolutions","/Legislation"],["Public Acts","/Legislation/PublicActs"]]],["Reports",[["Legislative Reports","/Reports"]]]];
 function archiveHome(body,ga){
  const grid=node('div');grid.className='home archive-home';
- for(const [label,items] of topics){const section=node('section');section.className='group';section.append(node('h2',label));const links=node('div');links.className='links';for(const [label,source] of items)links.append(link(label,archiveHref(ga,source)));section.append(links);grid.append(section);}
+ for(const [label,items] of topics){const section=node('section');section.className='group';section.append(node('h2',label));const links=node('div');links.className='links';for(const [label,source] of items)links.append(link(label,source==='/Reports'?reportsHref(ga):archiveHref(ga,source)));section.append(links);grid.append(section);}
  body.append(grid);if(hasBlueBook(ga)){const book=node('p');book.append(link('Illinois Blue Book · biographies, rosters and legislative records',archiveHref(ga,'/Reports/BlueBook')));body.append(book);}if(historicalAssembly(ga))body.append(node('p','Historical coverage varies by assembly. Some older records are available only as scanned documents.'));
 }
 function legislation(body,doc,base,ga){
@@ -187,6 +189,7 @@ export async function mountArchives(root,params){
  nav.append(link('Assembly home',archiveHref(ga)),' / ',link('Change assembly','?view=assemblies'),' / ',link('Return to current assembly','./'));
  if(!source){archiveHome(body,ga);prefetchArchives(body);return;}
  let official;try{official=new URL(source,'https://www.ilga.gov');if(!supported.test(official.pathname)||official.origin!=='https://www.ilga.gov')throw Error();}catch{status.textContent='This archive link is not supported.';return;}
+ if(/^\/Reports\/?$/i.test(official.pathname)){location.replace(reportsHref(ga));return;}
  const back=link('Back to previous page',archiveHref(ga));
  if(document.referrer&&new URL(document.referrer).origin===location.origin)back.onclick=e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();history.back();}};
  nav.prepend(back,' / ');

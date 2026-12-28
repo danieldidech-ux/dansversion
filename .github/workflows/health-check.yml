@@ -30,6 +30,7 @@ jobs:
           check "Bill range" "$feed/classic/api/range?type=HB&number=1" '"bills"'
           check "House schedule" "$feed/classic/api/chamber?view=schedules&chamber=House" '"markup"'
           check "House members" "$feed/classic/api/members?chamber=House" '"members"'
+          check "Legislative Reports" "$feed/classic/api/reports" '"current":true'
           echo "$report" | tee -a "$GITHUB_STEP_SUMMARY"
           { echo 'report<<EOF'; echo "$report"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
           exit $fail

@@ -9,6 +9,9 @@ import {archiveCookie,archiveRecord} from './archive-source.mjs';
 import {createSponsorBatches,savedSponsorRange} from './sponsor-batches.mjs';
 const sponsorReaders=new WeakMap();
 import {billRecord} from './bill-api.mjs';
+import {createReportSource} from './report-source.mjs';
+import {gzipSync} from 'node:zlib';
+const reports=createReportSource();
 import { tenureIndex, memberService } from './tenure.mjs';
 import { readFileSync } from 'node:fs';
 import {classicAssets,assetType} from './asset-list.mjs';
@@ -112,7 +115,7 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   try {
     // After the handover, current records wait for ILGA to publish the new assembly's
     // identifiers rather than reading the previous assembly under the new heading.
-    const assemblyNeutral=['/api/archive','/api/assembly-context','/api/admincode','/api/constitution','/api/statutes','/api/media','/api/live-hearings','/api/public-act'];
+    const assemblyNeutral=['/api/archive','/api/assembly-context','/api/admincode','/api/constitution','/api/statutes','/api/media','/api/live-hearings','/api/public-act','/api/report','/api/reports'];
     if(route.startsWith('/api/')&&!assemblyNeutral.includes(route)){
       const current=await assemblyContext(loadPage);
       if(!current.ready||!current.regularSession)return answer(503,'ILGA has not yet published the new General Assembly','text/plain',{'retry-after':'60','access-control-allow-origin':'*','cache-control':'no-store'});
@@ -143,6 +146,19 @@ export async function serveClassic(req, res, url, reader, loadPage) {
     }else if(route==='/api/media'){
       if(!['House','Senate'].includes(chamber))return answer(400,'Invalid chamber','text/plain',{'access-control-allow-origin':'*'});
       try{result=await mediaDirectory(chamber);}catch{return answer(503,'Live availability unavailable','text/plain',{'access-control-allow-origin':'*','cache-control':'no-store'});}
+    }else if(route==='/api/report'||route==='/api/reports'){
+      // Legislative Reports of the current assembly or an earlier one (reports.mjs).
+      const ga=numeric(p.get('ga')||String(currentAssembly()),currentAssembly());
+      if(!ga)return answer(400,'Invalid assembly');
+      if(route==='/api/reports')result=await reports.list(ga);
+      else{
+        if(ga>104&&!(await assemblyContext(loadPage)).ready)return answer(503,'ILGA has not yet published the new General Assembly','text/plain',{'retry-after':'60'});
+        result=await reports.report(ga,p,loadPage);
+        if(!result)return answer(400,'Invalid report');
+        if(result.missing)return answer(404,'Report not issued');
+      }
+      const body=JSON.stringify(result),packed=body.length>20000&&/\bgzip\b/.test(req.headers['accept-encoding']||'');
+      return answer(200,packed?gzipSync(body):body,'application/json',{'cache-control':'public, max-age=60',vary:'accept-encoding',...(packed?{'content-encoding':'gzip'}:{})});
     }else if(route==='/api/assembly-context'){result=await assemblyContext(loadPage);
     }else if(route==='/api/archive') {
       if(Number(p.get('ga'))===105)await assemblyContext(loadPage);
