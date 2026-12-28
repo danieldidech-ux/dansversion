@@ -1,0 +1,26 @@
+phone house rows 243 overflow 0 unlinked No Senate sponsor
+phone committee rows 74 overflow 0 unlinked Morrison; Feigenholtz; Schweizer; Briel; Evans; Collins; Weber; Croke; Kifowit; Fritts; Windhorst; Reick
+phone lists rows 243 overflow 0 unlinked 
+phone senate rows 61 overflow 0 unlinked No House sponsor
+phone both rows 277 overflow 0 unlinked No Senate sponsor
+phone status rows 400 overflow 0 unlinked 
+phone members rows 911 overflow 0 unlinked 
+phone Martin J. Moylan ?view=profile&chamber=House&id=3300
+phone Dr. Paul Jacobs ?view=profile&chamber=Senate&id=3463
+phone find 2
+phone find 1
+desktop senate rows 61 overflow 0 unlinked No House sponsor
+desktop both rows 277 overflow 0 unlinked No Senate sponsor
+desktop committee rows 74 overflow 0 unlinked Morrison; Feigenholtz; Schweizer; Briel; Evans; Collins; Weber; Croke; Kifowit; Fritts; Windhorst; Reick
+desktop house rows 243 overflow 0 unlinked No Senate sponsor
+desktop lists rows 243 overflow 0 unlinked 
+desktop status rows 400 overflow 0 unlinked 
+desktop Martin J. Moylan ?view=profile&chamber=House&id=3300
+desktop members rows 911 overflow 0 unlinked 
+desktop Dr. Paul Jacobs ?view=profile&chamber=Senate&id=3463
+desktop find 2
+desktop find 1
+senate 61 opened, 0 without a synopsis
+house 243 opened, 0 without a synopsis
+moylan Home / House members Checked against ILGA Dec 28, 2026, 5:41 PM · Official ILGA source Martin J. Moylan (D) 104th General Assembly (2025-2026) Representative January 2013 - December 2025 55th District Offices and contact Springfield Office 233-E Stratton Offic
+jacobs Home / House members Checked against ILGA Dec 28, 2026, 5:41 PM · Official ILGA source Paul Jacobs (R) 104th General Assembly (2025-2026) Representative January 2021 - June 2026 118th District Offices and contact Springfield Office 234-N Stratton Office Buildi
