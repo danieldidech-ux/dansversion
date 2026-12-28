@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
-import {districtFromCard,clampView,placeLabels,labelPlaces,scrollToShow,memberFor,mapsApply,layerChoice,presetLayers,presetOf,presetHint,migrateLayers,tableShares,scaleBar,percent} from '../web/classic/district-map.mjs';
+import {districtFromCard,clampView,placeLabels,labelPlaces,scrollToShow,neighborChoice,memberFor,mapsApply,layerChoice,presetLayers,presetOf,presetHint,migrateLayers,tableShares,scaleBar,percent} from '../web/classic/district-map.mjs';
 
 const dir=new URL('../web/classic/district-maps/',import.meta.url);
 const read=name=>JSON.parse(readFileSync(new URL(name,dir),'utf8'));
@@ -60,6 +60,14 @@ test('opening the map section brings its heading to the top unless it was alread
  assert.equal(scrollToShow(-1800,800,60),-1860);
  // Tapped low on the screen: the heading goes to the top.
  assert.equal(scrollToShow(-1800,800,700),-1808);
+});
+test('other districts show unless the reader turns them off, at every level',()=>{
+ assert.equal(neighborChoice(null),true);
+ assert.equal(neighborChoice('on'),true);
+ assert.equal(neighborChoice('off'),false);
+ // The choice is kept apart from the layers, so a level still reads as that level either way.
+ assert.equal(presetOf({...presetLayers('schools'),neighbors:false}),'schools');
+ assert.equal(presetOf({...presetLayers('local'),neighbors:false}),'local');
 });
 test('the Schools level shows one set of school districts at a time',()=>{
  const on=id=>Object.entries(presetLayers(id)).filter(([,v])=>v).map(([k])=>k);
