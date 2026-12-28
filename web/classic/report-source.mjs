@@ -54,7 +54,10 @@ export function createReportSource({
  }
  return {
   // Which saved reports exist for an assembly, for the report list.
-  async list(ga){const {reports,assemblies}=await list(),found={};for(const [key,r] of Object.entries(reports)){const [n,id]=key.split('/');if(Number(n)===ga)found[id]={issued:r.issued,empty:r.empty};}return {ga,reports:found,session:assemblies?.[ga]?.session||null,retrievedAt:manifest.updatedAt};},
+  async list(ga){const {reports,assemblies}=await list(),found={};for(const [key,r] of Object.entries(reports)){const [n,id]=key.split('/');if(Number(n)===ga)found[id]={issued:r.issued,empty:r.empty};}
+   // For the health check: the copies are recent and ILGA's list is still the one shown here.
+   const current=Date.now()-Date.parse(manifest.updatedAt)<6*3600_000&&!manifest.listChanges?.length;
+   return {ga,reports:found,session:assemblies?.[ga]?.session||null,retrievedAt:manifest.updatedAt,current};},
   async report(ga,params,loadPage){
    const id=params.get('report')||'',part=params.get('part');
    if(part!==null&&!/^\d{1,4}$/.test(part))return null;

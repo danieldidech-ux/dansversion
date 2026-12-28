@@ -1,0 +1,41 @@
+name: Check Legislative Reports on the test branch
+on:
+  push:
+    branches: ['review/native-reports']
+    paths: ['report-check/**','web/classic/**','tests/reports-browser.cjs']
+permissions:
+  contents: write
+concurrency:
+  group: report-check
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --only-shell chromium
+      - run: |
+          export ILGA_FEED_TOKEN="$(openssl rand -hex 32)"
+          PORT=10009 node feed.mjs > /tmp/feed.log 2>&1 &
+          trap 'kill %1 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
+          mkdir -p "$OUT"
+          node report-check/check.cjs > "$OUT/check.log" 2>&1 || true
+          for t in reports archives records classic navigation chambers; do node tests/$t-browser.cjs > "$OUT/test-$t.log" 2>&1 && echo "PASS $t" >> "$OUT/tests.txt" || echo "FAIL $t" >> "$OUT/tests.txt"; done
+          cp /tmp/bill-reports-*.png "$OUT/" 2>/dev/null || true
+        env:
+          NODE_EXTRA_CA_CERTS: sectigo-ovr40.pem
+          OUT: ${{ runner.temp }}/out
+      - if: always()
+        run: |
+          cd "$RUNNER_TEMP/out" && git init -q -b review/report-check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A && git commit -qm "Report check (test only)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q --force "https://github.com/$GITHUB_REPOSITORY.git" review/report-check
+        env:
+          TOKEN: ${{ github.token }}

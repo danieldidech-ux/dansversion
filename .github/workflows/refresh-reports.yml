@@ -51,4 +51,4 @@ jobs:
         if: always()
         run: |
           [ -f report-refresh.json ] || exit 0
-          node -e "const r=require('./report-refresh.json');console.log('Saved '+r.saved.length+', unchanged '+r.unchanged+', failed '+r.failures.length);for(const k of ['failures','listChanges','layout','doubts'])for(const x of r[k].slice(0,30))console.log('  '+k+': '+x)" | tee -a "$GITHUB_STEP_SUMMARY"
+          node -e "const r=require('./report-refresh.json');console.log('Saved '+r.saved.length+', unchanged '+r.unchanged+', failed '+r.failures.length);for(const k of ['failures','notIssued','listChanges','layout','doubts'])for(const x of r[k].slice(0,30))console.log('  '+k+': '+x)" | tee -a "$GITHUB_STEP_SUMMARY"

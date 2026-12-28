@@ -33,7 +33,7 @@ import {packReport,partition} from '../web/classic/report-store.mjs';
 const run=promisify(execFile),origin='https://www.ilga.gov',folder='/documents/reports/static/';
 const dir=process.env.REPORT_DATA_DIR||'report-data',GA=currentAssembly();
 const only=process.env.REPORT_ONLY?new RegExp(process.env.REPORT_ONLY):null;
-const log={startedAt:new Date().toISOString(),assembly:GA,saved:[],unchanged:0,layout:[],doubts:[],failures:[],listChanges:[]};
+const log={startedAt:new Date().toISOString(),assembly:GA,saved:[],unchanged:0,layout:[],doubts:[],notIssued:[],failures:[],listChanges:[]};
 const manifest=await readFile(dir+'/manifest.json','utf8').then(JSON.parse).catch(()=>({version:1,reports:{},sources:{},assemblies:{},previous:[]}));
 // When the code that reads the reports changes, every report is read again.
 const code=createHash('sha256');for(const f of ['./refresh-reports.mjs','../web/classic/report-parse.mjs','../web/classic/report-store.mjs','../web/classic/report-titles.mjs'])code.update(await readFile(new URL(f,import.meta.url)));
@@ -117,7 +117,7 @@ async function saveVotes(ga,path,modified){
  }finally{await rm(file,{force:true});}
 }
 
-async function pool(items,size,work){let next=0;await Promise.all(Array.from({length:size},async()=>{while(next<items.length){const item=items[next++];try{await work(item);}catch(e){log.failures.push(item.name+': '+(e.cause?.message||e.message));}}}));}
+async function pool(items,size,work){let next=0;await Promise.all(Array.from({length:size},async()=>{while(next<items.length){const item=items[next++];try{await work(item);}catch(e){(e.status===404?log.notIssued:log.failures).push(item.name+': '+(e.cause?.message||e.message));}}}));}
 async function changed(path,work){
  const r=await ask(path,{method:'HEAD'}),stamp=r.headers.get('last-modified')+'|'+r.headers.get('content-length');
  if(manifest.sources[path]===stamp){log.unchanged++;return;}
@@ -139,13 +139,13 @@ for(const id of savedInquiries)if(context.ready)jobs.push({name:id,go:async()=>{
  await save(GA,id,{issued,subtitle:[],empty},blocks,origin+path);manifest.sources[GA+path]=stamp;
 }});
 for(let ga=firstArchivedReports;ga<Math.min(104,GA);ga++){
- const missing=archivedReports.map(([id,,file])=>[id,folder+file.replace('{th}',ordinal(ga)).replace('{ga}',ga)]).filter(([id])=>reread||!manifest.reports[ga+'/'+id]);
+ const missing=archivedReports.map(([id,,file])=>[id,folder+file.replace('{th}',ordinal(ga)).replace('{ga}',ga)]).filter(([id])=>id==='member-votes'?reread||!manifest.reports[ga+'/'+id]:manifest.closing?.[ga]!==reader);
  for(const [id,path] of missing)if(id==='member-votes')jobs.push({name:ga+'/'+id,go:()=>changed(path,modified=>saveVotes(ga,path,modified))});
  if(missing.some(([id])=>id!=='member-votes'))jobs.push({name:ga+'/closing reports',go:async()=>{
   // Read together, because each gives titles that another cuts short.
   const read={},paths={};
   for(const [id,,file] of archivedReports)if(id!=='member-votes'){paths[id]=folder+file.replace('{th}',ordinal(ga)).replace('{ga}',ga);read[id]=await readPdf(id,paths[id],ga);}
-  mendTitles(read);for(const id in read)await saveReport(id,paths[id],read[id]);
+  mendTitles(read);for(const id in read)await saveReport(id,paths[id],read[id]);(manifest.closing||={})[ga]=reader;
  }});
  // Bill pages of an earlier assembly are addressed by its regular session's number.
  if(!manifest.assemblies[ga]?.session)jobs.push({name:ga+' session',go:async()=>{
@@ -169,7 +169,7 @@ try{
 // Keep the files of the previous list too: the feed may hold that list for a few minutes.
 const now=new Set(Object.values(manifest.reports).map(r=>r.file)),keep=new Set([...now,...before]);
 for(const f of await readdir(dir+'/files'))if(!keep.has('files/'+f))await rm(dir+'/files/'+f);
-manifest.version=1;if(!log.failures.length)manifest.reader=reader;manifest.updatedAt=new Date().toISOString();delete manifest.previous;
+manifest.version=1;manifest.reader=reader;manifest.listChanges=log.listChanges;manifest.updatedAt=new Date().toISOString();delete manifest.previous;
 await writeFile(dir+'/manifest.json',JSON.stringify(manifest));
 log.finishedAt=manifest.updatedAt;log.bytes=Object.values(manifest.reports).reduce((n,r)=>n+(r.bytes||0),0);
 await writeFile('report-refresh.json',JSON.stringify(log,null,1));
