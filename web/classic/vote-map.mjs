@@ -8,8 +8,9 @@ import {keepOpenedInView,mapsApply} from './district-map.mjs';
 const SVG='http://www.w3.org/2000/svg';
 const el=(tag,attrs={},text)=>{const e=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))if(v!=null)e.setAttribute(k,v);if(text!=null)e.textContent=text;return e;};
 const html=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
-// Every answer ILGA records, in the order the key lists them. Each has its own pattern as well as
-// its own color, and none is a party's color.
+// Every answer ILGA records, in the order the key lists them. Green is yea, red is nay, yellow is
+// present and every kind of no vote is a grey. Each also has its own pattern or shade, so none
+// depends on telling red from green.
 export const ANSWERS=[['Y','Yea','yea'],['N','Nay','nay'],['P','Present','present'],['V','Not voting','not-voting'],['E','Excused','excused'],['A','Absent','absent'],['-','Vacant seat','vacant'],['?','Not matched','unknown']];
 const answer=letter=>ANSWERS.find(a=>a[0]===letter)||ANSWERS.at(-1);
 export const tally=votes=>Object.fromEntries(ANSWERS.map(([l])=>[l,[...votes].filter(v=>v===l).length]));
