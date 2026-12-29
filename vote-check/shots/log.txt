@@ -1,24 +1,24 @@
+{"vote":"House · Concurrence in Senate Amendment 1 · May 31, 2025 · 77 to 40","key":"Yea 77 Nay 40 Excused 1","rows":118,"wide":0,"labels":[25,0,0],"note":["Each district shows the vote of the member who held the seat that day. Districts have about the same number of people, whatever their size on the map. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
 [
   'House · Third reading · April 10, 2025 · 71 to 40',
   'House · Motion that the note acts do not apply · April 10, 2025 · 70 to 38'
 ]
-{"vote":"House · Concurrence in Senate Amendment 1 · May 31, 2025 · 77 to 40","key":"Yea 77 Nay 40 Excused 1","rows":118,"wide":0,"labels":[25,0,0],"note":["Each district shows the vote of the member who held the seat that day. Districts have about the same number of people, whatever their size on the map. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
 [
   'House · Concurrence in Senate Amendment 1 · May 31, 2025 · 77 to 40',
   'Senate · Third reading · May 29, 2025 · 33 to 21',
   'House · Third reading · April 9, 2025 · 113 to 0'
 ]
 {"vote":"House · Concurrence in Senate Amendment 1 · May 31, 2025 · 77 to 40","key":"Yea 77 Nay 40 Excused 1","rows":118,"wide":0,"labels":[25,39,31],"note":["Each district shows the vote of the member who held the seat that day. Districts have about the same number of people, whatever their size on the map. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
-http://127.0.0.1:10009/classic/?view=archive&ga=103&source=%2FLegislation%2FBillStatus%2FVoteHistory%3FGAID%3D17%26DocNum%3D4951%26DocTypeID%3DHB%26LegId%3D152864%26SessionID%3D112
 {"vote":"House · Third reading · May 27, 2026 · 110 to 0","key":"Yea 110 Nay 0 Not voting 4 Excused 4","rows":118,"wide":0,"labels":[25,39,31],"note":["Each district shows the vote of the member who held the seat that day. Districts have about the same number of people, whatever their size on the map. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
+http://127.0.0.1:10009/classic/?view=archive&ga=103&source=%2FLegislation%2FBillStatus%2FVoteHistory%3FGAID%3D17%26DocNum%3D4951%26DocTypeID%3DHB%26LegId%3D152864%26SessionID%3D112
 ok desktop HB22
-{"vote":"House · Concurrence in Senate Amendment 1 · May 31, 2025 · 77 to 40","key":"Yea 77 Nay 40 Excused 1","rows":118,"wide":0,"labels":[25,44,0],"note":["Each district shows the vote of the member who held the seat that day. Districts have about the same number of people, whatever their size on the map. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
-ok ipad HB22
 tip House District 59
 Daniel Didech (D)
 Yea
 {"vote":"House · Motion that the note acts do not apply · April 10, 2025 · 70 to 38","key":"Yea 70 Nay 38 Present 1 Not voting 6 Excused 3","rows":118,"wide":0,"labels":[25,39,31],"note":["Each district shows the vote of the member who held the seat that day. Districts have about the same number of people, whatever their size on the map. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
 ok desktop HB1237
+{"vote":"House · Concurrence in Senate Amendment 1 · May 31, 2025 · 77 to 40","key":"Yea 77 Nay 40 Excused 1","rows":118,"wide":0,"labels":[25,44,0],"note":["Each district shows the vote of the member who held the seat that day. Districts have about the same number of people, whatever their size on the map. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
+ok ipad HB22
 [
   'House · Concurrence in Senate Amendments 1, 2, 3, 4 and 5 · May 29, 2024 · 59 to 50',
   'House · Motion to reconsider concurrence in Senate Amendments 1, 2, 3, 4 and 5 · May 29, 2024 · 67 to 42',
@@ -35,7 +35,7 @@ ok archive HB4951
 tap House District 20
 Brad Stephens (R)
 Nay
-ok phone HB22
 HB1 maps 0
 ok no floor vote
+ok phone HB22
 ok desktop SB315
