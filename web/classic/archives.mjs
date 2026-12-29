@@ -162,6 +162,11 @@ async function renderRecord(body,title,data,ga){
   if(debate){const top=table.closest('.table-scroll')||table,heading=top.previousElementSibling;(heading?.matches('h2,h3')?heading:top).before(debate);}
  }
  await colorArchiveBills(fragment,ga);
+ // The vote map, on the Votes page of a bill from an assembly that used today's district lines.
+ if(/^\/Legislation\/BillStatus\/VoteHistory\/?$/i.test(path)&&ga>=103)try{
+  const q=new Map([...new URL(data.officialUrl).searchParams].map(([k,v])=>[k.toLowerCase(),v])),{voteMap}=await import('./vote-map.mjs');
+  voteMap(fragment,{ga,type:q.get('doctypeid')?.toUpperCase(),number:q.get('docnum'),session:q.get('sessionid')||''});
+ }catch{/* The page shows ILGA's roll calls either way. */}
  const top=scrollY,focused=body.contains(document.activeElement)?document.activeElement.getAttribute('href'):null;
  body.replaceChildren(fragment);
  if(/^\/Search\/?$/i.test(path)){const url=new URL(data.officialUrl),form=node('form'),input=node('input'),select=node('select'),button=node('button','Search');form.className='archive-controls';input.type='search';input.value=url.searchParams.get('q')||'';input.required=true;input.setAttribute('aria-label','Search historical records');for(const [value,label] of [['Legis','Bills & Resolutions'],['PublicActs','Public Acts'],['Journals','Journals'],['Transcripts','Transcripts']]){const option=node('option',label);option.value=value;select.append(option);}select.value=url.searchParams.get('base')||'Legis';select.setAttribute('aria-label','Record type');button.type='submit';form.append(input,select,button);form.onsubmit=e=>{e.preventDefault();location.assign(archiveHref(ga,'/Search?'+new URLSearchParams({q:input.value,base:select.value})));};body.prepend(form);}

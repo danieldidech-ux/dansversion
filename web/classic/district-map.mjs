@@ -471,7 +471,7 @@ export function scrollToShow(top,viewHeight,startTop=top,margin=8){
   const target=startTop>=0&&startTop<=viewHeight*0.3?startTop:margin;
   return Math.abs(top-target)<1?0:top-target;
 }
-function keepOpenedInView(fold,summary){
+export function keepOpenedInView(fold,summary){
   let startTop=null;
   summary.addEventListener('click',()=>{startTop=summary.getBoundingClientRect().top;});
   const settle=from=>{

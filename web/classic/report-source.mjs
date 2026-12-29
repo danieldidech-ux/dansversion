@@ -5,6 +5,8 @@ import {assemblyFor} from './assemblies.mjs';
 import {parseReportPage} from './report-parse.mjs';
 import {reportById,savedInquiries,openingReports,assemblyYears,archivedReports,firstArchivedReports} from './reports-data.mjs';
 import {readIndex,readPart} from './report-store.mjs';
+import {gunzipSync} from 'node:zlib';
+import {billVotes} from './vote-record.mjs';
 
 const origin='https://www.ilga.gov';
 // Only this many bytes of saved reports stay in memory.
@@ -88,7 +90,24 @@ export function createReportSource({
   const found=await billsInOpposite(ga);
   return {...data,blocks:all.length?[{k:'open',rows:all.map(b=>[b.n,found.get(b.n)?.title||'',found.get(b.n)?.sponsors||''])}]:[]};
  }
+ // Each assembly's floor votes by district (scripts/build-vote-maps.mjs), about half a megabyte each.
+ const votes=new Map();
+ async function voteFile(ga,fresh=false){
+  const file=(await list(fresh)).votes?.[ga]?.file;if(!file)return null;
+  if(!/^votes\/\d{3}-[a-f0-9]{24}\.json\.gz$/.test(file))throw Error('Invalid vote file');
+  if(votes.get(ga)?.file!==file){
+   const task=read(file).then(b=>JSON.parse(gunzipSync(b)));votes.set(ga,{file,task});task.catch(()=>{if(votes.get(ga)?.task===task)votes.delete(ga);});
+  }
+  return votes.get(ga).task;
+ }
  return {
+  async votes(ga,bill,session){
+   let data;try{data=await voteFile(ga);}catch{data=await voteFile(ga,true);}
+   // A special session has bills with the same numbers; the saved votes are the regular session's.
+   const regular=(await list()).assemblies?.[ga]?.session;
+   if(!data||session&&regular&&session!==String(regular))return {ga,votes:[],seatings:{}};
+   return billVotes(data,bill);
+  },
   // Which saved reports exist for an assembly, for the report list.
   async list(ga){const {reports,assemblies}=await list(),found={};for(const [key,r] of Object.entries(reports)){const [n,id]=key.split('/');if(Number(n)===ga)found[id]={issued:r.issued,empty:r.empty};}
    // For the health check: the copies are recent and ILGA's list is still the one shown here.
