@@ -160,10 +160,14 @@ export function voteMap(content,{ga,type,number,session=''}){
  if(!fold){
   fold=html('details',null,'vmap');const summary=html('summary','Vote map'),section=html('div',null,'vmap-body');fold.append(summary,section);
   let state='';
-  fold.addEventListener('toggle',()=>{
-   if(!fold.open||state)return;state='loading';section.replaceChildren(html('p','Loading…','vmap-note vmap-wait'));
-   fillSection(fold,section,query,ga,listed).then(done=>{state=done?'done':'';}).catch(()=>{state='';const again=html('button','Try again');again.type='button';again.onclick=()=>{fold.open=false;requestAnimationFrame(()=>{fold.open=true;});};const p=html('p','The vote map could not load. ','vmap-note');p.append(again);section.replaceChildren(p);});
-  });
+  const load=()=>{
+   state='loading';section.replaceChildren(html('p','Loading…','vmap-note vmap-wait'));
+   fillSection(fold,section,query,ga,listed).then(done=>{state=done?'done':'';}).catch(()=>{
+    state='';const again=html('button','Try again');again.type='button';again.onclick=load;
+    const p=html('p','The vote map could not load. ','vmap-note vmap-wait');p.append(again);section.replaceChildren(p);
+   });
+  };
+  fold.addEventListener('toggle',()=>{if(fold.open&&!state)load();});
   keepOpenedInView(fold,summary);folds.clear();folds.set(query,fold);
  }
  after.after(fold);return fold;
