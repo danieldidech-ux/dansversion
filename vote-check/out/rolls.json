@@ -1,0 +1,1122 @@
+[
+ {
+  "ga": 104,
+  "bill": "HB1056",
+  "why": "named",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1056&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB1237",
+  "why": "named",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1237&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3374",
+  "why": "named",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3374&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB0315",
+  "why": "named",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=315&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB0022",
+  "why": "named",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=22&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB2371",
+  "why": "named",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2371&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB4911",
+  "why": "named",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=4911&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB1437",
+  "why": "named",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1437&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB2510",
+  "why": "close",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2510&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB3391",
+  "why": "close",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3391&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB1950",
+  "why": "close",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1950&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3564",
+  "why": "close",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3564&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3772",
+  "why": "close",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3772&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1040108",
+  "why": "close",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1040108&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB2755",
+  "why": "close",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2755&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3799",
+  "why": "failed H",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3799&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB2490",
+  "why": "present",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2490&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB5281",
+  "why": "present",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=5281&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3678",
+  "why": "S novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3678&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB1575",
+  "why": "S novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1575&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB2589",
+  "why": "S novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2589&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3238",
+  "why": "S novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3238&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HR0115",
+  "why": "H novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=115&DocTypeID=HR&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3063",
+  "why": "H novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3063&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HJR0058",
+  "why": "H novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=58&DocTypeID=HJR&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HR0118",
+  "why": "H novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=118&DocTypeID=HR&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB2372",
+  "why": "absent",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2372&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB5393",
+  "why": "absent",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=5393&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB2463",
+  "why": "absent",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2463&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB0008",
+  "why": "absent",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=8&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB0642",
+  "why": "S NV",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=642&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1030466",
+  "why": "S NV",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1030466&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1030444",
+  "why": "S NV",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1030444&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1030402",
+  "why": "vacant",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1030402&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1030424",
+  "why": "vacant",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1030424&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1030421",
+  "why": "vacant",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1030421&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1030428",
+  "why": "vacant",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1030428&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1030419",
+  "why": "vacant",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1030419&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1040033",
+  "why": "vacant",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1040033&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1030408",
+  "why": "vacant",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1030408&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1030407",
+  "why": "vacant",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1030407&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HR0741",
+  "why": "resolution",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=741&DocTypeID=HR&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HJR0062",
+  "why": "resolution",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=62&DocTypeID=HJR&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HR0447",
+  "why": "resolution",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=447&DocTypeID=HR&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SJR0028",
+  "why": "resolution",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=28&DocTypeID=SJR&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1040318",
+  "why": "AM",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1040318&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1030575",
+  "why": "AM",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1030575&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB2568",
+  "why": "miw",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2568&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3393",
+  "why": "concur",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3393&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB4909",
+  "why": "concur",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=4909&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB2715",
+  "why": "concur",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2715&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB2772",
+  "why": "concur",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2772&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB1863",
+  "why": "concur",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1863&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3409",
+  "why": "concur",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3409&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB2827",
+  "why": "odd",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2827&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3751",
+  "why": "odd",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3751&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HJRCA0028",
+  "why": "odd",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=28&DocTypeID=HJRCA&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB0744",
+  "why": "odd",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=744&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3493",
+  "why": "odd",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3493&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3527",
+  "why": "odd",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3527&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB2546",
+  "why": "odd",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2546&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB0881",
+  "why": "seat Doody, Scott",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=881&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3739",
+  "why": "seat Doody, Scott",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3739&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB4950",
+  "why": "seat Dixon Heitman, Jessica",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=4950&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB4496",
+  "why": "seat Dixon Heitman, Jessica",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=4496&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB2955",
+  "why": "seat Cochran, Justin",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2955&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB3385",
+  "why": "seat Cochran, Justin",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3385&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HJR0001",
+  "why": "seat DeLaRosa, Margaret A.",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1&DocTypeID=HJR&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB4247",
+  "why": "seat DeLaRosa, Margaret A.",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=4247&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1040253",
+  "why": "seat Jacobs, Dr. Paul",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1040253&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1040237",
+  "why": "seat Jacobs, Dr. Paul",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1040237&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SR0004",
+  "why": "seat McConchie, Dan",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=4&DocTypeID=SR&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SR0001",
+  "why": "seat McConchie, Dan",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1&DocTypeID=SR&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1040181",
+  "why": "seat Hills, Darby A.",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1040181&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB0637",
+  "why": "seat Moylan, Martin J.",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=637&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB1301",
+  "why": "seat Costa Howard, Terra",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1301&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB0119",
+  "why": "seat Costa Howard, Terra",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=119&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB1590",
+  "why": "seat Benton, Harry",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1590&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB3098",
+  "why": "seat Fowler, Dale",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3098&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1030465",
+  "why": "seat Fowler, Dale",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1030465&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB1312",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1312&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "AM1030502",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1030502&DocTypeID=AM&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB2425",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2425&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB1615",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1615&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB1941",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1941&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB2503",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2503&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB2506",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2506&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB2857",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2857&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB4472",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=4472&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB2762",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2762&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB1486",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1486&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB3496",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=3496&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB1738",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1738&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "SB2323",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=2323&DocTypeID=SB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HJR0030",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=30&DocTypeID=HJR&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB1648",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=1648&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 104,
+  "bill": "HB4235",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=18&DocNum=4235&DocTypeID=HB&SessionID=114",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB4951",
+  "why": "named",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=4951&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB0676",
+  "why": "named",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=676&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB3129",
+  "why": "close",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=3129&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SB1886",
+  "why": "close",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=1886&DocTypeID=SB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB2910",
+  "why": "failed H",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2910&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB2520",
+  "why": "failed H",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2520&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HJR0069",
+  "why": "failed H",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=69&DocTypeID=HJR&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SB2412",
+  "why": "present",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2412&DocTypeID=SB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB1371",
+  "why": "present",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=1371&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SB2037",
+  "why": "S novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2037&DocTypeID=SB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SB2323",
+  "why": "S novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2323&DocTypeID=SB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SR0001",
+  "why": "S novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=1&DocTypeID=SR&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SB2130",
+  "why": "S novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2130&DocTypeID=SB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HR0942",
+  "why": "H novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=942&DocTypeID=HR&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB2878",
+  "why": "H novote",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2878&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB4317",
+  "why": "absent",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=4317&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB2856",
+  "why": "absent",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2856&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB2528",
+  "why": "S NV",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2528&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB3743",
+  "why": "S NV",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=3743&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB5430",
+  "why": "vacant",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=5430&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB3135",
+  "why": "vacant",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=3135&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB4488",
+  "why": "vacant",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=4488&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB2789",
+  "why": "vacant",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2789&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SJR0049",
+  "why": "resolution",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=49&DocTypeID=SJR&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HJR0008",
+  "why": "resolution",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=8&DocTypeID=HJR&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "AM1030285",
+  "why": "AM",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=1030285&DocTypeID=AM&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "AM1020266",
+  "why": "AM",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=1020266&DocTypeID=AM&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SB0692",
+  "why": "miw",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=692&DocTypeID=SB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SB0463",
+  "why": "concur",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=463&DocTypeID=SB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB2473",
+  "why": "concur",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2473&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB2297",
+  "why": "odd",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2297&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SB0684",
+  "why": "odd",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=684&DocTypeID=SB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SB2175",
+  "why": "odd",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2175&DocTypeID=SB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SB0125",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=125&DocTypeID=SB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB5100",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=5100&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SB2240",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2240&DocTypeID=SB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "SB1212",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=1212&DocTypeID=SB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "AM1030111",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=1030111&DocTypeID=AM&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB5256",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=5256&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "AM1020208",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=1020208&DocTypeID=AM&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB2828",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2828&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "AM1030242",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=1030242&DocTypeID=AM&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ },
+ {
+  "ga": 103,
+  "bill": "HB2621",
+  "why": "random",
+  "url": "https://www.ilga.gov/Legislation/BillStatus/VoteHistory?GAID=17&DocNum=2621&DocTypeID=HB&SessionID=112",
+  "votes": [],
+  "error": "HTTP 500"
+ }
+]
