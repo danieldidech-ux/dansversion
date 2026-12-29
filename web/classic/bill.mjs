@@ -3,6 +3,8 @@ const mounts=new WeakMap();
 export function unmountBill(root){mounts.get(root)?.();mounts.delete(root);}
 import {billUrl,nativeBillUrl} from './bill-url.mjs';
 import {paintBill,labels,displayStatus} from './bill-rows.mjs';
+import {currentAssembly} from './assembly-lifecycle.mjs';
+import {debateSection} from './floor-debate.mjs';
 const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 const clean=value=>(value||'').replace(/\s+/g,' ').trim();
 const link=(text,href)=>Object.assign(node('a',text),{href});
@@ -91,6 +93,7 @@ export async function mountBill(root,params) {
     }
     // Sponsors appear once, in the box at the top of the page (renderHead).
     const actionTable=[...doc.querySelectorAll('table')].find(t=>/Date.*Chamber.*Action/s.test(t.textContent));
+    const debate=actionTable&&debateSection(actionTable,currentAssembly(),type.toUpperCase()+Number(number));if(debate)fragment.append(debate);
     if(actionTable) fragment.append(section('Actions',{childNodes:[actionTable]},{id:'bill-actions'}));
     if(!heading && !actionTable) copy(fragment,doc.querySelector('.tab-content')||doc,record.officialUrl);
     body.replaceChildren(fragment);
