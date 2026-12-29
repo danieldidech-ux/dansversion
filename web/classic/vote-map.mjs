@@ -15,10 +15,11 @@ const answer=letter=>ANSWERS.find(a=>a[0]===letter)||ANSWERS.at(-1);
 export const tally=votes=>Object.fromEntries(ANSWERS.map(([l])=>[l,[...votes].filter(v=>v===l).length]));
 const longDate=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'});
 export function voteName(v){const t=tally(v.votes);return v.chamber+' · '+v.motion+' · '+longDate(v.date)+' · '+t.Y+' to '+t.N;}
-// Floor roll calls that ILGA's page lists: chamber and day, from the PDF's own address.
+// Floor roll calls that ILGA's page lists: chamber and day, from the PDF's own address. An earlier
+// assembly's page links it through this site, with that address inside.
 export function floorVotes(hrefs){
  const out=[];
- for(const href of hrefs){const m=/\/votehistory\/\d+\/(house|senate)\/[^/]*_(\d{2})(\d{2})(\d{4})_[^/]*\.pdf$/i.exec(href);if(m)out.push({chamber:m[1].toLowerCase()==='house'?'House':'Senate',date:m[4]+'-'+m[2]+'-'+m[3]});}
+ for(const href of hrefs){let at=href;try{at=decodeURIComponent(href);}catch{}const m=/\/votehistory\/\d+\/(house|senate)\/[^/]*_(\d{2})(\d{2})(\d{4})_[^/]*\.pdf/i.exec(at);if(m)out.push({chamber:m[1].toLowerCase()==='house'?'House':'Senate',date:m[4]+'-'+m[2]+'-'+m[3]});}
  return out;
 }
 export function memberHref(ga,chamber,id){
@@ -59,7 +60,8 @@ function draw(host,data,vote,map,ga){
  const panels=[],buttons=[];
  const tip=html('div',null,'vmap-tip');tip.hidden=true;tip.setAttribute('role','status');
  let picked=null;
- const mark=n=>{for(const p of panels)for(const s of p.paths)s.classList.toggle('vmap-on',s.district===n);};
+ // The chosen district is outlined in every view, drawn last so its whole border shows.
+ const mark=n=>{for(const p of panels){p.on.replaceChildren();const s=n&&p.paths[n-1];if(s)p.on.append(el('path',{d:s.getAttribute('d')}));}};
  function hide(){tip.hidden=true;picked=null;mark(null);}
  function show(n,cx,cy){
   const d=about(n),r=frame.getBoundingClientRect();mark(n);
@@ -79,9 +81,9 @@ function draw(host,data,vote,map,ga){
   // Where the next closer view sits.
   const inner=id==='state'?map.views.metro:id==='metro'?map.views.city:null;
   if(inner)svg.append(el('rect',{class:'vmap-inner',x:inner[0],y:inner[1],width:inner[2],height:inner[3]}));
-  svg.append(labels);
+  const on=el('g',{class:'vmap-on'});svg.append(on,labels);
   const caption=html('figcaption',label);figure.append(caption,svg);frame.append(figure);
-  panels.push({id,figure,svg,paths,labels,defs,box:[x,y,w,h]});
+  panels.push({svg,paths,on,labels,defs,box:[x,y,w,h]});
   const b=html('button',label);b.type='button';b.setAttribute('aria-pressed',String(id==='state'));b.onclick=()=>view(id);switcher.append(b);buttons.push([id,b]);
  }
  function view(id){hide();frame.dataset.view=id;for(const [i,b] of buttons)b.setAttribute('aria-pressed',String(i===id));paint();}
@@ -92,9 +94,12 @@ function draw(host,data,vote,map,ga){
    const [x,y,w,h]=p.box,unit=Math.max(w/r.width,h/r.height);
    p.svg.style.setProperty('--u',unit);
    for(const pattern of p.defs.children)pattern.setAttribute('patternTransform','scale('+unit.toFixed(3)+')');
-   // A number is printed where it fits inside its own district.
-   p.labels.replaceChildren(...map.districts.filter(d=>d.at[0]>x&&d.at[0]<x+w&&d.at[1]>y&&d.at[1]<y+h&&d.r/unit>=4+3*String(d.n).length)
-    .map(d=>el('text',{x:d.at[0],y:d.at[1],style:'font-size:'+(Math.min(14,Math.max(10.5,d.r/unit*.62))*unit).toFixed(1)+'px'},String(d.n))));
+   // A number is printed where it fits inside its own district and wholly inside the picture.
+   const halfW=r.width*unit/2,halfH=r.height*unit/2,midX=x+w/2,midY=y+h/2;
+   p.labels.replaceChildren(...map.districts.flatMap(d=>{
+    const size=Math.min(14,Math.max(10.5,d.r/unit*.62)),room=size*.32*String(d.n).length+3;
+    if(d.r/unit<4+3*String(d.n).length||Math.abs(d.at[0]-midX)>halfW-room*unit||Math.abs(d.at[1]-midY)>halfH-(size/2+2)*unit)return [];
+    return [el('text',{x:d.at[0],y:d.at[1],style:'font-size:'+(size*unit).toFixed(1)+'px'},String(d.n))];}));
   }
  }
  frame.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||picked)return;const n=e.target.district;if(n)show(n,e.clientX,e.clientY);else if(!tip.contains(e.target))hide();});
@@ -116,7 +121,13 @@ function draw(host,data,vote,map,ga){
  host.replaceChildren(key,switcher,frame,all);paint();
 }
 
-async function fillSection(section,query,ga,listed){
+// The section grows when the map arrives. The page stays where it was, with the heading in place.
+async function inPlace(fold,work){
+ const summary=fold.querySelector('summary'),before=summary.getBoundingClientRect().top;await work();
+ const settle=()=>{const d=summary.getBoundingClientRect().top-before;if(fold.isConnected&&Math.abs(d)>=1)scrollBy({top:d,behavior:'instant'});};
+ settle();requestAnimationFrame(settle);
+}
+async function fillSection(fold,section,query,ga,listed){
  const data=await loadVotes(query);
  if(!data.votes?.length){section.replaceChildren(html('p','ILGA has not published the members’ votes on this bill yet. Its roll calls are listed on this page.','vmap-note'));return false;}
  const host=html('div'),parts=[];
@@ -124,14 +135,16 @@ async function fillSection(section,query,ga,listed){
  if(data.votes.length>1){
   const label=html('label','Floor vote ','vmap-pick'),select=html('select');
   data.votes.forEach((v,i)=>{const o=html('option',voteName(v));o.value=i;select.append(o);});
-  select.onchange=()=>void choose(Number(select.value)).catch(()=>{});label.append(select);parts.push(label);
+  // A phone cuts the chosen line short, so it is written out under the list there.
+  const full=html('p',voteName(data.votes[0]),'vmap-full');
+  select.onchange=()=>{const i=Number(select.value);full.textContent=voteName(data.votes[i]);void choose(i).catch(()=>{});};label.append(select);parts.push(label,full);
  }else parts.push(html('p',voteName(data.votes[0]),'vmap-one'));
  // Say so when the page lists a roll call that ILGA's report does not have yet.
  const missing=listed.filter(l=>!data.votes.some(v=>v.chamber===l.chamber&&Math.abs(Date.parse(v.date)-Date.parse(l.date))<=86400000));
  const note=html('p',null,'vmap-note');
- note.append('Each district shows the vote of the member who held the seat that day. Votes are from ILGA’s ',Object.assign(html('a','Member Vote Detail'),{href:'?'+new URLSearchParams({view:'reports',ga,report:'member-votes'})}),' report'+(data.issued?', issued '+data.issued.split(' ')[0]:'')+'. The roll calls listed on this page are the official record.');
+ note.append('Each district shows the vote of the member who held the seat that day. Districts have about the same number of people, whatever their size on the map. Votes are from ILGA’s ',Object.assign(html('a','Member Vote Detail'),{href:'?'+new URLSearchParams({view:'reports',ga,report:'member-votes'})}),' report'+(data.issued?', issued '+data.issued.split(' ')[0]:'')+'. The roll calls listed on this page are the official record.');
  if(missing.length)note.append(' ILGA has not yet added the '+missing[0].chamber+' vote of '+longDate(missing[0].date)+' to that report.');
- await choose(0);section.replaceChildren(...parts,host,note);
+ await choose(0);await inPlace(fold,async()=>section.replaceChildren(...parts,host,note));
  return true;
 }
 
@@ -149,7 +162,7 @@ export function voteMap(content,{ga,type,number,session=''}){
   let state='';
   fold.addEventListener('toggle',()=>{
    if(!fold.open||state)return;state='loading';section.replaceChildren(html('p','Loading…','vmap-note vmap-wait'));
-   fillSection(section,query,ga,listed).then(done=>{state=done?'done':'';}).catch(()=>{state='';const again=html('button','Try again');again.type='button';again.onclick=()=>{fold.open=false;requestAnimationFrame(()=>{fold.open=true;});};const p=html('p','The vote map could not load. ','vmap-note');p.append(again);section.replaceChildren(p);});
+   fillSection(fold,section,query,ga,listed).then(done=>{state=done?'done':'';}).catch(()=>{state='';const again=html('button','Try again');again.type='button';again.onclick=()=>{fold.open=false;requestAnimationFrame(()=>{fold.open=true;});};const p=html('p','The vote map could not load. ','vmap-note');p.append(again);section.replaceChildren(p);});
   });
   keepOpenedInView(fold,summary);folds.clear();folds.set(query,fold);
  }

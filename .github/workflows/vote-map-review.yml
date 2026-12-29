@@ -43,11 +43,14 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add web/classic/district-maps/state-*.json && git commit -qm 'Statewide district shapes for the vote maps' && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
   look:
-    if: contains(github.event.head_commit.message, '[look]')
+    needs: shapes
+    if: always() && contains(github.event.head_commit.message, '[look]')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: review/vote-map
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -65,7 +68,9 @@ jobs:
           PORT=10009 node feed.mjs &
           for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
           mkdir -p vote-check/shots && rm -f vote-check/shots/* && cp /tmp/build.txt vote-check/shots/
+          (node tests/vote-map-browser.cjs 2>&1; echo "browser test exit $?") | tee vote-check/shots/test.txt
           node vote-check/shoot.cjs 2>&1 | tee vote-check/shots/log.txt
+          cp /tmp/bill-vote-map-*.png vote-check/shots/ || true
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

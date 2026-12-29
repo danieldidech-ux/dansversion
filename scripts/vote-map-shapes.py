@@ -22,7 +22,7 @@ spec.loader.exec_module(maps)
 import geopandas as gpd  # noqa: E402  (district-maps.py explains the versions)
 
 METERS = 45      # one map unit on the ground
-DETAIL = 260     # borders lose bends smaller than about this many meters
+DETAIL = 150     # borders lose bends smaller than about this many meters
 # Views that open closer in, as west, south, east, north.
 AREAS = {'metro': (-88.42, 41.42, -87.50, 42.50), 'city': (-87.95, 41.635, -87.51, 42.08)}
 

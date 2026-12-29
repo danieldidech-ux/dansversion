@@ -182,7 +182,7 @@ test('every township and school name sits inside its own area, at desktop and ph
  assert.ok(checked>1000,'names checked: '+checked);
 });
 test('saved maps cover every district with drawable paths',{skip:!existsSync(new URL('overview.json',dir))},()=>{
- const files=readdirSync(dir).filter(f=>f!=='overview.json'&&!f.endsWith('-roads.json'));
+ const files=readdirSync(dir).filter(f=>f!=='overview.json'&&!f.startsWith('state-')&&!f.endsWith('-roads.json'));
  for(const [chamber,count] of [['House',118],['Senate',59]])for(let n=1;n<=count;n++){
   const name=chamber+'-'+n+'.json';
   assert.ok(files.includes(name),name);

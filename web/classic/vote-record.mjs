@@ -79,13 +79,16 @@ export function voteRecord(report,seats){
   if(!known[chamber].has(seating)){known[chamber].set(seating,seatings[chamber].length);seatings[chamber].push(holders);}
   const [number,amendment]=bill.split(' '),key=billKey(number),[m,d,y]=date.split('/');
   const vote={c:chamber[0],on,d:y+'-'+m+'-'+d,v:row.join(''),s:known[chamber].get(seating),a:amendment?[amendment]:[]};
-  // One roll call on several amendments is listed under each of them.
-  const same=amendment&&(bills[key]||[]).find(o=>o.c===vote.c&&o.d===vote.d&&o.v===vote.v&&o.a.length&&!o.a.includes(amendment)&&motionName(o.on,number)===motionName(on,number));
-  if(same)same.a.push(amendment);else (bills[key]||=[]).push(vote);
+  // One roll call on several amendments is listed under each of them, now and then with the next
+  // day's date on some when the vote ran past midnight. It keeps the earlier date.
+  const same=amendment&&(bills[key]||[]).find(o=>o.c===vote.c&&Math.abs(Date.parse(o.d)-Date.parse(vote.d))<=86400000&&o.v===vote.v&&o.a.length&&!o.a.includes(amendment)&&motionName(o.on,number)===motionName(on,number));
+  if(same){same.a.push(amendment);if(vote.d<same.d)same.d=vote.d;}else (bills[key]||=[]).push(vote);
  }
  for(const [key,votes] of Object.entries(bills)){
   for(const v of votes){v.t=motionName(v.on,key,v.a);delete v.on;delete v.a;}
-  votes.sort((a,b)=>b.d.localeCompare(a.d));
+  // Newest first. ILGA gives no time of day, but these motions come before the vote they clear the way for.
+  const first=v=>/^(?:Motion that the (?:note acts|fiscal)|Motion to suspend|Suspend)/.test(v.t)?1:0;
+  votes.sort((a,b)=>b.d.localeCompare(a.d)||(a.c===b.c?first(a)-first(b):0));
  }
  return {data:{ga:index.ga,issued:index.issued,members,seatings,bills},doubts:[...new Set(doubts)]};
 }
