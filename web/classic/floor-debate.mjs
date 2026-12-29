@@ -112,7 +112,7 @@ function fill(holder,index,bill,actions){
     const li=node('li'),title=row.chamber+', '+day(row.date);
     if(row.state==='placed'&&!row.agreed)li.append(debateDay(row));
     else{
-      const text=row.agreed?'passed on the agreed bill list, with no separate debate. ':row.state==='pending'?row.label+'. ILGA has not posted this transcript yet.':row.id?row.label+'. This debate could not be found in the transcript for certain. ':'';
+      const text=row.agreed?'Passed on the agreed bill list, with no separate debate. ':row.state==='pending'?row.label+'. ILGA has not posted this transcript yet.':row.id?row.label+'. This debate could not be found in the transcript for certain. ':'';
       if(!text)continue;
       li.append(node('strong',title),': '+text);
       if(row.agreed)li.append(official(row,'Official transcript, page '+row.first+' (PDF)'));else if(row.id)li.append(official(row,'Official transcript (PDF)'));
