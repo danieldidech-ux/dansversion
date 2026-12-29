@@ -3,7 +3,7 @@ import {registerAssembly} from './assemblies.mjs';
 import {apiBase} from './api-url.mjs';
 // index.html relabels the page for the 105th before first paint.
 const p=new URLSearchParams(location.search),current=currentAssembly(),view=p.get('view');
-const savedRecords=['journals','transcripts'].includes(view)&&(Number(p.get('ga'))===104||p.has('id')&&p.has('page'));
+const savedRecords=['journals','transcripts'].includes(view)&&Number(p.get('ga'))===104;
 // The native reader serves the current assembly. The archive reader serves earlier assemblies,
 // and the current assembly's journals and transcripts until saved copies exist.
 const generic=['archive','assemblies'].includes(view)||current>104&&['journals','transcripts'].includes(view)&&!savedRecords;
