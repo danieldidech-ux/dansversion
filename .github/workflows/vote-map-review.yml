@@ -1,0 +1,28 @@
+name: Vote map check (test branch only)
+on:
+  push:
+    branches: ['review/vote-map']
+    paths: ['vote-check/sample.json','vote-check/fetch.mjs','.github/workflows/vote-map-review.yml']
+permissions:
+  contents: write
+concurrency:
+  group: vote-map-review
+  cancel-in-progress: false
+jobs:
+  rolls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo apt-get install -yq poppler-utils
+      - run: node vote-check/fetch.mjs
+        env:
+          NODE_EXTRA_CA_CERTS: sectigo-ovr40.pem
+          SESSION_103: '112'
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add vote-check/out && git commit -qm 'Roll calls for the vote map check' && git pull -q --rebase && git push -q
