@@ -102,7 +102,7 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   if(/^\/bill-snapshots\/10[45]-(?:SB|HB|SR|HR|SJR|HJR|SJRCA|HJRCA|EO|JSR|AM)\d{4,7}(?:-text)?\.json\.gz$/.test(route)){
     try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),'application/octet-stream',{'cache-control':'public, max-age=300'});}catch{return answer(404);}
   }
-  if(/^\/district-maps\/(?:(?:House|Senate)-\d{1,3}(?:-roads)?|overview)\.json$/.test(route)){
+  if(/^\/district-maps\/(?:(?:House|Senate)-\d{1,3}(?:-roads)?|state-(?:House|Senate)|overview)\.json$/.test(route)){
     try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),'application/json',{'cache-control':'public, max-age=86400'});}catch{return answer(404);}
   }
   if(/^\/snapshots\/[A-Za-z0-9-]+\.json\.gz$/.test(route)){
@@ -115,7 +115,7 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   try {
     // After the handover, current records wait for ILGA to publish the new assembly's
     // identifiers rather than reading the previous assembly under the new heading.
-    const assemblyNeutral=['/api/archive','/api/assembly-context','/api/admincode','/api/constitution','/api/statutes','/api/media','/api/live-hearings','/api/public-act','/api/report','/api/reports'];
+    const assemblyNeutral=['/api/archive','/api/assembly-context','/api/admincode','/api/constitution','/api/statutes','/api/media','/api/live-hearings','/api/public-act','/api/report','/api/reports','/api/bill-votes'];
     if(route.startsWith('/api/')&&!assemblyNeutral.includes(route)){
       const current=await assemblyContext(loadPage);
       if(!current.ready||!current.regularSession)return answer(503,'ILGA has not yet published the new General Assembly','text/plain',{'retry-after':'60','access-control-allow-origin':'*','cache-control':'no-store'});
@@ -158,6 +158,12 @@ export async function serveClassic(req, res, url, reader, loadPage) {
         if(result.missing)return answer(404,'Report not issued');
       }
       const body=JSON.stringify(result),packed=body.length>20000&&/\bgzip\b/.test(req.headers['accept-encoding']||'');
+      return answer(200,packed?gzipSync(body):body,'application/json',{'cache-control':'public, max-age=60',vary:'accept-encoding',...(packed?{'content-encoding':'gzip'}:{})});
+    }else if(route==='/api/bill-votes'){
+      // Floor votes on one bill, by district (vote-map.mjs).
+      const ga=numeric(p.get('ga')||String(currentAssembly()),currentAssembly()),number=numeric(p.get('number'),9999999),session=p.get('session');
+      if(!ga||!types.has(type)||!number||session&&!/^\d{1,5}$/.test(session))return answer(400,'Invalid bill');
+      const body=JSON.stringify(await reports.votes(ga,type+number,session)),packed=body.length>2000&&/\bgzip\b/.test(req.headers['accept-encoding']||'');
       return answer(200,packed?gzipSync(body):body,'application/json',{'cache-control':'public, max-age=60',vary:'accept-encoding',...(packed?{'content-encoding':'gzip'}:{})});
     }else if(route==='/api/assembly-context'){result=await assemblyContext(loadPage);
     }else if(route==='/api/archive') {
