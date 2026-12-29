@@ -9,9 +9,10 @@ const ask=async(url,ga)=>{for(let i=0;;i++)try{const r=await fetch(url,{signal:A
 const clean=s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 const out=[];let next=0;
 await Promise.all([0,1,2].map(async()=>{while(next<sample.length){const s=sample[next++],[,type,n]=s.bill.match(/^([A-Z]+)(\d+)$/);
- const url='https://www.ilga.gov/Legislation/BillStatus/VoteHistory?'+new URLSearchParams({GAID:assemblyFor(s.ga).id,DocNum:Number(n),DocTypeID:type,SessionID:session[s.ga]});
- const rec={...s,url,votes:[]};out.push(rec);
- try{const html=await(await ask(url,s.ga)).text();rec.heading=clean(html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i)?.[1]||'');
+ const bill='https://www.ilga.gov/Legislation/BillStatus?'+new URLSearchParams({GAID:assemblyFor(s.ga).id,DocNum:Number(n),DocTypeID:type,SessionID:session[s.ga]});
+ const rec={...s,votes:[]};out.push(rec);
+ try{const link=(await(await ask(bill,s.ga)).text()).match(/href="([^"]*\/VoteHistory\?[^"]*)"/i)?.[1];if(!link){rec.none=true;continue;}
+  const url=rec.url=new URL(link.replace(/&amp;/g,'&'),bill).href,html=await(await ask(url,s.ga)).text();rec.heading=clean(html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i)?.[1]||'');
   for(const row of html.matchAll(/<tr\b[\s\S]*?<\/tr>/gi)){const a=row[0].match(/href="([^"]+\.pdf)"[^>]*>([\s\S]*?)<\/a>/i);if(!a||/committeevotes/i.test(a[1]))continue;
    const cells=[...row[0].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(m=>clean(m[1])),v={pdf:new URL(a[1],url).href,label:clean(a[2]),cells};rec.votes.push(v);
    try{const f='/tmp/roll-'+Math.random().toString(36).slice(2)+'.pdf';writeFileSync(f,Buffer.from(await(await ask(v.pdf,s.ga)).arrayBuffer()));v.text=execFileSync('pdftotext',['-layout',f,'-'],{encoding:'utf8'});rmSync(f);}catch(e){v.error=e.message;}
