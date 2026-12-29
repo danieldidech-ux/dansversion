@@ -19,7 +19,12 @@ const base='http://127.0.0.1:10009/classic/',dir='vote-check/shots/';
    await p.locator('.vmap-panel[data-view=metro] .vmap-d').nth(58).hover();await p.waitForTimeout(200);console.log('tip',await p.locator('.vmap-tip').innerText());await shot(p,'3-desktop-tip');
    await p.locator('.vmap-pick select').selectOption('1');await p.waitForTimeout(700);await facts(p);await clip(p,'4-desktop-sb315-senate');await p.locator('.vmap-list>summary').click();await clip(p,'5-desktop-list');}),
   step('desktop HB22',async()=>{const p=await votes(desktop,'HB',22);await open(p);console.log(await p.locator('.vmap-pick option').allInnerTexts());await facts(p);await clip(p,'6-desktop-hb22');}),
-  step('desktop HB1237',async()=>{const p=await votes(desktop,'HB',1237);await open(p);console.log(await p.locator('.vmap-pick option').allInnerTexts());await p.locator('.vmap-pick select').selectOption({index:1});await p.waitForTimeout(600);await facts(p);await clip(p,'7-desktop-hb1237');}),
+  step('desktop HB3799',async()=>{const p=await votes(desktop,'HB',3799);await open(p);await facts(p);await clip(p,'7-desktop-hb3799');
+   const cdp=await p.context().newCDPSession(p);for(const type of ['deuteranopia','protanopia','achromatopsia']){await cdp.send('Emulation.setEmulatedVisionDeficiency',{type});await clip(p,'20-'+type);}}),
+  step('phone HB3799',async()=>{const p=await votes(phone,'HB',3799);await open(p);await facts(p);await clip(p,'13-phone-hb3799');
+   await p.getByRole('button',{name:'Chicago area',exact:true}).click();await p.waitForTimeout(300);await clip(p,'14-phone-hb3799-area');
+   await p.getByRole('button',{name:'Chicago',exact:true}).click();await p.waitForTimeout(300);await clip(p,'15-phone-hb3799-chicago');}),
+  step('desktop HB5281',async()=>{const p=await votes(desktop,'HB',5281);await open(p);await p.locator('.vmap-pick select').selectOption('1');await p.waitForTimeout(700);await facts(p);await clip(p,'16-desktop-hb5281');}),
   step('phone HB22',async()=>{const p=await votes(phone,'HB',22);await open(p);await facts(p);await clip(p,'8-phone-illinois');
    await p.getByRole('button',{name:'Chicago area',exact:true}).click();await p.waitForTimeout(300);await clip(p,'9-phone-area');
    await p.getByRole('button',{name:'Chicago',exact:true}).click();await p.waitForTimeout(300);const b=await p.locator('.vmap-panel[data-view=city] .vmap-labels text',{hasText:/^20$/}).boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await p.waitForTimeout(300);console.log('tap',await p.locator('.vmap-tip').innerText());await shot(p,'10-phone-chicago');}),
