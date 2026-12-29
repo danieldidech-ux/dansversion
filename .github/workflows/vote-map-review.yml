@@ -2,7 +2,7 @@ name: Vote map check (test branch only)
 on:
   push:
     branches: ['review/vote-map']
-    paths: ['vote-check/sample.json','vote-check/fetch.mjs','.github/workflows/vote-map-review.yml']
+    paths: ['vote-check/sample.json','vote-check/fetch.mjs','scripts/vote-map-shapes.py','.github/workflows/vote-map-review.yml']
 permissions:
   contents: write
 concurrency:
@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   rolls:
+    if: contains(github.event.head_commit.message, '[rolls]')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -26,3 +27,18 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add vote-check/out && git commit -qm 'Roll calls for the vote map check' && git pull -q --rebase && git push -q
+  shapes:
+    if: contains(github.event.head_commit.message, '[shapes]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q geopandas==1.1.1 shapely==2.1.1 pyogrio==0.11.1 pyproj==3.7.1 pandas numpy
+      - run: python scripts/vote-map-shapes.py /tmp/census-files
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/classic/district-maps/state-*.json && git commit -qm 'Statewide district shapes for the vote maps' && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
