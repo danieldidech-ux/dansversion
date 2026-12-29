@@ -2,12 +2,12 @@ name: Vote map check (test branch only)
 on:
   push:
     branches: ['review/vote-map']
-    paths: ['vote-check/sample.json','vote-check/fetch.mjs','scripts/vote-map-shapes.py','.github/workflows/vote-map-review.yml']
+    paths: ['vote-check/sample.json','vote-check/fetch.mjs','scripts/vote-map-shapes.py','vote-check/shoot.cjs','web/classic/*.mjs','web/classic/index.html','.github/workflows/vote-map-review.yml']
 permissions:
   contents: write
 concurrency:
   group: vote-map-review
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   rolls:
     if: contains(github.event.head_commit.message, '[rolls]')
@@ -42,3 +42,31 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add web/classic/district-maps/state-*.json && git commit -qm 'Statewide district shapes for the vote maps' && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+  look:
+    if: contains(github.event.head_commit.message, '[look]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Saved reports and the vote records
+        env:
+          NODE_EXTRA_CA_CERTS: sectigo-ovr40.pem
+        run: |
+          mkdir -p /tmp/report-data && git fetch -q --depth 1 origin report-data && git archive FETCH_HEAD | tar -x -C /tmp/report-data
+          REPORT_DATA_DIR=/tmp/report-data node scripts/build-vote-maps.mjs | tee /tmp/build.txt
+          node -e "const m=require('/tmp/report-data/manifest.json');for(const g in m.seats)for(const c in m.seats[g])console.log('live roster',g,c,m.seats[g][c].length)" | tee -a /tmp/build.txt
+      - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --only-shell chromium
+      - name: Open the pages
+        run: |
+          export ILGA_FEED_TOKEN="$(openssl rand -hex 32)" REPORT_DATA_DIR=/tmp/report-data
+          PORT=10009 node feed.mjs &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
+          mkdir -p vote-check/shots && rm -f vote-check/shots/* && cp /tmp/build.txt vote-check/shots/
+          node vote-check/shoot.cjs 2>&1 | tee vote-check/shots/log.txt
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add vote-check/shots && git commit -qm 'Pictures of the vote map' && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
