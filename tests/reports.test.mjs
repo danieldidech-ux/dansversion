@@ -6,6 +6,7 @@ import {mendTitles} from '../web/classic/report-titles.mjs';
 import {partition,packReport,readIndex,readPart} from '../web/classic/report-store.mjs';
 import {createReportSource,liveReportUrl} from '../web/classic/report-source.mjs';
 import {allReports,archivedReports,reportById,reportGroups,savedInquiries,assemblyYears} from '../web/classic/reports-data.mjs';
+import {memberFinder} from '../web/classic/member-finder.mjs';
 import {classicAssets} from '../web/classic/asset-list.mjs';
 
 const fixture=name=>readFileSync(new URL('./fixtures/'+name,import.meta.url),'utf8');
@@ -118,4 +119,42 @@ test('the feed serves each assembly its own reports and never mixes them',async(
  assert.equal((await ask(104,'report=cr-6&year=1',page(billRow(1)))).blocks[0].rows.length,1);
  await assert.rejects(ask(104,'report=cr-6&year=1',page(billRow(1,19))),/mismatch/);
  assert.deepEqual(Object.keys((await source.list(104)).reports),['public-acts']);
+});
+
+test('the list of bills in the opposite chamber names both sponsors',async()=>{
+ const pack=(id,head,rows)=>packReport({ga:104,id,issued:'x',subtitle:[],empty:false},partition([{k:'table',head,rows}]));
+ const files={'files/aaaaaaaaaaaaaaaaaaaaaaaa.bin':pack('bills-in-opposite-chamber-with-description',['Bill','Sponsor','Description'],[['HB0001 h','Pat Doe','ONE'],['HB0002','Pat Doe','TWO'],['SB0003','Lee Roe','THREE'],['HB0004','Pat Doe','FOUR']]),
+  'files/bbbbbbbbbbbbbbbbbbbbbbbb.bin':pack('house-bills-in-senate',['Bill','Sponsors','Description','Last Action'],[['HB0001 h','Pat Doe\nLee Roe','ONE\nLONG','A'],['HB0002','Pat Doe','TWO\nLONG','A']]),
+  'files/cccccccccccccccccccccccc.bin':pack('senate-bills-in-house',['Bill','Sponsors','Description','Last Action'],[['SB0003','Lee Roe\nPat Doe','THREE\nLONG','A']])};
+ const [list,house,senate]=Object.keys(files),entry=file=>({file,issued:'x',source:'https://www.ilga.gov/x'});
+ const ask=async(reports,read=files)=>(await createReportSource({read:async n=>{if(n==='manifest.json')return Buffer.from(JSON.stringify({version:1,updatedAt:'2026-12-28T00:00:00Z',assemblies:{},reports}));if(read[n])return read[n];throw Error('missing');}}).report(104,new URLSearchParams('report=bills-in-opposite-chamber-with-description'))).blocks.find(b=>b.head);
+ const main={'104/bills-in-opposite-chamber-with-description':entry(list)};
+ const both=await ask({...main,'104/house-bills-in-senate':entry(house),'104/senate-bills-in-house':entry(senate)});
+ assert.deepEqual(both.head,['Bill','Sponsors','Description']);
+ // A bill the longer lists leave out keeps its one sponsor, with nothing claimed about the other.
+ assert.deepEqual(both.rows.map(r=>r[1]),['Pat Doe\nLee Roe','Pat Doe\nNo Senate sponsor','Lee Roe\nPat Doe','Pat Doe']);
+ assert.deepEqual((await ask(main)).head,['Bill','Sponsor','Description']);
+ assert.deepEqual((await ask({...main,'104/house-bills-in-senate':entry(house)},{[list]:files[list]})).rows[0],['HB0001 h','Pat Doe','ONE']);
+});
+
+test('synopses of bills in the opposite chamber are one list, and each bill is asked for alone',async()=>{
+ const syn=n=>({k:'syn',n,s:['Sen. A'],b:[['p','Text of '+n+' '+'x'.repeat(9000)]]});
+ const files={'files/aaaaaaaaaaaaaaaaaaaaaaaa.bin':packReport({ga:104,id:'x',issued:'x',empty:false},partition(['SB0040','SB0142','SB0250'].map(syn))),
+  'files/cccccccccccccccccccccccc.bin':packReport({ga:104,id:'y'},partition([{k:'table',head:['Bill','Sponsors','Description','Last Action'],rows:[['SB0040','Lee Roe\nPat Doe','ONE\nLONG','A'],['SB0142','Lee Roe','TWO\nLONG','A']]}])),
+  'files/dddddddddddddddddddddddd.bin':packReport({ga:104,id:'z'},partition([{...syn('SB0142'),s:['Sen. A. Smith']},{...syn('SB0250'),s:['Sen. B']}]))};
+ const [long,list,whole]=Object.keys(files),id='bills-in-opposite-chamber-with-synopsis-senate',source=createReportSource({read:async n=>n==='manifest.json'?Buffer.from(JSON.stringify({version:1,updatedAt:'2026-12-28T00:00:00Z',reports:{['104/'+id]:{file:long,source:'https://www.ilga.gov/x'},'104/senate-bills-in-house':{file:list},'104/bill-synopsis-all-introduced-bills-with-last-action-cumulative':{file:whole}}})):files[n]});
+ const ask=q=>source.report(104,new URLSearchParams('report='+id+q));
+ // An old link to one section still opens the whole list.
+ for(const q of ['','&part=2']){const all=await ask(q);assert.deepEqual(all.parts,[]);assert.deepEqual(all.blocks,[{k:'open',rows:[['SB0040','ONE','Lee Roe\nPat Doe'],['SB0142','TWO','Lee Roe\nNo House sponsor'],['SB0250','','']]}]);}
+ assert.deepEqual((await ask('&bill=SB0142')).blocks.map(b=>b.n),['SB0142']);
+ // ILGA cuts long lines of sponsors in this file. A different line is left as ILGA has it.
+ assert.deepEqual((await ask('&bill=SB0142')).blocks[0].s,['Sen. A. Smith']);assert.deepEqual((await ask('&bill=SB0250')).blocks[0].s,['Sen. A']);assert.deepEqual((await ask('&bill=SB0040')).blocks[0].s,['Sen. A']);
+ assert.deepEqual(await ask('&bill=SB9999'),{missing:true});assert.equal(await ask('&bill=%3Cb%3E'),null);
+});
+
+test('a sponsor who has left the chamber still has a page, and a later seat is not mistaken for it',()=>{
+ const find=memberFinder([['Paul Jacobs','Senate','3463'],['Dr. Paul Jacobs','House','3394'],['Martin J. Moylan','House','3300'],['Maurice A. West, II','House','1'],['Ann Lee','House','2'],['Ann Q. Lee','House','3']]);
+ assert.equal(find('Dr. Paul Jacobs','House').id,'3394');assert.equal(find('Paul Jacobs','Senate').id,'3463');assert.equal(find('Paul Jacobs','House').id,'3394');
+ assert.equal(find('Moylan, Martin').id,'3300');assert.equal(find('Maurice West').id,'1');assert.equal(find('Ann Lee').id,'2');assert.equal(find('Ann X. Lee'),null);
+ assert.equal(find('Moylan'),null);assert.equal(find('Martin J. Moylan','Senate'),null);
 });

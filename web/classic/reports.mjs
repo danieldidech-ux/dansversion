@@ -6,6 +6,7 @@ import {archiveStatuses,colorArchiveBills} from './archive-colors.mjs';
 import {billUrl} from './bill-url.mjs';
 import {paintBill,legend,sponsorsReady} from './bill-rows.mjs';
 import {savedRoster} from './member-roster.mjs';
+import {memberFinder} from './member-finder.mjs';
 import {apiBase} from './api-url.mjs';
 import {timestamp} from './reader-panels.mjs';
 
@@ -82,11 +83,10 @@ function archivedList(body,ga){
 }
 
 // ---- One report ----
-const initials=key=>key.split(' ').filter(w=>w.replace('.','').length>1).join(' ');
-function context(data,ga){
- const members=new Map(),loose=new Map(),key=name=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ,-]/g,'').split(/[\s,]+/).filter(Boolean).sort().join(' ');
- if(ga===currentAssembly())for(const chamber of ['House','Senate'])for(const m of savedRoster(chamber).members){const found={chamber,id:new URL(m.url).pathname.split('/').filter(Boolean).at(-1)},short=initials(key(m.name));members.set(key(m.name),found);loose.set(short,loose.has(short)?null:found);}
+function context(data,ga,sponsorMembers=[]){
  const current=ga===currentAssembly(),assembly=assemblyFor(ga);
+ const roster=current?['House','Senate'].flatMap(chamber=>savedRoster(chamber).members.map(m=>[m.name,chamber,new URL(m.url).pathname.split('/').filter(Boolean).at(-1)])):[];
+ const serving=memberFinder(roster),sponsors=memberFinder(sponsorMembers);
  return {
   bill(type,number){
    if(current)return billUrl(type,number);
@@ -95,8 +95,8 @@ function context(data,ga){
   },
   act(id){return Number(id.split('-')[0])>=100?'?'+new URLSearchParams({view:'publicact',number:id}):archiveHref(Number(id.split('-')[0]),'/Legislation/PublicActs/View/'+id.padStart(8,'0'));},
   profile(chamber,id){return current?'?'+new URLSearchParams({view:'profile',chamber,id}):archiveHref(ga,'/'+chamber+'/Members/Details/'+id);},
-  // Some reports leave out middle initials.
-  member(name){const k=key(name.replace(/\s*\([A-Z]\)$/,'')),m=members.get(k)||loose.get(initials(k));return m?this.profile(m.chamber,m.id):null;},
+  // Members who serve now, then former members, who still sponsor bills in ILGA's reports.
+  member(name,chamber){const m=chamber&&(serving(name,chamber)||sponsors(name,chamber))||serving(name)||sponsors(name);return m?this.profile(m.chamber,m.id):null;},
   current
  };
 }
@@ -112,10 +112,14 @@ function linked(out,text,to,{bills=true}={}){
  }
  return out;
 }
-function person(value,to){
+// A bill's first sponsor sits where the bill began, and the second in the other chamber.
+const sponsorChamber=(number,i)=>{const h=/^H/.test(number||''),s=/^S/.test(number||'');return h||s?(h===!i?'House':'Senate'):'';};
+function person(value,to,chamber=''){
  if(Array.isArray(value)){const [name,chamber,id]=value;return link(name,to.profile(chamber==='H'?'House':'Senate',id));}
- const href=to.member(value);return href?link(value,href):node('span',value);
+ value=value.replace(/([a-z])- (?=[A-Z])/g,'$1-');const href=to.member(value,chamber);return href?link(value,href):node('span',value);
 }
+// The second sponsor is in italics, as on the site's other lists; 'No Senate sponsor' is not a name.
+function sponsorLine(cell,line,i,text){cell.classList.add('bill-sponsors');if(i&&!/^No (?:House|Senate) sponsor$/.test(text))line.className='opposite-chamber';}
 function wrapTable(table){const wrap=node('div','','table-scroll');wrap.append(table);return wrap;}
 function headRow(table,labels){const row=table.createTHead().insertRow();for(const l of labels){const th=node('th',l);th.scope='col';row.append(th);}}
 function billCell(cell,value,to){
@@ -150,7 +154,7 @@ function plainTable(block,to){
    const cell=row.insertCell(),label=labels?.[i]||'';
    if(billColumns.test(label)||!labels&&i===0){number=billCell(cell,value,to);continue;}
    for(const [j,text] of String(value??'').split('\n').entries()){
-    const line=node('div');if(peopleColumns.test(label)&&text)line.append(person(text,to));else linked(line,text,to,{bills:/Action|Motion|Synopsis/.test(label)});if(j&&/Sponsor/.test(label))line.className='opposite-chamber';cell.append(line);
+    const line=node('div');if(peopleColumns.test(label)&&text)line.append(person(text,to,/Sponsor/.test(label)?sponsorChamber(number||values[labels.indexOf('Bill')],j):''));else linked(line,text,to,{bills:/Action|Motion|Synopsis/.test(label)});if(/Sponsor/.test(label))sponsorLine(cell,line,j,text);cell.append(line);
    }
    if(/^(?:Date|Date In|Date Out|Effective|Amendment Date|Vote|Chamber|Last Action Date)$/.test(label))cell.className='report-tight';
   }
@@ -162,9 +166,9 @@ function actionTable(rows,to){
  for(const [,date,chamber,text] of rows){const row=body.insertRow();const d=row.insertCell();d.textContent=date.replace(/^(\w+) (\d\d) (\d\d)$/,(m,a,b,c)=>a+' '+Number(b)+', 20'+c);row.insertCell().textContent=({H:'House',S:'Senate'})[chamber]||'';linked(row.insertCell(),text,to,{bills:false});}
  return table;
 }
-function synopsis(b,to){
- const out=node('article','','report-bill'),title=node('h3'),m=b.n.match(/^([A-Z]+)(\d+)$/),href=to.bill(m[1],m[2]);
- title.append(href?link(b.n,href):b.n);if(b.x)title.append(' · ',link('Public Act '+b.x,to.act(b.x)));out.append(title);
+function synopsis(b,to,opened=false){
+ const out=node(opened?'div':'article','','report-bill'),title=node('h3'),m=b.n.match(/^([A-Z]+)(\d+)$/),href=to.bill(m[1],m[2]);
+ title.append(href?link(b.n,href):b.n);if(b.x)title.append(' · ',link('Public Act '+b.x,to.act(b.x)));if(!opened)out.append(title);
  for(const s of b.s)out.append(node('p',s,'report-sponsors'));
  const actions=b.b.filter(x=>x[0]==='a');let citations=null,reference='';
  for(const [kind,text] of b.b){
@@ -173,7 +177,7 @@ function synopsis(b,to){
   // ILGA repeats 'Adds reference to:' before every citation; once above the list is enough.
   if(kind==='r'&&text===reference)continue;
   citations=null;reference=kind==='r'?text:'';
-  if(kind==='h')out.append(node('h4',text));else if(kind==='r')out.append(node('p',text,'report-reference'));else out.append(linked(node('p'),text,to,{bills:false}));
+  if(kind==='h')out.append(node('h4',text));else if(kind==='r')out.append(node('p',text,'report-reference'));else out.append(linked(node('p'),text.replace(/([A-Za-z])- (?!(?:and|or|nor|to)\b)(?=[a-z])/g,'$1-'),to,{bills:false}));
  }
  if(actions.length){
   const last=node('p','','report-last');const recent=actions.at(-1),date=actions.findLast(a=>a[1])?.[1]||'';
@@ -183,13 +187,32 @@ function synopsis(b,to){
  }
  return out;
 }
-function drawBlocks(data,to){
+// One line for each bill, which opens to the bill's synopsis.
+function openingList(rows,to,loadBill){
+ const out=node('div','','report-opening'),head=node('div','','report-opening-head');for(const l of ['','Bill','Short Title','Sponsors'])head.append(node('span',l));out.append(head);
+ for(const [number,title,names] of rows){
+  const item=node('details','','report-line'),line=node('summary'),bill=node('span'),people=node('span','','bill-sponsors');
+  billCell(bill,number,to);
+  for(const [i,name] of names.split('\n').entries())if(name){const row=node('span');row.append(person(name,to,sponsorChamber(number,i)));sponsorLine(people,row,i,name);people.append(row);}
+  line.append(bill,node('span',title),people);item.append(line);
+  const body=node('div');item.append(body);
+  item.addEventListener('toggle',async()=>{
+   if(!item.open||body.dataset.state)return;body.dataset.state='loading';body.textContent='Loading…';
+   try{body.replaceChildren(synopsis(await loadBill(number),to,true));}
+   catch{delete body.dataset.state;const retry=node('button','Retry');retry.type='button';retry.onclick=()=>item.dispatchEvent(new Event('toggle'));body.replaceChildren('This synopsis is temporarily unavailable. ',retry);}
+  });
+  out.append(item);
+ }
+ return out;
+}
+function drawBlocks(data,to,loadBill){
  const out=document.createDocumentFragment();let painted=false;
  for(const b of data.blocks){
   if(b.k==='head'){const h=node('h2','','bar'),href=to.member(b.text);h.append(href?link(b.text,href):b.text);out.append(h);}
   else if(b.k==='note')out.append(node('p',b.text,'notes'));
   else if(b.k==='pre')out.append(node('pre',b.text,'report-pre'));
   else if(b.k==='syn')out.append(synopsis(b,to));
+  else if(b.k==='open')out.append(openingList(b.rows,to,loadBill));
   else if(b.k==='bills'){if(to.current&&!painted){painted=true;out.append(legend());}out.append(billTable(b.rows,to));}
   else out.append(plainTable(b,to));
  }
@@ -216,7 +239,7 @@ function partPicker(data,go){
 function filterBox(content){
  const box=node('div','','archive-controls'),input=node('input'),count=node('span','','notes');input.type='search';count.setAttribute('role','status');
  box.append(field('Find in this list',input),count);
- const items=[...content.querySelectorAll('tbody>tr,.report-bill')].filter(el=>!el.closest('.report-actions'));
+ const items=[...content.querySelectorAll('tbody>tr,.report-bill,.report-line')].filter(el=>!el.closest('.report-actions')&&!el.closest('.report-line>div'));
  if(items.length<8)return null;
  let timer;input.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{const words=input.value.toLowerCase().split(/\s+/).filter(Boolean);let n=0;for(const el of items){const ok=words.every(w=>(el._words||=el.textContent.toLowerCase()).includes(w));el.hidden=!ok;if(ok)n++;}
   for(const table of content.querySelectorAll('.table-scroll'))table.hidden=words.length>0&&!table.querySelector('tbody>tr:not([hidden])');
@@ -251,8 +274,10 @@ async function showReport({body,title,status,ga,params}){
     if(!historical&&ga>104)content.append(link('See the '+(ga-1)+'th General Assembly’s reports','?view=reports&ga='+(ga-1)));status.textContent='';return;
    }
    if(!r.ok)throw Error('Report unavailable');
-   const data=await r.json();if(mine!==turn)return;if(ga===currentAssembly()&&data.blocks.some(b=>b.k==='bills'))await sponsorsReady();
-   const to=context(data,ga),fragment=drawBlocks(data,to);
+   const data=await r.json();if(mine!==turn)return;
+   const named=b=>['bills','open','head'].includes(b.k)||b.head?.some(h=>peopleColumns.test(h)),index=ga===currentAssembly()&&data.blocks.some(named)?await sponsorsReady():null;if(mine!==turn)return;
+   const loadBill=async number=>{const r=await fetch(apiBase+'report?'+new URLSearchParams({ga,report:id,bill:number}),{signal:AbortSignal.timeout(40000)});if(!r.ok)throw Error('Synopsis unavailable');const found=(await r.json()).blocks.find(b=>b.k==='syn');if(!found)throw Error('Synopsis unavailable');return found;};
+   const to=context(data,ga,index?.sponsorMembers()),fragment=drawBlocks(data,to,loadBill);
    content.replaceChildren();
    if(data.empty)content.append(node('p',by==='date'?'Nothing is listed for '+longDate(q.date)+'.':by==='range'?'Nothing is listed for these dates.':'ILGA lists nothing in this report right now.'));
    if(data.totals)content.append(node('p',data.totals,'notes'));
