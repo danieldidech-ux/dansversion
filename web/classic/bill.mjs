@@ -5,6 +5,9 @@ import {billUrl,nativeBillUrl} from './bill-url.mjs';
 import {paintBill,labels,displayStatus} from './bill-rows.mjs';
 import {currentAssembly} from './assembly-lifecycle.mjs';
 import {debateSection} from './floor-debate.mjs';
+// The vote map (vote-map.mjs) loads with a Votes page and nowhere else.
+const isVotes=target=>/\/BillStatus\/VoteHistory(?:\?|$)/i.test(target||'');
+let voteMaps=null;
 const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 const clean=value=>(value||'').replace(/\s+/g,' ').trim();
 const link=(text,href)=>Object.assign(node('a',text),{href});
@@ -161,12 +164,14 @@ export async function mountBill(root,params) {
         content.append(label,table);if(!rows.rows.length)content.append(node('p','No witness slips listed for this position.'));
       }
       for(const table of [...content.querySelectorAll('table')].filter(t=>!t.parentElement.closest('table'))) {const wrap=node('div');wrap.className='table-scroll';table.replaceWith(wrap);wrap.append(table);}
+      if(voteMaps&&isVotes(target))voteMaps.voteMap(content,{ga:currentAssembly(),type,number,session:new URL(target).searchParams.get('SessionID')||''});
       body.replaceChildren(content);
   }
   const fingerprint=data=>JSON.stringify([data.title,data.summary,data.markup.replace(/<input\b(?=[^>]*\btype=["']hidden["'])[^>]*>/gi,''),data.witnessMarkup]);
   async function show(query,restore=false) {
     const current=++version,target=query.get('document');
     const active=()=>!disposed&&current===version;
+    const mapping=isVotes(target)&&!voteMaps?import('./vote-map.mjs').then(m=>{voteMaps=m;}).catch(()=>{}):null;
     status.replaceChildren();body.setAttribute('aria-busy','true');
     let displayed=false,shownDocument;
     const waiting=setTimeout(()=>{if(active()&&!displayed)status.textContent='Loading bill record…';},400);
@@ -205,6 +210,7 @@ export async function mountBill(root,params) {
       applyBase(await request(base,{signal:controller.signal,onUpdate:data=>applyBase(data,true)}));
       if(!active())return;
       if(target){
+        await mapping;if(!active())return;
         const q=new URLSearchParams({type,number,document:target});const parent=query.get('parent');if(parent)q.set('parent',parent);
         applyDocument(await request(q,{signal:controller.signal,onUpdate:data=>applyDocument(data,true)}));
       }
