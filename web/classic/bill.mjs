@@ -172,13 +172,16 @@ export async function mountBill(root,params) {
     const waiting=setTimeout(()=>{if(active()&&!displayed)status.textContent='Loading bill record…';},400);
     function ready(){displayed=true;clearTimeout(waiting);status.replaceChildren();body.removeAttribute('aria-busy');}
     function preserve(draw){
-      const top=scrollY,details=new Map([...body.querySelectorAll('details')].map(d=>[clean(d.querySelector('summary')?.textContent),d.open]));
+      let top=scrollY;const details=new Map([...body.querySelectorAll('details')].map(d=>[clean(d.querySelector('summary')?.textContent),d.open]));
       const inputs=[...body.querySelectorAll('input')].map(i=>({value:i.value,start:i.selectionStart,end:i.selectionEnd,focused:i===document.activeElement}));
       const focused=root.contains(document.activeElement)?document.activeElement?.getAttribute('href'):null;
+      const reading=body.querySelector('.debate-day[open]'),place=reading?.getBoundingClientRect().top;
       draw();
       for(const d of body.querySelectorAll('details')){const key=clean(d.querySelector('summary')?.textContent);if(details.has(key))d.open=details.get(key);}
       [...body.querySelectorAll('input')].forEach((input,i)=>{const saved=inputs[i];if(!saved)return;input.value=saved.value;input.dispatchEvent(new Event('input'));if(saved.focused){input.focus({preventScroll:true});input.setSelectionRange(saved.start,saved.end);}});
       if(focused)[...root.querySelectorAll('a')].find(a=>a.getAttribute('href')===focused)?.focus({preventScroll:true});
+      // An open floor debate stays under the reader's eyes even if the text above it changed length.
+      if(reading?.isConnected)top+=reading.getBoundingClientRect().top+scrollY-place-top;
       scrollTo(0,top);requestAnimationFrame(()=>{if(active())scrollTo(0,top);});
     }
     function selecting(){const selection=getSelection();return selection&&!selection.isCollapsed&&body.contains(selection.anchorNode);}
