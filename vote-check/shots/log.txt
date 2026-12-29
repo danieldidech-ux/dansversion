@@ -1,0 +1,27 @@
+[
+  'House · Motion that the note acts do not apply · April 10, 2025 · 70 to 38',
+  'House · Third reading · April 10, 2025 · 71 to 40'
+]
+[
+  'House · Concurrence in Senate Amendment 1 · May 31, 2025 · 77 to 40',
+  'Senate · Third reading · May 29, 2025 · 33 to 21',
+  'House · Third reading · April 9, 2025 · 113 to 0'
+]
+{"vote":"House · Concurrence in Senate Amendment 1 · May 31, 2025 · 77 to 40","key":"Yea 77 Nay 40 Excused 1","rows":118,"wide":0,"labels":[25,42,30],"note":["Each district shows the vote of the member who held the seat that day. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
+{"vote":"House · Concurrence in Senate Amendment 1 · May 31, 2025 · 77 to 40","key":"Yea 77 Nay 40 Excused 1","rows":118,"wide":0,"labels":[25,0,0],"note":["Each district shows the vote of the member who held the seat that day. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
+{"vote":"House · Third reading · May 27, 2026 · 110 to 0","key":"Yea 110 Nay 0 Not voting 4 Excused 4","rows":118,"wide":0,"labels":[25,42,30],"note":["Each district shows the vote of the member who held the seat that day. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
+{"vote":"House · Concurrence in Senate Amendment 1 · May 31, 2025 · 77 to 40","key":"Yea 77 Nay 40 Excused 1","rows":118,"wide":0,"labels":[25,42,0],"note":["Each district shows the vote of the member who held the seat that day. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
+ok desktop HB22
+ok ipad HB22
+{"vote":"House · Third reading · April 10, 2025 · 71 to 40","key":"Yea 71 Nay 40 Not voting 4 Excused 3","rows":118,"wide":0,"labels":[25,42,30],"note":["Each district shows the vote of the member who held the seat that day. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
+tip House District 59
+Daniel Didech (D)
+Yea
+ok desktop HB1237
+HB1 maps 0
+ok no floor vote
+tap 
+{"vote":"Senate · Third reading · May 21, 2026 · 52 to 5","key":"Yea 52 Nay 5 Not voting 2","rows":59,"wide":0,"labels":[16,29,18],"note":["Each district shows the vote of the member who held the seat that day. Votes are from ILGA’s Member Vote Detail report, issued 12/28/2026. The roll calls listed on this page are the official record."]}
+ok phone HB22
+ok desktop SB315
+FAILED archive HB4951 locator.waitFor: Timeout 30000ms exceeded. Call log:   - waiting for locator('.vmap') to be visible
