@@ -3,6 +3,7 @@ import {currentAssembly,historicalAssembly} from './assembly-lifecycle.mjs';
 import {archiveStatuses,colorArchiveBills} from './archive-colors.mjs';
 import {blueBookRoute,showBlueBook} from './bluebooks.mjs';
 import {assemblies,assemblyFor} from './assemblies.mjs';
+import {debateSection} from './floor-debate.mjs';
 import {showArchive,savedArchive,refreshArchive,prefetchArchives} from './archive-cache.mjs';
 const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 const link=(text,href)=>Object.assign(node('a',text),{href});
@@ -154,6 +155,12 @@ async function renderRecord(body,title,data,ga){
   const table=fragment.querySelector('table#'+key);if(table){const rows=table.tBodies[0]||table.createTBody();rows.replaceChildren();for(const item of data.witnesses[key]){const row=rows.insertRow();for(const field of ['name','firm','representation','testimony'])row.insertCell().textContent=item[field]||'';}if(!rows.rows.length)rows.insertRow().insertCell().textContent='No witness slips listed.';table.before(node('h3',label+' ('+data.witnesses[key].length+')'));}
  }
  if(data.witnessMarkup){const stream=document.createElement('template');stream.innerHTML=data.witnessMarkup;fragment.querySelector('#witness-slips-container')?.remove();copy(fragment,stream.content,data.officialUrl,ga);}
+ // Floor transcripts are saved from the 104th on.
+ if(ga>=104&&/^\/Legislation\/BillStatus\/?$/i.test(path)){
+  const p=new Map([...new URL(data.officialUrl).searchParams].map(([k,v])=>[k.toLowerCase(),v])),table=[...fragment.querySelectorAll('table')].find(t=>/Date.*Chamber.*Action/s.test(t.textContent));
+  const debate=table&&debateSection(table,ga,(p.get('doctypeid')||'').toUpperCase()+Number(p.get('docnum')));
+  if(debate){const top=table.closest('.table-scroll')||table,heading=top.previousElementSibling;(heading?.matches('h2,h3')?heading:top).before(debate);}
+ }
  await colorArchiveBills(fragment,ga);
  const top=scrollY,focused=body.contains(document.activeElement)?document.activeElement.getAttribute('href'):null;
  body.replaceChildren(fragment);

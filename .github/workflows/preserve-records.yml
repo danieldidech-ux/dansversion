@@ -33,6 +33,11 @@ jobs:
         continue-on-error: true
         env:
           RECORD_ASSEMBLIES: ${{ inputs.assemblies || '' }}
+      # Read the new transcripts and find each bill's floor debates in them. A transcript that
+      # cannot be read holds up neither the capture nor the others.
+      - id: debates
+        run: sudo apt-get install -yq poppler-utils && node scripts/build-debates.mjs
+        continue-on-error: true
       - name: Re-verify after capture
         run: node --test tests/records.test.mjs
       - name: Commit only new preserved records
@@ -57,7 +62,7 @@ jobs:
         if: always()
         run: cat capture-report.json >> "$GITHUB_STEP_SUMMARY" || true
       - name: Alert on capture failures
-        if: steps.capture.outcome == 'failure'
+        if: steps.capture.outcome == 'failure' || steps.debates.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

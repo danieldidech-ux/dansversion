@@ -91,7 +91,7 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   if (!['GET','HEAD'].includes(req.method)) return answer(405,'','text/plain',{allow:'GET, HEAD'});
   if (url.pathname === '/classic') return answer(308,'','text/plain',{location:'/classic/'+url.search});
   const route = url.pathname.slice('/classic'.length);
-  if(/^\/records\/(?:\d{2,3}-(?:House|Senate)-(?:Journals|Transcripts)\.json|files\/[a-f0-9]{64}\.(?:pdf|json\.gz))$/.test(route)){
+  if(/^\/records\/(?:\d{2,3}-(?:(?:House|Senate)-(?:Journals|Transcripts)|debates)\.json|text\/[a-f0-9]{64}\.json\.gz|files\/[a-f0-9]{64}\.(?:pdf|json\.gz))$/.test(route)){
     try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),route.endsWith('.pdf')?'application/pdf':route.endsWith('.gz')?'application/octet-stream':'application/json',{'cache-control':route.includes('/files/')?'public, max-age=31536000, immutable':'public, max-age=86400'});}catch{return answer(404);}
   }
   if(/^\/bluebooks\/(?:\d{2,3}-book\.json|(?:modern-)?catalog\.json|pages\/\d{2,3}\/\d+\.(?:jpg|pdf|json))$/.test(route)){try{const type=route.endsWith('.jpg')?'image/jpeg':route.endsWith('.pdf')?'application/pdf':'application/json';return answer(200,readFileSync(new URL('.'+route,import.meta.url)),type,{'cache-control':'public, max-age=86400'});}catch{return answer(404);}}
