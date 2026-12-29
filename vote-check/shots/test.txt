@@ -1,0 +1,9 @@
+AssertionError [ERR_ASSERTION]: phone heading stays in view: -14.046875
+    at /home/runner/work/dansversion/dansversion/tests/vote-map-browser.cjs:37:75 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
