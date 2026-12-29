@@ -68,17 +68,22 @@ function runningText(turns,chamber){
   // Where a bill is called: its page, the turn on that page, and the start of the sentence.
   const place=position=>{
     const i=at(position),{page}=marks[i];let turn=0;while(marks[i-turn-1]?.page===page)turn++;
-    const before=text.slice(marks[i].at,position),stop=[...before.matchAll(/[.?!]['"’”]*\s+(?=[A-ZÀ-Ý])/g)].filter(m=>!/\b(?:Mr|Ms|Mrs|Dr|Rep|Sen|No|St)\.\s$/.test(before.slice(0,m.index+m[0].length))).at(-1);
+    const before=text.slice(marks[i].at,position),stop=[...before.matchAll(/[.?!]['"’”]*\s+(?=[A-ZÀ-Ý]|$)/g)].filter(m=>!/\b(?:Mr|Ms|Mrs|Dr|Rep|Sen|No|St)\.\s$/.test(before.slice(0,m.index+m[0].length))).at(-1);
     return {page,turn,offset:stop?stop.index+stop[0].length:0};
   };
-  return {text,find,place};
+  // The position just after a debate's last word.
+  const until=position=>{
+    const i=at(Math.max(0,position-1)),{page}=marks[i];let turn=0;while(marks[i-turn-1]?.page===page)turn++;
+    return {lastPage:page,lastTurn:turn,lastOffset:position-marks[i].at};
+  };
+  return {text,find,place,until};
 }
 
 // Everything the day's record says was done with a bill, in order: each block starts where
 // the bill is called and ends with the last thing the chair or the desk says about it before
 // another bill is taken up.
 export function debateBlocks(turns,chamber){
-  const {text,find,place}=runningText(turns,chamber),events=[];
+  const {text,place,find,until}=runningText(turns,chamber),events=[];
   for(const m of text.matchAll(mention)){
     const by=find(m.index);if(!by.chair&&!by.desk)continue;
     const bill=kinds[title(m[1]+' '+m[2])]+Number(m[4]||m[3]),before=text.slice(Math.max(0,m.index-170),m.index),after=text.slice(m.index+m[0].length,m.index+m[0].length+230);
@@ -130,7 +135,47 @@ export function debateBlocks(turns,chamber){
       merged.splice(k+1);
     }else merged.push(b);
   }
-  return merged.map(b=>{const end=Math.max(b.last,b.votes.at(-1)?.end||0);return {...b,end,...place(b.start),lastPage:find(end-1).page,text:text.slice(b.start,b.next)};});
+  return merged.map(b=>({...b,...place(b.start),until,text:text.slice(b.start,b.next),after:text.slice(b.next,b.next+1500)}));
+}
+
+// Where a debate ends: after the chair has declared the result. When the record does not say
+// so in words this recognizes, the debate runs on until the next bill is called, because
+// showing a little too much is better than cutting a debate short.
+const settled=/^(?!.*\bshall\b).*\b(?:declared?|adopted|pass(?:ed)?|lost|fail(?:s|ed)?|concurs?|prevail(?:s|ed)?|have it)\b/is;
+const sentences=/[^]*?(?:(?<!\b(?:Mr|Mrs|Ms|Dr|St))(?<!\bNo(?=\.\s*\d))[.?!])['"’”]*(?=\s|$)/g;
+function sentencesFrom(text,from,keep,close,stop){
+  let end=0,at=from;
+  for(const m of text.slice(from).matchAll(sentences)){
+    const sentence=m[0];at=from+m.index+sentence.length;
+    if(close.test(sentence)){end=at;if(stop?.test(sentence))break;}else if(end&&!keep.test(sentence)||at-from>1500)break;
+  }
+  return end;
+}
+function debateEnd(b,kind){
+  // A block that stops partway through a sentence was cut off by a misspoken number.
+  const cut=!/[.?!…]['"’”]*\s*$/.test(b.text);
+  return resultEnd(b,kind,b.text)||(kind==='amendment'?resultEnd(b,'passage',b.text):0)||(cut||kind!=='amendment'?resultEnd(b,kind,b.text+b.after.slice(0,cut?1500:500)):0)||b.text.length;
+}
+function resultEnd(b,kind,text){
+  let end=0;
+  if(kind==='amendment'){
+    const adopted=[...text.matchAll(/\bamendments?\b[^.]{0,60}\b(?:is|are) (?:hereby )?adopted\b/gi)].at(-1);
+    if(adopted)end=sentencesFrom(text,adopted.index,/^\W*(?:Mr\.|Madam|No|Any|Are there|Is there|Clerk|Secretary)?.{0,40}\b(?:amendments?|motions?|further|clerk|secretary|president|reported)\b/i,/\badopted\b|\bfurther\b.*\bamendments\b|\bmotions\b|\b(?:Second|2nd|Third|3rd) Reading\b/i,/\b(?:Third|3rd) Reading\b/i);
+  }else{
+    const votes=[...text.matchAll(/\btake the record\b|\bon (?:this|that) (?:question|motion|bill|measure|vote|resolution)\b[^.]{0,40}\d/gi)].map(m=>[m.index,m.index]);
+    const voices=[...text.matchAll(/\bquestion is\b|\bmoves (?:for|to|the)\b[^.]{0,60}\badopt/gi)].map(m=>[m.index,m.index+(text.slice(m.index).match(new RegExp(sentences.source))?.[0].length||0)]);
+    // Votes on the day's other business can follow before the next bill is called.
+    for(const [start,from] of [...votes.reverse(),...voices.reverse()]){
+      end=sentencesFrom(text,from,/\bvoting\b|^\W*\d+ to\b/i,settled);
+      if(end&&/\bposting\b|\bwaived\b|\bmotion carries\b|\bExecutive Session\b|\badjourn/i.test(text.slice(start,end)))end=0;
+      if(end)break;
+    }
+  }
+  if(!end||kind==='amendment')return end;
+  // Members often ask right away that the record show how they meant to vote on the bill.
+  const last=b.last-b.start;
+  if(last>end&&last-end<1500&&/\b(?:record(?:ed)?|reflect|intend(?:ed)?|vot(?:e|ed|ing))\b/i.test(text.slice(end,last+300))){const stop=text.slice(last).search(/[.?!]['"’”]*(?:\s|$)/);end=stop<0?text.length:last+stop+text.slice(last+stop).match(/^[.?!]['"’”]*/)[0].length;}
+  return end;
 }
 
 // The totals the chair announces: "there are 110 voting 'yes,' 0 voting 'no,' 0 voting
@@ -159,7 +204,7 @@ const words=['zero','one','two','three','four','five','six','seven','eight','nin
 const namesAmendment=(text,n)=>new RegExp('\\bAmendments?\\b[^.?]{0,40}?(?:#|\\bNo\\. ?|\\bNumbers? |\\b)(?:'+n+(words[n]?'|'+words[n]:'')+')\\b','i').test(text);
 
 // Matches one bill's floor actions (floor-actions.mjs) to one day's blocks.
-// Returns {kind,page,lastPage,turn,offset} or null when the two records do not clearly agree.
+// Returns {kind,page,turn,offset,lastPage,lastTurn,lastOffset} or null when the two records do not clearly agree.
 export function matchAction(blocks,bill,action){
   const mine=[];
   blocks.forEach((b,i)=>{
@@ -168,9 +213,9 @@ export function matchAction(blocks,bill,action){
     // The chair sometimes misreads the number when putting the question. The vote belongs to
     // the bill just debated only if that bill had none and the totals are its own.
     const misread=!put&&next&&next.bill!==bill&&[...next.acts].every(a=>asks.has(a)||a==='result'||a==='mention')&&[...next.acts].some(a=>asks.has(a))&&announces(next.text,action.votes);
-    mine.push(misread?{...b,lastPage:next.lastPage,text:b.text+' '+next.text,acts:new Set([...b.acts,...next.acts]),misread:true}:b);
+    mine.push(misread?{...b,last:next.last,next:next.next,after:next.after,text:b.text+next.text,acts:new Set([...b.acts,...next.acts]),misread:true}:b);
   });
-  const has=(b,...a)=>a.some(x=>b.acts.has(x)),span=(b,kind=action.kind)=>({kind,page:b.page,lastPage:b.lastPage,turn:b.turn,offset:b.offset});
+  const has=(b,...a)=>a.some(x=>b.acts.has(x)),span=(b,kind=action.kind)=>({kind,page:b.page,turn:b.turn,offset:b.offset,...b.until(b.start+(kind==='agreed'?1:debateEnd(b,kind)))});
   const one=list=>list.length===1?span(list[0]):null;
   if(action.kind==='amendment'){
     const list=mine.filter(b=>has(b,'call','second','third','read')&&action.amendments.some(n=>namesAmendment(b.text,n))&&/\b(?:amendment|amendments)\b[^.]{0,60}\b(?:is|are|be) adopted\b|\badoption of\b[^.]{0,60}\bamendment/i.test(b.text));
@@ -182,7 +227,7 @@ export function matchAction(blocks,bill,action){
     const asked=mine.filter(b=>has(b,'question')&&has(b,'third'));
     if(asked.length)return one(asked);
     const listed=mine.filter(b=>b.agreed);
-    return listed.length===1?{...span(listed[0],'agreed'),lastPage:listed[0].page}:null;
+    return listed.length===1?span(listed[0],'agreed'):null;
   }
   if(action.kind==='concurrence'){
     const counted=mine.filter(b=>/\bconcur/i.test(b.text)&&announces(b.text,action.votes));

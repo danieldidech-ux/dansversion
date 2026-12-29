@@ -55,7 +55,7 @@ for(const ga of savedBillAssemblies){
       const key=action.chamber+' '+action.kind;totals[key]??=[0,0];totals[key][1]++;
       if(hits.length!==1)continue;
       const [[n,hit]]=hits;totals[key][0]++;
-      entries.push([action.chamber[0],action.date,hit.kind==='agreed'?'agreed':action.kind,n,hit.page,hit.lastPage,hit.turn,hit.offset]);
+      entries.push([action.chamber[0],action.date,hit.kind==='agreed'?'agreed':action.kind,n,hit.page,hit.lastPage,hit.turn,hit.offset,hit.lastTurn,hit.lastOffset]);
     }
     if(entries.length)bills[bill]=entries;
   }
