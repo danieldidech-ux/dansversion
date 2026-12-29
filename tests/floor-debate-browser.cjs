@@ -20,7 +20,7 @@ const offline=page=>page.route('**/*',route=>{const u=new URL(route.request().ur
   assert.deepEqual(await rows.allInnerTexts(),['Senate, May 21, 2026: Passage, with floor amendments 1, 2, 3 and 4, pages 32 to 41','House, May 27, 2026: Passage, pages 49 to 54']);
   await fits();await shot('open');
   await rows.nth(1).locator('a').click();
-  const start=page.locator('.debate-start');await start.waitFor();assert.equal(await start.innerText(),'SB 315 is taken up here');
+  const start=page.locator('.debate-start');await start.waitFor();assert.equal(await start.innerText(),'SB 315 is taken up here\nHouse, 113th Legislative Day, 5/27/2026, Regular Session');
   const box=await start.boundingBox();assert.ok(box.y>=0&&box.y<400,'the reader lands on the debate, at '+box.y);
   assert.match(await start.locator('xpath=following-sibling::p[1]').innerText(),/Senate Bill 315, Representative Didech/);
   assert.equal(await page.locator('.debate-page').first().innerText(),'Page 49');assert.equal(await page.locator('.debate-page').last().innerText(),'Page 54');

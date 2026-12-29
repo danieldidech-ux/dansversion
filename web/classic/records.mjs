@@ -32,7 +32,7 @@ async function debatePages(body,d,ga,params){
   const part=node('section');part.append(Object.assign(node('div','Page '+n),{className:'debate-page'}));
   saved.pages[n-1].forEach(([who,text],i)=>{
    const called=name&&n===first&&i===turn&&offset<text.length;
-   if(called){if(offset)part.append(paragraph(who,text.slice(0,offset),true));start=node('div',name+' is taken up here');start.className='debate-start';part.append(start,paragraph(offset?'':who,text.slice(offset)));}
+   if(called){if(offset)part.append(paragraph(who,text.slice(0,offset),true));start=node('div',name+' is taken up here');start.className='debate-start';start.append(node('span',saved.chamber+', '+d.label));part.append(start,paragraph(who,text.slice(offset)));}
    else part.append(paragraph(who,text,name&&n===first&&i<turn));
   });return part;
  }
