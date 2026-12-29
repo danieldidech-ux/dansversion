@@ -43,7 +43,7 @@ const offline=page=>page.route('**/*',route=>{const u=new URL(route.request().ur
   await page.goto(base+'?view=bill&type=HB&number=3811');await top.click();await rows.nth(1).waitFor();
   const listed=await rows.allInnerTexts();console.log(name,listed);
   assert.ok(listed.some(t=>/^House, May 31, 2026: Concurrence\. ILGA has not posted this transcript yet\.$/.test(t))||listed.every(t=>/page/.test(t)));await fold.scrollIntoViewIfNeeded();await shot('pending');
-  await page.goto(base+'?view=bill&type=HB&number=1287');await top.click();const agreed=rows.filter({hasText:'passed on the agreed bill list, with no separate debate.'});await agreed.waitFor();assert.match(await agreed.locator('a').getAttribute('href'),/\.pdf#page=\d+$/);await fold.scrollIntoViewIfNeeded();await shot('agreed');
+  await page.goto(base+'?view=bill&type=HB&number=1287');await top.click();const agreed=rows.filter({hasText:'Passed on the agreed bill list, with no separate debate.'});await agreed.waitFor();assert.match(await agreed.locator('a').getAttribute('href'),/\.pdf#page=\d+$/);await fold.scrollIntoViewIfNeeded();await shot('agreed');
   await page.goto(base+'?view=bill&type=HB&number=1');await page.locator('#bill-actions').waitFor();assert.equal(await fold.count(),0);
   assert.deepEqual(errors,[]);await page.close();console.log(name,'floor debates open, read and close on the bill page, offline');
  }
