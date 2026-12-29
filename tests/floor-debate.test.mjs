@@ -50,7 +50,7 @@ test('every saved debate opens where its bill is called',()=>{
 test('SB 315 opens the Senate and House debates, and unposted days say so',()=>{
   const actions=floorActions([['5/21/2026','Senate','Senate Floor Amendment No. 2 Adopted; Edly-Allen'],['5/21/2026','Senate','Third Reading - Passed; 052-005-000'],['5/27/2026','House','Third Reading - Short Debate - Passed 110-000-000']]);
   const rows=debateRows(index,'SB315',actions);
-  assert.deepEqual(rows.map(r=>[r.chamber,r.label,pageRange(r.first,r.last)]),[['Senate','Floor amendment 2 and passage','pages 32 to 41'],['House','Passage','pages 49 to 54']]);
+  assert.deepEqual(rows.map(r=>[r.chamber,r.label,pageRange(r.first,r.last)]),[['Senate','Passage, with floor amendment 2','pages 32 to 41'],['House','Passage','pages 49 to 54']]);
   assert.equal(new URLSearchParams(transcriptHref(104,'SB315',rows[1])).get('page'),'49');
   const late=debateRows({transcripts:[['House','2026-05-30','a']],bills:{}},'HB1',floorActions([['6/01/2026','House','House Concurs 060-040-000'],['5/30/2026','House','Third Reading - Short Debate - Passed 060-040-000'],['6/01/2026','House','Resolution Adopted']]));
   assert.deepEqual(late.map(r=>r.state),['unplaced','pending']);

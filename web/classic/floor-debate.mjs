@@ -18,8 +18,9 @@ const list=items=>items.length<3?items.join(' and '):items.slice(0,-1).join(', '
 const names={passage:'passage',agreed:'passage',concurrence:'concurrence',veto:'veto motion',resolution:'resolution'};
 const order=['amendment','resolution','passage','agreed','concurrence','veto'];
 function label(actions){
-  const said=actions.map(a=>(a.kind==='amendment'?'floor amendment'+(a.amendments.length>1?'s ':' ')+list(a.amendments.map(String)):names[a.kind])+(a.lost?' (lost)':''));
-  const text=list(said);return text[0].toUpperCase()+text.slice(1);
+  const said=a=>(a.kind==='amendment'?'floor amendment'+(a.amendments.length>1?'s ':' ')+list(a.amendments.map(String)):names[a.kind])+(a.lost?' (lost)':'');
+  const added=actions.find(a=>a.kind==='amendment'),rest=actions.filter(a=>a!==added).map(said);
+  const text=rest.length?list(rest)+(added?', with '+said(added):''):said(added);return text[0].toUpperCase()+text.slice(1);
 }
 export const pageRange=(first,last)=>last>first?'pages '+first+' to '+last:'page '+first;
 
