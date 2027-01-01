@@ -104,10 +104,16 @@ function parseSummary(page,url) {
   const billStatus=governorSigned?'signed':vetoed?'vetoed':passedBoth?'passed':committeeAssigned?'committee':floor|| (bothChambers?'both':'');
   return {stageVersion:2,senateSponsorId,houseSponsorId,billStatus,bothChambers,governorSigned,vetoed,passedBoth,subject,senateSponsor,houseSponsor,primarySponsor,otherChamberSponsor,sponsorStatus,complete:sponsorStatus !== 'unavailable'};
 }
+// ILGA lists members who left during the assembly under its own "Former Members" heading.
 function parseMembers(page, chamber) {
+  const [current,...rest] = page.html.split(/Former Members/i);
+  const members = memberRows(current,page,chamber);
+  if (!members.length) throw new Error('Member directory unavailable');
+  return {members,former:memberRows(rest.join(' '),page,chamber)};
+}
+function memberRows(html, page, chamber) {
   const members = new Map();
-  const current = page.html.split(/Former Members/i)[0];
-  for (const match of current.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+  for (const match of html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
     const cells = [...match[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(m=>m[1]);
     if (cells.length < 2) continue;
     const link = cells[0].match(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);
@@ -119,7 +125,7 @@ function parseMembers(page, chamber) {
     members.set(url.href,{name,district,party:clean(cells[2]),url:url.href});
   }
   // ILGA's roster moved from a table to member cards in December 2026; each card appears twice (desktop and mobile).
-  if (!members.size) for (const card of current.matchAll(/<div\b[^>]*class=["'][^"']*\bmember-overlay\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi)) {
+  if (!members.size) for (const card of html.matchAll(/<div\b[^>]*class=["'][^"']*\bmember-overlay\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi)) {
     const link = card[1].match(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>\s*\(([^)<]*)\)/i);
     const district = card[1].match(/(\d{1,3})(?:st|nd|rd|th)\s+District/i);
     if (!link || !district) continue;
@@ -129,7 +135,6 @@ function parseMembers(page, chamber) {
     if (!name || number<1) continue;
     members.set(url.href,{name,district:number,party:clean(link[3]),url:url.href});
   }
-  if (!members.size) throw new Error('Member directory unavailable');
   return [...members.values()];
 }
 export function createReader(load, now = Date.now) {
@@ -211,7 +216,7 @@ export function createReader(load, now = Date.now) {
     async members(chamber,force=false) {
       if (!['House','Senate'].includes(chamber)) throw new Error('Unknown chamber');
       const result=await read('members','https://www.ilga.gov/'+chamber+'/Members/List',page=>parseMembers(page,chamber),force);
-      return {members:result.data,officialUrl:result.officialUrl,retrievedAt:result.retrievedAt,stale:result.stale};
+      return {...result.data,officialUrl:result.officialUrl,retrievedAt:result.retrievedAt,stale:result.stale};
     },
     async service(value,force=false) {
       const url = officialUrl(value);

@@ -83,9 +83,34 @@ function legislation(body,doc,base,ga){
  return groups.size>0;
 }
 
+const memberList=/^\/(House|Senate)\/Members(?:\/List)?\/?$/i;
+// ILGA's rosters became photo cards in December 2026. Keep the archive's one layout for every
+// assembly: a table of members, then one of former members under ILGA's own heading.
+function memberCards(out,content,path,base,ga){
+ const match=path.match(memberList);if(!match||content.querySelector('table#myTable')||!content.querySelector('.member-card'))return false;
+ const groups=[{members:new Map()}];
+ for(const el of content.querySelectorAll('h2,h3,h4,.member-card')){
+  if(!el.matches('.member-card')){if(/^Former Members$/i.test(clean(el.textContent)))groups.push({heading:'Former Members',members:new Map()});continue;}
+  const a=el.querySelector('a[href*="/Members/Details/" i]'),text=clean(el.textContent),district=text.match(/(\d{1,3})(?:st|nd|rd|th)\s+District/i)?.[1];
+  if(!a||!district)continue;
+  const target=destination(a.getAttribute('href'),base,ga);
+  groups.at(-1).members.set(target,{name:clean(a.textContent),district,party:clean(a.parentElement.textContent).match(/\(([A-Z]+)\)\s*$/)?.[1]||'',target});
+ }
+ if(!groups[0].members.size)return false;
+ for(const {heading,members} of groups){
+  if(!members.size)continue;
+  if(heading)out.append(node('h4',heading));
+  const table=node('table'),head=table.createTHead().insertRow(),rows=table.createTBody();table.id='myTable';
+  for(const label of [match[1].toLowerCase()==='house'?'Representative':'Senator','District','Party'])head.append(node('th',label));
+  for(const m of members.values()){const row=rows.insertRow();row.insertCell().append(link(m.name,m.target));row.insertCell().textContent=m.district;row.insertCell().textContent=m.party;}
+  out.append(table);
+ }
+ return true;
+}
 function enhanceDirectory(body,path){
- if(!/\/(House|Senate)\/Members(?:\/List)?\/?$/i.test(path))return;
+ if(!memberList.test(path))return;
  const table=body.querySelector('#myTable');if(!table?.tBodies[0])return;
+ const former=[...body.querySelectorAll('h2,h3,h4')].find(h=>/^Former Members$/i.test(clean(h.textContent)));if(former)former.className='bar';
  const groups=[...body.querySelectorAll('table#myTable')].filter(t=>t.tBodies[0]).map(t=>({table:t,rows:[...t.tBodies[0].rows]})),controls=node('div');controls.className='archive-controls';
  const filter=node('input');filter.type='search';filter.placeholder='Filter members';filter.setAttribute('aria-label','Filter members');
  const select=node('select');select.setAttribute('aria-label','Sort members');
@@ -149,7 +174,7 @@ async function renderRecord(body,title,data,ga){
   const act=n=>ga+'-'+String(n).padStart(4,'0');
   for(const group of groups){const n=Number(group.id.slice(4)),href=archiveHref(ga,'/Legislation/PublicActs')+'&first='+n;grid.append(link(act(n)+'–'+act(lasts.get(n)||n+99),href));}
   fragment.append(grid);if(first){const group=groups.find(el=>Number(el.id.slice(4))===Number(first));if(group)copy(fragment,group,data.officialUrl,ga);}
- }else if(committeeRecord(fragment,content,path,data.officialUrl,ga)){
+ }else if(committeeRecord(fragment,content,path,data.officialUrl,ga)||memberCards(fragment,content,path,data.officialUrl,ga)){
  }else if(new URL(data.officialUrl).pathname.toLowerCase()!=='/legislation'||!legislation(fragment,content,data.officialUrl,ga))copy(fragment,content,data.officialUrl,ga);
  for(const [key,label] of [['proponent','Proponents'],['opponent','Opponents'],['nopos','No position']])if(Array.isArray(data.witnesses?.[key])){
   const table=fragment.querySelector('table#'+key);if(table){const rows=table.tBodies[0]||table.createTBody();rows.replaceChildren();for(const item of data.witnesses[key]){const row=rows.insertRow();for(const field of ['name','firm','representation','testimony'])row.insertCell().textContent=item[field]||'';}if(!rows.rows.length)rows.insertRow().insertCell().textContent='No witness slips listed.';table.before(node('h3',label+' ('+data.witnesses[key].length+')'));}

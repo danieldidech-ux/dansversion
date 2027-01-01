@@ -84,7 +84,7 @@ $('numberform').onsubmit = async event => {
     else $('hint').textContent = 'This number is not listed in the official index.';
   } catch { $('hint').textContent = 'ILGA is unavailable. Try again.'; }
 };
-let entries = [];
+let entries = [], former = view==='members' ? savedRoster(chamber).former||[] : [];
 let monthsByUrl={}, houseMonthsByUrl={}, approximate={}, tenureReady=false, sortVersion=0;
 const byTenure=()=>!billView && $('sort').value==='Tenure';
 function duration(months) {
@@ -96,8 +96,9 @@ let snapshotTask, liveTenure, liveRoster=false;
 const tenureNote=chamber==='Senate'?'Longest Senate service first. House service breaks ties, then last name. ≈ marks service reported only by year.':'Longest service first. Ties use known swearing-in order, then last name. ≈ marks service reported only by year.';
 function showTenure(data) {
   const members=liveRoster && data.snapshot ? entries : data.members;
-  const changed=!tenureReady || JSON.stringify([entries,monthsByUrl,houseMonthsByUrl,approximate])!==JSON.stringify([members,data.months,data.houseMonths||{},data.approximate]);
+  const changed=!tenureReady || JSON.stringify([entries,former,monthsByUrl,houseMonthsByUrl,approximate])!==JSON.stringify([members,data.former||former,data.months,data.houseMonths||{},data.approximate]);
   entries=members;
+  if (data.former) former=data.former;
   monthsByUrl=data.months;
   houseMonthsByUrl=data.houseMonths||{};
   approximate=data.approximate;
@@ -172,9 +173,9 @@ function fill() {
     rows.closest('table').classList.toggle('ranked',ranked);
   }
   const fragment = document.createDocumentFragment();
+  const matches=text=>text.toLowerCase().replace(/\s+/g,'').includes(query);
   for (const [index,item] of ordered.entries()) {
-    const searchable=billView ? item.number+item.title : item.name+' '+item.district+' '+item.party;
-    if (!searchable.toLowerCase().replace(/\s+/g,'').includes(query)) continue;
+    if (!matches(billView ? item.number+item.title : memberText(item))) continue;
     const row = document.createElement('tr');
     if (ranked) {
       const cell=row.insertCell();
@@ -189,18 +190,33 @@ function fill() {
       paintBill(row,item);
 
     } else {
-      const id = new URL(item.url).pathname.split('/').filter(Boolean).at(-1);
-      row.insertCell().append(rowLink(item.name,'?'+new URLSearchParams({view:'profile',chamber,id}),'member-'+id));
-      row.insertCell().textContent = item.district;
-      row.insertCell().textContent = item.party;
-      const service=row.insertCell();
-      if (byTenure() && tenureReady) { const label=mk('span',(approximate[item.url]?'≈ ':'')+duration(monthsByUrl[item.url])); label.className='tenure-value'; service.append(label); }
-      service.append(disclosure('Service history',()=>api('service',{chamber,id}),data=>data.periods.join(' · '),{showTimestamp:false}));
+      const service=memberCells(row,item);
+      if (byTenure() && tenureReady) { const label=mk('span',(approximate[item.url]?'≈ ':'')+duration(monthsByUrl[item.url])); label.className='tenure-value'; service.prepend(label); }
     }
     fragment.append(row);
   }
   rows.replaceChildren(fragment);
-  $(billView?'billEmpty':'memberEmpty').hidden = rows.rows.length>0;
+  const formerShown=billView ? 0 : fillFormer(matches);
+  $(billView?'billEmpty':'memberEmpty').hidden = rows.rows.length+formerShown>0;
+}
+const memberText=item=>item.name+' '+item.district+' '+item.party;
+function memberCells(row,item) {
+  const id = new URL(item.url).pathname.split('/').filter(Boolean).at(-1);
+  row.insertCell().append(rowLink(item.name,'?'+new URLSearchParams({view:'profile',chamber,id}),'member-'+id));
+  row.insertCell().textContent = item.district;
+  row.insertCell().textContent = item.party;
+  const service=row.insertCell();
+  service.append(disclosure('Service history',()=>api('service',{chamber,id}),data=>data.periods.join(' · '),{showTimestamp:false}));
+  return service;
+}
+// Members who left during this assembly, listed below the roster as ILGA does. They are
+// not ranked by tenure, and the section is absent while an assembly has none.
+function fillFormer(matches) {
+  const list=former.filter(item=>matches(memberText(item)));
+  if ($('sort').value==='District') list.sort((a,b)=>a.district-b.district);
+  $('formerRows').replaceChildren(...list.map(item=>{const row=mk('tr');memberCells(row,item);return row;}));
+  $('formerMembers').hidden=!list.length;
+  return list.length;
 }
 let restored=false;
 function restorePlace() {
@@ -208,7 +224,7 @@ function restorePlace() {
   restored=true;
   requestAnimationFrame(()=>{
     window.scrollTo(0,place.top);
-    rows.querySelector('[data-place="'+CSS.escape(place.key)+'"]')?.focus({preventScroll:true});
+    rows.closest('section').querySelector('[data-place="'+CSS.escape(place.key)+'"]')?.focus({preventScroll:true});
   });
 }
 async function loadBillRange() {
@@ -243,19 +259,20 @@ async function load() {
   if(billView)return loadBillRange();
   if(byTenure())return applySort();
   const saved=savedRoster(chamber);
-  entries=saved.members;
+  entries=saved.members;former=saved.former||[];
   message.replaceChildren(saved.retrievedAt?timestamp(saved):'Loading members from ILGA…');
   fill();restorePlace();
   try {
     const fresh=rememberRoster(chamber,await api('members',{chamber}));
     liveRoster=true;
-    const shape=list=>JSON.stringify(list.map(({url,name,district,party})=>[url,name,district,party]));
-    if(shape(entries)!==shape(fresh.members)){
-      const top=scrollY,focused=rows.contains(document.activeElement)?document.activeElement?.dataset.place:null;
-      const details=new Map([...rows.rows].map(row=>[row.querySelector('a[data-place]')?.dataset.place,row.querySelector('details')]));
-      entries=fresh.members;fill();
-      for(const row of rows.rows){const old=details.get(row.querySelector('a[data-place]')?.dataset.place);if(old?.open)row.querySelector('details')?.replaceWith(old);}
-      scrollTo(0,top);if(focused)rows.querySelector('[data-place="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});
+    const shape=(...lists)=>JSON.stringify(lists.map(list=>list.map(({url,name,district,party})=>[url,name,district,party])));
+    if(shape(entries,former)!==shape(fresh.members,fresh.former||[])){
+      const section=$('members'),allRows=()=>[...rows.rows,...$('formerRows').rows];
+      const top=scrollY,focused=section.contains(document.activeElement)?document.activeElement?.dataset.place:null;
+      const details=new Map(allRows().map(row=>[row.querySelector('a[data-place]')?.dataset.place,row.querySelector('details')]));
+      entries=fresh.members;former=fresh.former||[];fill();
+      for(const row of allRows()){const old=details.get(row.querySelector('a[data-place]')?.dataset.place);if(old?.open)row.querySelector('details')?.replaceWith(old);}
+      scrollTo(0,top);if(focused)section.querySelector('[data-place="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});
     }
     message.replaceChildren(timestamp(fresh));
   } catch {
@@ -313,7 +330,7 @@ if(['directory','schedules','admincode'].includes(view)){
       location.assign('?'+new URLSearchParams({view:'bills',type:$('type').value,first:selected.value,last:selected.dataset.last}));
     };
   } else {
-    $('memberColumn').textContent=chamber==='House'?'Representative':'Senator';
+    $('memberColumn').textContent=$('formerColumn').textContent=chamber==='House'?'Representative':'Senator';
     if (params.get('sort')==='tenure') $('sort').value='Tenure';
     $('memberHeading').textContent=chamber+' Members';
     $('memberBar').textContent=chamber==='House'?'Illinois Representatives':'Illinois Senators';
@@ -327,7 +344,7 @@ if(['directory','schedules','admincode'].includes(view)){
     history.replaceState(history.state,'',url);
     void applySort();
   };
-  rows.addEventListener('click',event=>{
+  rows.closest('section').addEventListener('click',event=>{
     const link=event.target.closest('a[data-place]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     history.replaceState({...history.state,classicPlace:{key:link.dataset.place,top:scrollY,filter:filter.value,sort:$('sort').value}},'');

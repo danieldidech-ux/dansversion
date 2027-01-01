@@ -278,7 +278,7 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       if (route === '/api/members') result = index;
       else if (route === '/api/tenure') result = {...index,...tenureIndex(chamber,index.members,reader)};
       else {
-        const member = index.members.find(m=>Number(new URL(m.url).pathname.split('/').filter(Boolean).at(-1))===id);
+        const member = [...index.members,...index.former||[]].find(m=>Number(new URL(m.url).pathname.split('/').filter(Boolean).at(-1))===id);
         if (!member) return answer(404,'Member unavailable');
         result = await memberService(reader,member.url);
       }
