@@ -61,20 +61,22 @@ test('confirmed empty and unrecognizable pages have distinct outcomes',async()=>
   const wrongSession=setup(()=>index.replaceAll('SessionID=114','SessionID=99'));
   await assert.rejects(wrongSession.reader.range(range));
 });
-test('member roster carries districts and official links without former members or profile fetches',async()=>{
+test('member roster carries districts and official links, with former members apart and no profile fetches',async()=>{
   const row=(name,id)=>'<tr><td>'+link('/House/Members/Details/'+id,name)+'</td><td>59</td><td>D</td></tr>';
   const {reader,calls}=setup(()=>row('Current',1)+'<h2>Former Members</h2>'+row('Former',2));
   const result=await reader.members('House');
   assert.equal(calls.length,1);
   assert.deepEqual(result.members,[{name:'Current',district:59,party:'D',url:'https://www.ilga.gov/House/Members/Details/1'}]);
+  assert.deepEqual(result.former,[{name:'Former',district:59,party:'D',url:'https://www.ilga.gov/House/Members/Details/2'}]);
 });
-test('member roster reads ILGA member cards, once per member, without former members',async()=>{
+test('member roster reads ILGA member cards, once per member, with former members apart',async()=>{
   const card=(name,id,district)=>'<div class="member-card" onclick="goToURL(\'Details/'+id+'\')"><div class="member-overlay"><h2 class="h5 card-title"><a class="notranslate" href="/House/Members/Details/'+id+'">'+name+'</a> (D)</h2><p class="card-text">Representative<br />'+district+' District</p></div></div>';
-  const {reader}=setup(()=>card('Daniel Didech',3347,'59th')+card('Daniel Didech',3347,'59th')+card('Kam Buckner',3366,'26th')+'<h2 class="h4">Former Members</h2>'+card('Former',2,'1st'));
+  const {reader}=setup(()=>card('Daniel Didech',3347,'59th')+card('Daniel Didech',3347,'59th')+card('Kam Buckner',3366,'26th')+'<h2 class="h4">Former Members</h2>'+card('Former',2,'1st')+card('Former',2,'1st'));
   const result=await reader.members('House');
   assert.deepEqual(result.members,[
     {name:'Daniel Didech',district:59,party:'D',url:'https://www.ilga.gov/House/Members/Details/3347'},
     {name:'Kam Buckner',district:26,party:'D',url:'https://www.ilga.gov/House/Members/Details/3366'}]);
+  assert.deepEqual(result.former,[{name:'Former',district:1,party:'D',url:'https://www.ilga.gov/House/Members/Details/2'}]);
 });
 test('expired index falls back to the last successfully verified official rows',async()=>{
   let html=index;
