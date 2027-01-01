@@ -12,10 +12,15 @@ const base=process.env.CLASSIC_ORIGIN||'http://127.0.0.1:10009/classic/';
    assert.equal(await rows.count(),count);
    assert.equal(await rows.first().locator('a').first().innerText(),firstName);
    assert.doesNotMatch(await page.locator('#members').innerText(),/Checking ILGA|Could not load/);
+   // Members who left during the assembly follow the roster, as on ILGA.
+   const former=page.locator('#formerRows tr'),left=chamber==='House'?['Harry Benton','Terra Costa Howard','Paul Jacobs','Martin J. Moylan']:['Dale Fowler','Dan McConchie'];
+   for(const who of left)assert.equal(await former.getByRole('link',{name:who,exact:true}).count(),1,who);
+   assert.ok(await page.getByRole('heading',{name:'Former Members',exact:true}).isVisible());
+   await page.locator('#filterMembers').fill(left[0]);assert.equal(await former.count(),1);assert.equal(await page.locator('#memberEmpty').isVisible(),false);await page.locator('#filterMembers').fill('');
    await page.locator('#sort').selectOption('District');
    assert.equal(await rows.first().locator('td').nth(1).innerText(),'1');
    await page.locator('#filterMembers').fill(chamber==='House'?'Didech':'Harmon');
-   assert.equal(await rows.count(),1);
+   assert.equal(await rows.count(),1);assert.equal(await page.locator('#formerMembers').isVisible(),false);
    await rows.first().locator('a').click();
    await page.locator('#chamberPage details').first().waitFor({timeout:3000});
    await page.goBack();await page.locator('#memberRows tr').first().waitFor();
