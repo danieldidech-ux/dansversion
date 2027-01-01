@@ -1,0 +1,32 @@
+name: Former members check (test branch only)
+on:
+  push:
+    branches: ['review/former-members']
+permissions:
+  contents: write
+concurrency:
+  group: former-review
+  cancel-in-progress: true
+jobs:
+  look:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --only-shell chromium
+      - name: Look
+        run: |
+          export ILGA_FEED_TOKEN="$(openssl rand -hex 32)"
+          PORT=10009 node feed.mjs &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
+          mkdir -p former-check/out
+          node former-check/look.mjs 2>&1 | tee former-check/out/log.txt
+          if [ -f former-check/shoot.cjs ]; then node former-check/shoot.cjs 2>&1 | tee former-check/out/shoot.txt; fi
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add former-check/out && git commit -qm 'Former members: what the test version shows' && git pull -q --rebase && git push -q
