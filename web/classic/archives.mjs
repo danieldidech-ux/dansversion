@@ -110,7 +110,7 @@ function memberCards(out,content,path,base,ga){
 function enhanceDirectory(body,path){
  if(!memberList.test(path))return;
  const table=body.querySelector('#myTable');if(!table?.tBodies[0])return;
- const former=[...body.querySelectorAll('h2,h3,h4')].find(h=>/^Former Members$/i.test(clean(h.textContent)));if(former)former.className='bar';
+ const former=[...body.querySelectorAll('h2,h3,h4')].find(h=>/^Former Members$/i.test(clean(h.textContent)));if(former){former.className='bar';for(const t of body.querySelectorAll('table#myTable'))t.classList.add('archive-roster');}
  const groups=[...body.querySelectorAll('table#myTable')].filter(t=>t.tBodies[0]).map(t=>({table:t,rows:[...t.tBodies[0].rows]})),controls=node('div');controls.className='archive-controls';
  const filter=node('input');filter.type='search';filter.placeholder='Filter members';filter.setAttribute('aria-label','Filter members');
  const select=node('select');select.setAttribute('aria-label','Sort members');
