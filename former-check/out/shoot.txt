@@ -1,0 +1,50 @@
+phone Senate former ["Dale Fowler|59|R","Dan McConchie|26|R"] rows 59 too wide by 0
+desktop Senate former ["Dale Fowler|59|R","Dan McConchie|26|R"] rows 59 too wide by 0
+desktop House former ["Harry Benton|97|D","Terra Costa Howard|42|D","Paul Jacobs|118|R","Martin J. Moylan|55|D"] rows 118 too wide by 0
+phone House former ["Harry Benton|97|D","Terra Costa Howard|42|D","Paul Jacobs|118|R","Martin J. Moylan|55|D"] rows 118 too wide by 0
+desktop Senate service ["Service history\n\n2016 - 2026","Service history\n\n2016 - 2/2/2025"]
+phone Senate service ["Service history\n\n2016 - 2026","Service history\n\n2016 - 2/2/2025"]
+desktop House service ["Service history\n\nJanuary 2023 - July 2026","Service history\n\nJanuary 2019 - October 2025","Service history\n\nJanuary 2021 - June 2026","Service history\n\nJanuary 2013 - December 2025"]
+phone House service ["Service history\n\nJanuary 2023 - July 2026","Service history\n\nJanuary 2019 - October 2025","Service history\n\nJanuary 2021 - June 2026","Service history\n\nJanuary 2013 - December 2025"]
+desktop Senate District ["26","59"]
+phone Senate District ["26","59"]
+desktop House District ["42","55","97","118"]
+phone House District ["42","55","97","118"]
+desktop Senate Tenure ["59","26"]
+phone Senate Tenure ["59","26"]
+desktop House Tenure ["97","42","118","55"]
+phone House Tenure ["97","42","118","55"]
+desktop Senate opened Dale Fowler (R) 104th General Assembly (2025-2026) | back at 1503 focus Dale Fowler
+phone Senate opened Dale Fowler (R) 104th General Assembly (2025-2026) | back at 1894 focus Dale Fowler
+desktop House opened Harry Benton (D) 104th General Assembly (2025-2026) | back at 3363 focus Harry Benton
+phone House opened Harry Benton (D) 104th General Assembly (2025-2026) | back at 4087 focus Harry Benton
+desktop Senate opened Dan McConchie (R) 104th General Assembly (2025-2026) | back at 1503 focus Dan McConchie
+ok desktop Senate
+phone Senate opened Dan McConchie (R) 104th General Assembly (2025-2026) | back at 1894 focus Dan McConchie
+ok phone Senate
+desktop House opened Terra Costa Howard (D) 104th General Assembly (2025-2026) | back at 3363 focus Terra Costa Howard
+phone House opened Terra Costa Howard (D) 104th General Assembly (2025-2026) | back at 4087 focus Terra Costa Howard
+desktop House opened Paul Jacobs (R) 104th General Assembly (2025-2026) | back at 3363 focus Paul Jacobs
+phone House opened Paul Jacobs (R) 104th General Assembly (2025-2026) | back at 4087 focus Paul Jacobs
+desktop House opened Martin J. Moylan (D) 104th General Assembly (2025-2026) | back at 3363 focus Martin J. Moylan
+ok desktop House
+phone House opened Martin J. Moylan (D) 104th General Assembly (2025-2026) | back at 4087 focus Martin J. Moylan
+ok phone House
+desktop 105th with none: section visible false 105th General Assembly
+2027–2028
+desktop 104th archive Senate [59,2] ["Dale Fowler\t59\tR","Dan McConchie\t26\tR"] too wide by 0
+phone 105th with none: section visible false 105th General Assembly
+2027–2028
+phone 104th archive Senate [59,2] ["Dale Fowler\t59\tR","Dan McConchie\t26\tR"] too wide by 0
+phone 104th archive House [118,4] ["Harry Benton\t97\tD","Terra Costa Howard\t42\tD","Paul Jacobs\t118\tR","Martin J. Moylan\t55\tD"] too wide by 0
+desktop 104th archive House [118,4] ["Harry Benton\t97\tD","Terra Costa Howard\t42\tD","Paul Jacobs\t118\tR","Martin J. Moylan\t55\tD"] too wide by 0
+ok desktop 103rd archive
+desktop 105th with one: section visible true
+ok desktop 105th, none left yet, then one
+phone 105th with one: section visible true
+ok phone 105th, none left yet, then one
+ok phone 103rd archive
+ok desktop 104th archive after the switch, Senate
+ok desktop 104th archive after the switch, House
+ok phone 104th archive after the switch, House
+ok phone 104th archive after the switch, Senate

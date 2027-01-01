@@ -1,0 +1,23 @@
+103 House 9 same as ILGA
+103 Senate 3 same as ILGA
+102 House 10 same as ILGA
+102 Senate 8 same as ILGA
+101 House 15 same as ILGA
+101 Senate 9 same as ILGA
+100 House 16 same as ILGA
+100 Senate 11 same as ILGA
+99 House 11 same as ILGA
+99 Senate 5 same as ILGA
+98 House 9 same as ILGA
+98 Senate 2 same as ILGA
+97 House 19 same as ILGA
+97 Senate 6 same as ILGA
+96 House 14 same as ILGA
+96 Senate 6 same as ILGA
+95 House 5 same as ILGA
+95 Senate 3 same as ILGA
+94 House 9 same as ILGA
+94 Senate 8 same as ILGA
+93 House 11 same as ILGA
+93 Senate 7 same as ILGA
+lists compared 22 not compared 0 | member pages opened 196 failed 0
