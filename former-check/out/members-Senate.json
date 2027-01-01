@@ -1,0 +1,375 @@
+{
+ "members": [
+  {
+   "name": "Neil Anderson",
+   "district": 47,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3312"
+  },
+  {
+   "name": "Omar Aquino",
+   "district": 2,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3316"
+  },
+  {
+   "name": "Li Arellano, Jr.",
+   "district": 37,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3383"
+  },
+  {
+   "name": "Chris Balkema",
+   "district": 53,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3413"
+  },
+  {
+   "name": "Christopher Belt",
+   "district": 57,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3337"
+  },
+  {
+   "name": "Terri Bryant",
+   "district": 58,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3386"
+  },
+  {
+   "name": "Cristina Castro",
+   "district": 22,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3317"
+  },
+  {
+   "name": "Javier L. Cervantes",
+   "district": 1,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3403"
+  },
+  {
+   "name": "Andrew S. Chesney",
+   "district": 45,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3410"
+  },
+  {
+   "name": "Lakesia Collins",
+   "district": 5,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3443"
+  },
+  {
+   "name": "Bill Cunningham",
+   "district": 18,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3291"
+  },
+  {
+   "name": "John F. Curran",
+   "district": 41,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3329"
+  },
+  {
+   "name": "Donald P. DeWitte",
+   "district": 33,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3334"
+  },
+  {
+   "name": "Mary Edly-Allen",
+   "district": 31,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3407"
+  },
+  {
+   "name": "Laura Ellman",
+   "district": 21,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3339"
+  },
+  {
+   "name": "Paul Faraci",
+   "district": 52,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3412"
+  },
+  {
+   "name": "Sara Feigenholtz",
+   "district": 6,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3376"
+  },
+  {
+   "name": "Laura Fine",
+   "district": 9,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3338"
+  },
+  {
+   "name": "Suzy Glowiak Hilton",
+   "district": 23,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3341"
+  },
+  {
+   "name": "Graciela Guzmán",
+   "district": 20,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3442"
+  },
+  {
+   "name": "Michael W. Halpin",
+   "district": 36,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3408"
+  },
+  {
+   "name": "Don Harmon",
+   "district": 39,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3268"
+  },
+  {
+   "name": "Napoleon Harris III",
+   "district": 15,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3292"
+  },
+  {
+   "name": "Erica Harriss",
+   "district": 56,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3411"
+  },
+  {
+   "name": "Michael E. Hastings",
+   "district": 19,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3293"
+  },
+  {
+   "name": "Darby A. Hills",
+   "district": 26,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3460"
+  },
+  {
+   "name": "Linda Holmes",
+   "district": 42,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3270"
+  },
+  {
+   "name": "Mattie Hunter",
+   "district": 3,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3269"
+  },
+  {
+   "name": "Dr. Paul Jacobs",
+   "district": 59,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3463"
+  },
+  {
+   "name": "Adriane L. Johnson",
+   "district": 30,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3378"
+  },
+  {
+   "name": "Emil Jones, III",
+   "district": 14,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3276"
+  },
+  {
+   "name": "Patrick J. Joyce",
+   "district": 40,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3372"
+  },
+  {
+   "name": "David Koehler",
+   "district": 46,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3271"
+  },
+  {
+   "name": "Seth Lewis",
+   "district": 24,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3406"
+  },
+  {
+   "name": "Kimberly A. Lightford",
+   "district": 4,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3264"
+  },
+  {
+   "name": "Meg Loughran Cappel",
+   "district": 49,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3380"
+  },
+  {
+   "name": "Robert F. Martwick",
+   "district": 10,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3369"
+  },
+  {
+   "name": "Steve McClure",
+   "district": 54,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3342"
+  },
+  {
+   "name": "Julie A. Morrison",
+   "district": 29,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3294"
+  },
+  {
+   "name": "Laura M. Murphy",
+   "district": 28,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3313"
+  },
+  {
+   "name": "Robert Peters",
+   "district": 13,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3343"
+  },
+  {
+   "name": "Jason Plummer",
+   "district": 55,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3344"
+  },
+  {
+   "name": "Mike Porfirio",
+   "district": 11,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3404"
+  },
+  {
+   "name": "Willie Preston",
+   "district": 16,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3405"
+  },
+  {
+   "name": "Sue Rezin",
+   "district": 38,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3281"
+  },
+  {
+   "name": "Chapin Rose",
+   "district": 51,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3295"
+  },
+  {
+   "name": "Mike Simmons",
+   "district": 7,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3398"
+  },
+  {
+   "name": "Elgie R. Sims, Jr.",
+   "district": 17,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3331"
+  },
+  {
+   "name": "Steve Stadelman",
+   "district": 34,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3296"
+  },
+  {
+   "name": "Dave Syverson",
+   "district": 35,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3265"
+  },
+  {
+   "name": "Jil Tracy",
+   "district": 50,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3319"
+  },
+  {
+   "name": "Doris Turner",
+   "district": 48,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3399"
+  },
+  {
+   "name": "Sally J. Turner",
+   "district": 44,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3397"
+  },
+  {
+   "name": "Rachel Ventura",
+   "district": 43,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3409"
+  },
+  {
+   "name": "Karina Villa",
+   "district": 25,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3385"
+  },
+  {
+   "name": "Celina Villanueva",
+   "district": 12,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3375"
+  },
+  {
+   "name": "Ram Villivalam",
+   "district": 8,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3345"
+  },
+  {
+   "name": "Mark L. Walker",
+   "district": 27,
+   "party": "D",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3449"
+  },
+  {
+   "name": "Craig Wilcox",
+   "district": 32,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3336"
+  }
+ ],
+ "former": [
+  {
+   "name": "Dale Fowler",
+   "district": 59,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3318"
+  },
+  {
+   "name": "Dan McConchie",
+   "district": 26,
+   "party": "R",
+   "url": "https://www.ilga.gov/Senate/Members/Details/3315"
+  }
+ ],
+ "officialUrl": "https://www.ilga.gov/Senate/Members/List",
+ "retrievedAt": "2027-01-01T18:22:36.665Z",
+ "stale": false
+}
