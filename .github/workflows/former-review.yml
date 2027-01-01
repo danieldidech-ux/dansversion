@@ -25,7 +25,9 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
           mkdir -p former-check/out
           node former-check/look.mjs 2>&1 | tee former-check/out/log.txt
-          if [ -f former-check/shoot.cjs ]; then node former-check/shoot.cjs 2>&1 | tee former-check/out/shoot.txt; fi
+          (timeout 400 env NODE_EXTRA_CA_CERTS=sectigo-ovr40.pem node former-check/past.mjs 2>&1 | tee former-check/out/past.txt) &
+          timeout 400 node former-check/shoot.cjs 2>&1 | tee former-check/out/shoot.txt
+          wait %2 || true
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
