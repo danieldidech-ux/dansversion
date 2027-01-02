@@ -34,7 +34,7 @@ const act='?view=statutes&part=Articles&ChapterID=2&ActID=84&Chapter=GENERAL+PRO
    assert.ok(await two.evaluate(e=>{const order=[...e.parentNode.childNodes].map(n=>n.textContent.trim()).filter(Boolean),i=order.findIndex(t=>t.startsWith('Bills this session'));return order[i-1].includes('5 ILCS 120/2')&&order[i+1]==='Sec. 2.';}));
    await two.locator('summary').click();await two.getByRole('button',{name:'Try again'}).click();
    await two.locator('tbody tr').first().waitFor();assert.equal(await two.locator('tbody tr').count(),5);
-   const law=two.locator('tbody tr').first();assert.equal(await law.getAttribute('class'),'bill-signed');assert.match((await law.innerText()).replace(/\s+/g,' '),/SB0025 OPEN MTGS-STATEWIDE ASSOC Steve Stadelman Daniel Didech 12\/18\/2026 Public Act 104-0458/);
+   const law=two.locator('tbody tr').first();assert.equal(await law.getAttribute('class'),'bill-signed');assert.match((await law.innerText()).replace(/\s+/g,' '),/SB0025 — Signed by governor OPEN MTGS-STATEWIDE ASSOC Steve Stadelman Daniel Didech 12\/18\/2026 Public Act 104-0458/);
    assert.match(await two.locator('tbody tr').nth(1).innerText(),/Would repeal this section/);
    assert.equal(await law.locator('a').first().getAttribute('href'),'?view=bill&type=SB&number=25');assert.match(await law.locator('.bill-sponsors a').last().getAttribute('href'),/view=profile&chamber=House&id=3347/);
    await two.getByRole('button',{name:'Show all 12'}).click();assert.equal(await two.locator('tbody tr').count(),12);assert.equal(await two.getByRole('button').count(),0);assert.ok(await fits());
