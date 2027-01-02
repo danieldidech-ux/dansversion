@@ -146,7 +146,7 @@ function fitHome(box,aspect){
 // Map files carry the same build version as this module, so a new build never shows last build's maps.
 const dataUrl=name=>new URL('./district-maps/'+name+'.json'+new URL(import.meta.url).search,import.meta.url);
 async function load(chamber,district){
-  const key=chamber+'-'+district;
+  const key=district==null?chamber:chamber+'-'+district;
   if(!files.has(key))files.set(key,fetch(dataUrl(key)).then(r=>{if(!r.ok)throw Error('No map');return r.json();}).catch(e=>{files.delete(key);throw e;}));
   return files.get(key);
 }
@@ -362,6 +362,29 @@ function draw(frame,data,layers){
   });
 }
 
+// Towns, townships and school districts open to everyone who represents them (place-members.mjs).
+// The list and its data load the first time a reader opens one.
+const PLACE_KINDS=new Set(['municipality','township','high','elementary']);
+let places;
+function loadPlaces(){return places||=Promise.all([import('./place-members.mjs'),load('places')]).catch(e=>{places=null;throw e;});}
+let placeCount=0;
+function opensMembers(button,tr,place){
+  const row=html('tr',null,'dmap-who'),cell=html('td');cell.colSpan=3;row.append(cell);row.hidden=true;row.id='dmap-who-'+ ++placeCount;
+  button.classList.add('dmap-opens');button.title='See who represents '+place.name;
+  button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',row.id);
+  let filled=false;
+  const fill=async()=>{
+    cell.replaceChildren(html('p','Loading…','dmap-who-note'));
+    try{const [{placeMembers},data]=await loadPlaces();cell.replaceChildren(placeMembers({...place,places:data}));filled=true;}
+    catch{const again=html('button','Try again','dmap-who-map');again.type='button';again.onclick=fill;const p=html('p','The list could not load. ','dmap-who-note');p.append(again);cell.replaceChildren(p);}
+  };
+  button.onclick=()=>{
+    if(!row.isConnected)tr.after(row);
+    row.hidden=!row.hidden;button.setAttribute('aria-expanded',String(!row.hidden));
+    if(!row.hidden&&!filled)void fill();
+  };
+}
+
 function facts(data,frame,section){
   const box=html('div',null,'dmap-facts');
   const link=(chamber,n)=>{const m=memberFor(chamber,n);const a=html('a',n+(m?' · '+m.name:''));a.href=m?.href||'?'+new URLSearchParams({view:'members',chamber});return a;};
@@ -379,7 +402,8 @@ function facts(data,frame,section){
   if(data.chamber==='Senate')stat('House districts',...join(data.house_districts.map(n=>link('House',n))));
   else if(data.senate_district)stat('Senate district',link('Senate',data.senate_district));
   box.append(stats);
-  // Each list is a table: tap a name to outline it on the map.
+  // Each list is a table: tap a county or ward to outline it on the map, or a town, township or
+  // school district to see everyone who represents it.
   const pick=(kind,item,text)=>{
     if(frame.highlight?.(kind,item,text)){const r=frame.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)frame.scrollIntoView({block:'center',behavior:'smooth'});}
   };
@@ -399,7 +423,10 @@ function facts(data,frame,section){
       if(rows.length>limit+2&&i>=limit){tr.hidden=true;tr.className='dmap-extra';}
       const text=label(r);
       if(kind){const b=html('button',text,'dmap-pick');b.type='button';
-        b.title='Show '+text+' on the map';b.onclick=()=>pick(kind,r,text+(counted&&r.pop!=null?' · '+people(r.pop)+' people in district':''));name.append(b);}
+        const showOnMap=()=>pick(kind,r,text+(counted&&r.pop!=null?' · '+people(r.pop)+' people in district':''));
+        if(counted&&PLACE_KINDS.has(kind))opensMembers(b,tr,{kind,row:r,name:kind==='township'?r.name:text,chamber:data.chamber,district:data.district,showOnMap});
+        else{b.title='Show '+text+' on the map';b.onclick=showOnMap;}
+        name.append(b);}
       else name.append(text);
       // A quieter note after the name, such as a township's county.
       const sub=note?.(r);if(sub)name.append(' ',html('span','('+sub+')','dmap-sub'));
@@ -590,7 +617,7 @@ export function districtMap(body,chamber,district){
   };
   section.addEventListener('keydown',e=>{if(e.key==='Escape'&&section.classList.contains('dmap-full'))frame.toggleFull();});
   sync();show();
-  const hint=html('p','Tap a name in the lists below to see it on the map. With Municipalities on, point at or tap a town to see its name; tap a bordering district to open its member page.','dmap-hint');
+  const hint=html('p','In the lists below, tap a town, township or school district to see everyone who represents it, or a county to see it on the map. With Municipalities on, point at or tap a town to see its name; tap a bordering district to open its member page.','dmap-hint');
   section.append(bar,frame,legend,hint);
   fold.append(section);
   body.append(fold);
