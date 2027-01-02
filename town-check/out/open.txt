@@ -1,0 +1,12 @@
+chromium phone round 1 before open {"summary":205.328125,"bar":257.15625,"frame":470.328125,"h":839,"open":false} scrollY 854
+chromium phone round 1 after open {"summary":205.328125,"bar":258.15625,"frame":471.328125,"h":839,"open":true}
+chromium phone round 2 before open {"summary":205.328125,"bar":257.15625,"frame":470.328125,"h":839,"open":false} scrollY 854
+chromium phone round 2 after open {"summary":205.328125,"bar":258.15625,"frame":471.328125,"h":839,"open":true}
+chromium phone near the top: before {"summary":60.328125,"bar":112.15625,"frame":325.328125,"h":839,"open":false} after {"summary":60.328125,"bar":113.15625,"frame":326.328125,"h":839,"open":true}
+chromium phone district map opens at its top, closes in place, direct link works
+chromium desktop round 1 before open {"summary":682.015625,"bar":733.84375,"frame":828.84375,"h":900,"open":false} scrollY 144
+chromium desktop round 1 after open {"summary":8.015625,"bar":60.84375,"frame":155.84375,"h":900,"open":true}
+chromium desktop round 2 before open {"summary":682.015625,"bar":733.84375,"frame":828.84375,"h":900,"open":false} scrollY 144
+chromium desktop round 2 after open {"summary":8.015625,"bar":60.84375,"frame":155.84375,"h":900,"open":true}
+chromium desktop near the top: before {"summary":60.015625,"bar":111.84375,"frame":206.84375,"h":900,"open":false} after {"summary":60.015625,"bar":112.84375,"frame":207.84375,"h":900,"open":true}
+chromium desktop district map opens at its top, closes in place, direct link works
