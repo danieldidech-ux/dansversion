@@ -1,0 +1,10 @@
+desktop 1 Folded Bills this session that list this section (34) folds 11 fits true
+desktop 2 Opened Bills this session that list this section (34) folds 11 fits true
+desktop 3 All 34 Bills this session that list this section (34) folds 11 fits true
+desktop 4 Required high school courses Bills this session that list this section (12) folds 4 fits true
+desktop 5 Act with repeal bills Bills this session that would repeal this whole act (7) folds 24 fits true
+phone 1 Folded Bills this session that list this section (34) folds 11 fits true
+phone 2 Opened Bills this session that list this section (34) folds 11 fits true
+phone 3 All 34 Bills this session that list this section (34) folds 11 fits true
+phone 4 Required high school courses Bills this session that list this section (12) folds 4 fits true
+phone 5 Act with repeal bills Bills this session that would repeal this whole act (7) folds 24 fits true
