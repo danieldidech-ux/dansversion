@@ -33,7 +33,7 @@ jobs:
           PORT=10009 node feed.mjs &
           for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
           case ${{ matrix.part }} in
-            check) timeout 900 node statute-check/check.mjs 2>&1 | tee statute-check/out/check-log.txt ;;
+            check) NODE_EXTRA_CA_CERTS=sectigo-ovr40.pem timeout 900 node statute-check/check.mjs 2>&1 | tee statute-check/out/check-log.txt ;;
             pictures) timeout 600 node statute-check/shoot.cjs 2>&1 | tee statute-check/out/shoot.txt ;;
             tests) (for t in statute-bills statutes saved-pages; do timeout 300 node tests/$t-browser.cjs 2>&1; echo "$t exit $?"; done) | tee statute-check/out/tests.txt ; cp /tmp/bill-statute-list-*.png statute-check/out/ || true ;;
           esac

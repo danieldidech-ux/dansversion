@@ -17,8 +17,9 @@ await Promise.all([1,2,3].map(async()=>{while(at<sample.length){const n=sample[a
   const tab=record.markup.match(/href=["']([^"']*\/FullText(?:\?[^"']*)?)["']/i)[1].replace(/&amp;/gi,'&'),document=new URL(tab,record.officialUrl).href;
   let r;for(let i=0;i<4;i++){r=await fetch(api+'bill?'+new URLSearchParams({type,number,document}),{signal:AbortSignal.timeout(90000)}).catch(e=>({ok:false,status:e.message}));if(r.ok)break;await new Promise(d=>setTimeout(d,2000*(i+1)));}
   if(!r.ok)throw Error('HTTP '+r.status);
-  const text=(await r.json()).markup,body=text.slice(text.indexOf('billtextanchor'));
-  const version=/Enrolled/.test(body.slice(0,4000))?'Enrolled':/Engrossed/.test(body.slice(0,4000))?'Engrossed':/Public Act/.test(body.slice(0,4000))?'Public Act':'Introduced';
+  let text=(await r.json()).markup,body=text.slice(text.indexOf('billtextanchor'));
+  if(/too large for display/.test(body)){const at=text.match(/href="(\/documents\/legislation\/[^"]+\.html?)"/i)[1],big=await fetch('https://www.ilga.gov'+at,{signal:AbortSignal.timeout(120000)});if(!big.ok)throw Error('large text HTTP '+big.status);body=await big.text();counts.large=(counts.large||0)+1;}
+  const version=/Enrolled/.test(body.slice(0,9000))?'Enrolled':/Engrossed/.test(body.slice(0,9000))?'Engrossed':/Public Act/.test(body.slice(0,9000))?'Public Act':'Introduced';
   const cites=new Map();for(const c of body.matchAll(/<td class="xsl"[^>]*>([\s\S]*?)<\/td>/g)){const l=c[1].replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').trim();if(/^\(\d+ ILCS ?[\d.]+\/[^)]*\)/.test(l)){const q=readCitation(l);if(q)cites.set(q.cite,q);}}
   // An engrossed or introduced text stops short of later amendments, so it is compared with the list as of then.
   let mine=index.get(n);if(version==='Engrossed'||version==='Introduced'){const stop=new RegExp('<a\\b[^>]*/billstatus/fulltext\\?[^>]*>'+(version==='Introduced'?'(?:Senate|House)':n[0]==='H'?'Senate':'House')+' ','i'),i=record.markup.search(stop);mine=new Set(sectionsNamed(pageSteps(i<0?record.markup:record.markup.slice(0,i))).keys());}
