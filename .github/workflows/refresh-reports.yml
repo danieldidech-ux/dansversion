@@ -38,6 +38,13 @@ jobs:
           NODE_EXTRA_CA_CERTS: sectigo-ovr40.pem
           REPORT_DATA_DIR: ${{ runner.temp }}/report-data
         run: node scripts/build-vote-maps.mjs
+      - name: List the bills that name each section of the statutes
+        # The lists on statute pages. A failure here leaves the previous lists as they were.
+        if: always() && (steps.refresh.outcome == 'success' || steps.refresh.outcome == 'failure')
+        continue-on-error: true
+        env:
+          REPORT_DATA_DIR: ${{ runner.temp }}/report-data
+        run: node scripts/build-statute-bills.mjs
       - name: Keep them
         # Reports that were read are kept even when others failed.
         if: always() && (steps.refresh.outcome == 'success' || steps.refresh.outcome == 'failure')

@@ -2,6 +2,7 @@ import {linkPublicActSources, statuteEntryTitle} from './statute-citations.mjs';
 import {showSavedPage} from './saved-pages.mjs';
 import {apiBase} from './api-url.mjs';
 import {timestamp} from './reader-panels.mjs';
+import {addStatuteBills} from './statute-bills.mjs';
 
 const parts = new Map([['chapters','Chapters'],['acts','Acts'],['articles','Articles'],['details','details']]);
 const clean = text => text.replace(/\s+/g,' ').trim();
@@ -171,6 +172,8 @@ export async function mountStatutes(root, params) {
           [...body.querySelectorAll('a')].find(a=>a.href===place.href)?.focus({preventScroll:true});
         }
       });
+      const statute=body.querySelector('.statute-text');
+      if(statute)void addStatuteBills(statute);
     },onError(){
       const retry=element('button','Retry');
       retry.onclick=load;
