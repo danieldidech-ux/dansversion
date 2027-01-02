@@ -1,0 +1,10 @@
+{
+  'Introduced differs': 38,
+  sections: 835,
+  'Enrolled differs': 4,
+  'Introduced same': 92,
+  'Engrossed same': 54,
+  'Enrolled same': 104,
+  'Engrossed differs': 1,
+  'Public Act same': 1
+}

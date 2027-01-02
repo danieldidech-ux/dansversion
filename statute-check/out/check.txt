@@ -1,0 +1,54 @@
+{
+ "sample": 294,
+ "Introduced differs": 38,
+ "sections": 835,
+ "Enrolled differs": 4,
+ "Introduced same": 92,
+ "Engrossed same": 54,
+ "Enrolled same": 104,
+ "Engrossed differs": 1,
+ "Public Act same": 1
+}
+HB0788 Introduced | listed, not in the text: 225 ILCS 53/1 | in the text, not listed: 
+HB1028 Introduced | listed, not in the text: 5 ILCS 70/1.43; 5 ILCS 100/5-45.35; 5 ILCS 140/2.15; 5 ILCS 160/4a; 5 ILCS 315/14; 15 ILCS 205/10; 20 ILCS 2605/2605-302; 20 ILCS 2610/14; 20 ILCS 2610/17c; 20 ILCS 3930/7.7; 20 ILCS 3930/7.8; 30 ILCS 105/5.990 | in the text, not listed: 
+HB1034 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 140/7.5; 5 ILCS 805/15; 5 ILCS 830/10-5; 15 ILCS 305/13.5; 20 ILCS 2605/2605-10; 20 ILCS 2605/2605-45; 20 ILCS 2605/2605-200; 20 ILCS 2605/2605-595; 20 ILCS 2605/2605-605; 20 ILCS 3930/7.9; 30 ILCS 105/6z-99 | in the text, not listed: 
+HB1045 Introduced | listed, not in the text: 30 ILCS 105/5.1031; 30 ILCS 105/5.790; 725 ILCS 5/113-3; 725 ILCS 5/119-1; 725 ILCS 105/10; 5 ILCS 70/1.43; 5 ILCS 100/5-45.35; 5 ILCS 140/2.15; 5 ILCS 160/4a; 5 ILCS 315/14; 50 ILCS 71/1; 50 ILCS 71/5 | in the text, not listed: 
+HB1067 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 140/7.5; 5 ILCS 805/15; 5 ILCS 830/10-5; 5 ILCS 840/40; 20 ILCS 805/805-538; 20 ILCS 2505/2505-306; 20 ILCS 2605/2605-10; 20 ILCS 2605/2605-45; 20 ILCS 2605/2605-200; 20 ILCS 2605/2605-595; 20 ILCS 2605/2605-120 | in the text, not listed: 
+HB1221 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 140/7.5; 5 ILCS 805/15; 5 ILCS 830/10-5; 5 ILCS 840/40; 20 ILCS 805/805-538; 20 ILCS 2505/2505-306; 20 ILCS 2605/2605-10; 20 ILCS 2605/2605-45; 20 ILCS 2605/2605-200; 20 ILCS 2605/2605-595; 20 ILCS 2605/2605-120 | in the text, not listed: 
+HB1232 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 140/7.5; 5 ILCS 805/15; 5 ILCS 830/10-5; 5 ILCS 840/40; 20 ILCS 805/805-538; 20 ILCS 2505/2505-306; 20 ILCS 2605/2605-10; 20 ILCS 2605/2605-45; 20 ILCS 2605/2605-200; 20 ILCS 2605/2605-595; 20 ILCS 2605/2605-120 | in the text, not listed: 
+HB1343 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 140/7.5; 5 ILCS 805/15; 5 ILCS 830/10-5; 5 ILCS 840/40; 20 ILCS 805/805-538; 20 ILCS 2505/2505-306; 20 ILCS 2605/2605-10; 20 ILCS 2605/2605-45; 20 ILCS 2605/2605-200; 20 ILCS 2605/2605-595; 20 ILCS 2605/2605-120 | in the text, not listed: 
+HB1830 Introduced | listed, not in the text: 105 ILCS 5/18-8.15 | in the text, not listed: 
+HB1833 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 140/7.5; 5 ILCS 225/2; 5 ILCS 315/5; 5 ILCS 315/15; 5 ILCS 375/2.5; 5 ILCS 430/1-5; 5 ILCS 430/20-5; 5 ILCS 430/20-10; 5 ILCS 430/Art. 75 heading; 5 ILCS 430/75-5; 5 ILCS 430/75-10 | in the text, not listed: 
+HB2179 Enrolled | listed, not in the text: 210 ILCS 45/1-101 | in the text, not listed: 210 ILCS 9/92
+HB2690 Introduced | listed, not in the text: 20 ILCS 4026/10; 110 ILCS 57/5; 225 ILCS 10/3.3; 325 ILCS 5/4.5; 325 ILCS 5/11.1; 325 ILCS 15/3; 325 ILCS 40/2; 325 ILCS 47/10; 705 ILCS 135/15-70; 705 ILCS 405/3-40; 720 ILCS 5/3-5; 720 ILCS 5/3-6 | in the text, not listed: 
+HB2839 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 375/2.6; 5 ILCS 375/2.7; 65 ILCS 5/11-122.2-1; 70 ILCS 3605/2; 70 ILCS 3605/3; 70 ILCS 3605/9a; 70 ILCS 3605/12a; 70 ILCS 3605/12b; 70 ILCS 3605/12c; 70 ILCS 3605/19; 70 ILCS 3605/24 | in the text, not listed: 
+HB3595 Introduced | listed, not in the text: 215 ILCS 5/Art. XLVIII heading; 215 ILCS 5/1800; 215 ILCS 5/1805; 215 ILCS 5/1810; 215 ILCS 5/1815; 215 ILCS 5/1820; 215 ILCS 5/1825 | in the text, not listed: 
+HB3778 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 140/7.5; 5 ILCS 225/2; 5 ILCS 315/5; 5 ILCS 315/15; 5 ILCS 375/2.5; 5 ILCS 430/1-5; 5 ILCS 430/20-5; 5 ILCS 430/20-10; 5 ILCS 430/Art. 75 heading; 5 ILCS 430/75-5; 5 ILCS 430/75-10 | in the text, not listed: 
+HB3779 Introduced | listed, not in the text: 5 ILCS 120/2; 20 ILCS 605/605-1075; 20 ILCS 3855/1-5; 20 ILCS 3855/1-10; 20 ILCS 3855/1-20; 20 ILCS 3855/1-56; 20 ILCS 3855/1-75; 20 ILCS 3855/1-79; 20 ILCS 3855/1-93; 55 ILCS 5/Div. 5-46 heading; 55 ILCS 5/5-46005; 55 ILCS 5/5-46010 | in the text, not listed: 
+HB4088 Introduced | listed, not in the text: 20 ILCS 3501/801-1; 20 ILCS 3501/801-5; 20 ILCS 3501/801-10; 20 ILCS 3501/801-40; 20 ILCS 3501/Art. 850 heading; 5 ILCS 420/4A-102; 5 ILCS 420/4A-103; 5 ILCS 430/5-50; 20 ILCS 627/15; 20 ILCS 655/5.5; 20 ILCS 1505/1505-215; 20 ILCS 3125/10 | in the text, not listed: 
+HB4116 Introduced | listed, not in the text: 5 ILCS 120/2; 220 ILCS 5/8-406; 805 ILCS 105/108.22; 20 ILCS 605/605-1075; 20 ILCS 627/45; 20 ILCS 730/5-40; 20 ILCS 3501/850-20; 20 ILCS 3855/1-10; 20 ILCS 3855/1-20; 20 ILCS 3855/1-56; 20 ILCS 3855/1-75; 20 ILCS 3855/1-125 | in the text, not listed: 
+HB4120 Introduced | listed, not in the text: 5 ILCS 120/2; 220 ILCS 5/8-406; 805 ILCS 105/108.22; 20 ILCS 605/605-1075; 20 ILCS 627/45; 20 ILCS 730/5-40; 20 ILCS 3501/850-20; 20 ILCS 3855/1-10; 20 ILCS 3855/1-20; 20 ILCS 3855/1-56; 20 ILCS 3855/1-75; 20 ILCS 3855/1-125 | in the text, not listed: 
+HB4228 Introduced | listed, not in the text: 5 ILCS 70/1.43; 5 ILCS 100/5-45.35; 5 ILCS 140/2.15; 5 ILCS 160/4a; 5 ILCS 315/14; 15 ILCS 205/10; 20 ILCS 2605/2605-302; 20 ILCS 2610/14; 20 ILCS 2610/17c; 20 ILCS 3930/7.7; 20 ILCS 3930/7.8; 30 ILCS 105/5.990 | in the text, not listed: 
+HB4496 Introduced | listed, not in the text: 30 ILCS 500/1-10 | in the text, not listed: 
+HB4612 Enrolled | listed, not in the text: 210 ILCS 9/135 | in the text, not listed: 
+HB4966 Introduced | listed, not in the text: 20 ILCS 505/6a; 20 ILCS 505/7; 20 ILCS 505/7.29; 20 ILCS 505/7.30; 20 ILCS 505/7.31; 20 ILCS 505/7.32; 20 ILCS 505/7.33; 225 ILCS 10/8.1b; 705 ILCS 405/2-17.5; 705 ILCS 405/2-27.2; 705 ILCS 405/2-27.4; 705 ILCS 405/2-28 | in the text, not listed: 
+HB5181 Introduced | listed, not in the text: 10 ILCS 5/1A-50; 15 ILCS 20/50-5; 15 ILCS 20/50-40; 20 ILCS 505/5a; 20 ILCS 605/605-515; 20 ILCS 605/605-1075; 20 ILCS 1105/11; 20 ILCS 3501/825-95; 20 ILCS 3501/825-100; 20 ILCS 3930/9.3; 25 ILCS 80/5; 30 ILCS 105/5.908 | in the text, not listed: 
+SB0005 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 140/7.5; 5 ILCS 225/2; 5 ILCS 315/5; 5 ILCS 315/15; 5 ILCS 375/2.5; 5 ILCS 430/1-5; 5 ILCS 430/20-5; 5 ILCS 430/20-10; 5 ILCS 430/Art. 75 heading; 5 ILCS 430/75-5; 5 ILCS 430/75-10 | in the text, not listed: 
+SB0025 Introduced | listed, not in the text: 210 ILCS 125/3; 210 ILCS 125/3.25; 210 ILCS 125/21.2 | in the text, not listed: 
+SB0243 Enrolled | listed, not in the text:  | in the text, not listed: 5 ILCS 120/7
+SB0298 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 140/7.5; 5 ILCS 805/15; 5 ILCS 830/10-5; 5 ILCS 840/40; 20 ILCS 805/805-538; 20 ILCS 2505/2505-306; 20 ILCS 2605/2605-10; 20 ILCS 2605/2605-45; 20 ILCS 2605/2605-200; 20 ILCS 2605/2605-595; 20 ILCS 2605/2605-120 | in the text, not listed: 
+SB0316 Engrossed | listed, not in the text:  | in the text, not listed: 30 ILCS 105/6z-134
+SB1222 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 140/7.5; 5 ILCS 805/15; 5 ILCS 830/10-5; 5 ILCS 840/40; 20 ILCS 805/805-538; 20 ILCS 2505/2505-306; 20 ILCS 2605/2605-10; 20 ILCS 2605/2605-45; 20 ILCS 2605/2605-200; 20 ILCS 2605/2605-595; 20 ILCS 2605/2605-120 | in the text, not listed: 
+SB1816 Introduced | listed, not in the text: 20 ILCS 3855/1-75 | in the text, not listed: 
+SB2111 Introduced | listed, not in the text: 625 ILCS 5/11-519 | in the text, not listed: 
+SB2339 Enrolled | listed, not in the text:  | in the text, not listed: 820 ILCS 55/14; 820 ILCS 206/75
+SB2384 Introduced | listed, not in the text: 5 ILCS 70/1.43; 5 ILCS 100/5-45.35; 5 ILCS 140/2.15; 5 ILCS 160/4a; 5 ILCS 315/14; 15 ILCS 205/10; 20 ILCS 2605/2605-302; 20 ILCS 2610/14; 20 ILCS 2610/17c; 20 ILCS 3930/7.7; 20 ILCS 3930/7.8; 30 ILCS 105/5.990 | in the text, not listed: 
+SB2473 Introduced | listed, not in the text: 5 ILCS 120/2; 20 ILCS 605/605-1075; 20 ILCS 3855/1-5; 20 ILCS 3855/1-10; 20 ILCS 3855/1-20; 20 ILCS 3855/1-56; 20 ILCS 3855/1-75; 20 ILCS 3855/1-79; 20 ILCS 3855/1-93; 55 ILCS 5/Div. 5-46 heading; 55 ILCS 5/5-46005; 55 ILCS 5/5-46010 | in the text, not listed: 
+SB2486 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 140/7.5; 5 ILCS 225/2; 5 ILCS 315/5; 5 ILCS 315/15; 5 ILCS 375/2.5; 5 ILCS 430/1-5; 5 ILCS 430/20-5; 5 ILCS 430/20-10; 5 ILCS 430/Art. 75 heading; 5 ILCS 430/75-5; 5 ILCS 430/75-10 | in the text, not listed: 
+SB2715 Introduced | listed, not in the text: 5 ILCS 120/2 | in the text, not listed: 
+SB3137 Introduced | listed, not in the text: 5 ILCS 70/1.43; 5 ILCS 100/5-45.35; 5 ILCS 140/2.15; 5 ILCS 160/4a; 5 ILCS 315/14; 15 ILCS 205/10; 20 ILCS 2605/2605-302; 20 ILCS 2610/14; 20 ILCS 2610/17c; 20 ILCS 3930/7.7; 20 ILCS 3930/7.8; 30 ILCS 105/5.990 | in the text, not listed: 
+SB3171 Introduced | listed, not in the text: 5 ILCS 120/2; 5 ILCS 140/7.5; 5 ILCS 805/15; 5 ILCS 830/10-5; 5 ILCS 840/40; 20 ILCS 805/805-538; 20 ILCS 2505/2505-306; 20 ILCS 2605/2605-10; 20 ILCS 2605/2605-45; 20 ILCS 2605/2605-200; 20 ILCS 2605/2605-595; 20 ILCS 2605/2605-120 | in the text, not listed: 
+SB3506 Introduced | listed, not in the text: 410 ILCS 70/1a; 410 ILCS 70/2-2; 410 ILCS 70/5; 705 ILCS 405/5-905; 725 ILCS 120/3; 725 ILCS 120/4; 725 ILCS 120/4.5; 750 ILCS 61/10; 750 ILCS 61/15; 750 ILCS 61/20; 750 ILCS 61/25; 750 ILCS 61/30 | in the text, not listed: 
+SB3586 Introduced | listed, not in the text: 20 ILCS 3855/1-75; 220 ILCS 5/16-108.30 | in the text, not listed: 
+SB3722 Introduced | listed, not in the text: 5 ILCS 140/7; 15 ILCS 60/5; 15 ILCS 60/15; 20 ILCS 301/1-10; 20 ILCS 301/50-10; 20 ILCS 301/55-30; 20 ILCS 1305/1-40; 20 ILCS 1305/10-66; 20 ILCS 1705/14; 20 ILCS 1705/18.4; 20 ILCS 1705/75; 20 ILCS 2421/5 | in the text, not listed: 
+SB3731 Introduced | listed, not in the text: 5 ILCS 70/1.45; 5 ILCS 70/1.48; 5 ILCS 80/4.41; 5 ILCS 80/4.36; 5 ILCS 100/5-45.64; 5 ILCS 100/5-45.65; 5 ILCS 100/5-45.66; 5 ILCS 100/5-45.67; 5 ILCS 120/2; 5 ILCS 140/7; 5 ILCS 140/7.5; 5 ILCS 180/2 | in the text, not listed: 
