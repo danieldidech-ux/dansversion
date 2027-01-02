@@ -102,7 +102,7 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   if(/^\/bill-snapshots\/10[45]-(?:SB|HB|SR|HR|SJR|HJR|SJRCA|HJRCA|EO|JSR|AM)\d{4,7}(?:-text)?\.json\.gz$/.test(route)){
     try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),'application/octet-stream',{'cache-control':'public, max-age=300'});}catch{return answer(404);}
   }
-  if(/^\/district-maps\/(?:(?:House|Senate)-\d{1,3}(?:-roads)?|state-(?:House|Senate)|overview)\.json$/.test(route)){
+  if(/^\/district-maps\/(?:(?:House|Senate)-\d{1,3}(?:-roads)?|state-(?:House|Senate)|overview|places)\.json$/.test(route)){
     try{return answer(200,readFileSync(new URL('.'+route,import.meta.url)),'application/json',{'cache-control':'public, max-age=86400'});}catch{return answer(404);}
   }
   if(/^\/snapshots\/[A-Za-z0-9-]+\.json\.gz$/.test(route)){

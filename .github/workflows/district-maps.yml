@@ -29,6 +29,8 @@ jobs:
       - name: Build maps
         env: {DEBUG_DISTRICT: House-59}
         run: python scripts/district-maps.py build /tmp/district-sources
+      - name: Work out who shares each place
+        run: node scripts/build-place-shares.mjs
       - name: Check maps
         run: node --test tests/district-maps.test.mjs
       - name: Screenshot member pages and the street-map comparison
