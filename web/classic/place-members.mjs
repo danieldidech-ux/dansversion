@@ -47,7 +47,7 @@ function refreshRosters(){
  })).catch(()=>{asking=null;});
 }
 
-const whose={municipality:"inside today's town limits",township:"inside today's township lines"};
+const whose={municipality:"inside today's municipal limits",township:"inside today's township lines"};
 export function placeMembers({places,kind,row,name,chamber,district,showOnMap}){
  const box=html('div',null,'dmap-who-box');
  const group=placeDistricts(places,kind,row,chamber,district);
