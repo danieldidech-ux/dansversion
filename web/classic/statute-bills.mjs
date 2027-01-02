@@ -38,7 +38,7 @@ function billRow(b){
  if(does)title.append(make('span',does,'statute-bills-kind'));
  row.insertCell().className='bill-sponsors';
  const last=row.insertCell();
- if(b.date)last.append(Object.assign(make('time',new Date(b.date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC'})),{dateTime:b.date}));
+ if(b.date)last.append(Object.assign(make('time',new Date(b.date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC'})),{dateTime:b.date}),' ');
  last.append(b.action);
  paintBill(row,{number:b.number,summary:b.summary,retrievedAt:b.retrievedAt});
  return row;
