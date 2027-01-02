@@ -1,0 +1,43 @@
+name: Statute lists check (test branch only)
+on:
+  push:
+    branches: ['review/statute-bills']
+permissions:
+  contents: write
+concurrency:
+  group: statute-review
+  cancel-in-progress: true
+jobs:
+  look:
+    if: github.actor != 'github-actions[bot]'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [check, pictures, tests]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Saved reports and the lists
+        run: |
+          mkdir -p /tmp/report-data statute-check/out && git fetch -q --depth 1 origin report-data && git archive FETCH_HEAD | tar -x -C /tmp/report-data
+          REPORT_DATA_DIR=/tmp/report-data node scripts/build-statute-bills.mjs | tee statute-check/out/build-${{ matrix.part }}.txt
+      - if: matrix.part != 'check'
+        run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --only-shell chromium
+      - name: Run
+        run: |
+          export ILGA_FEED_TOKEN="$(openssl rand -hex 32)" REPORT_DATA_DIR=/tmp/report-data
+          PORT=10009 node feed.mjs &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
+          case ${{ matrix.part }} in
+            check) timeout 900 node statute-check/check.mjs 2>&1 | tee statute-check/out/check-log.txt ;;
+            pictures) timeout 600 node statute-check/shoot.cjs 2>&1 | tee statute-check/out/shoot.txt ;;
+            tests) (for t in statute-bills statutes saved-pages; do timeout 300 node tests/$t-browser.cjs 2>&1; echo "$t exit $?"; done) | tee statute-check/out/tests.txt ; cp /tmp/bill-statute-list-*.png statute-check/out/ || true ;;
+          esac
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add statute-check/out && git commit -qm 'Statute lists: ${{ matrix.part }}' && for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 4; done
