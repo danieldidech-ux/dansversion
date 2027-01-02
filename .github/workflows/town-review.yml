@@ -27,7 +27,7 @@ jobs:
           node tests/place-members-browser.cjs > town-check/out/test.txt 2>&1 & a=$!
           node tests/district-map-open-browser.cjs > town-check/out/open.txt 2>&1 & b=$!
           timeout 400 node town-check/shoot.cjs > town-check/out/shoot.txt 2>&1 & c=$!
-          timeout 300 node town-check/look.mjs > town-check/out/look.txt 2>&1 & d=$!
+          NODE_EXTRA_CA_CERTS=$PWD/sectigo-ovr40.pem timeout 300 node town-check/look.mjs > town-check/out/look.txt 2>&1 & d=$!
           wait $a || echo "exit $?" >> town-check/out/test.txt
           wait $b || echo "exit $?" >> town-check/out/open.txt
           wait $c $d || true
