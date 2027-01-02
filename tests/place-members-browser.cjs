@@ -1,4 +1,4 @@
-// Who shares a town: the lists that open under towns, townships and school districts in the
+// Who shares a town: the lists that open under counties, towns, townships and school districts in the
 // District map section. ILGA's roster is replaced by samples; every outside source is blocked.
 const assert=require('node:assert/strict'),{readFileSync}=require('node:fs');
 const {chromium,devices}=require('playwright');
@@ -37,8 +37,14 @@ const baseline=JSON.parse(readFileSync('web/classic/member-roster.mjs','utf8').m
    // Showing the town on the map still works, and the list closes again.
    await press(box.getByRole('button',{name:'Show on map'}));assert.match(await text(p.locator('.dmap-chip')),/^Buffalo Grove/);
    await press(row('Buffalo Grove'));assert.equal(await box.count(),0);assert.equal(await row('Buffalo Grove').getAttribute('aria-expanded'),'false');
-   // A county still goes straight to the map.
-   assert.equal(await p.locator('.dmap-opens:visible',{hasText:/ County$/}).count(),0);
+   // Counties open too. Cook's long list still ends with this page's member.
+   await press(row('Lake County','Counties'));await box.waitFor();assert.match(await text(box),/^Everyone who represents Lake County .*Daniel Didech \(D\) District 59 · 100,098 residents 14% .*Residents are 2020 Census counts by block\.$/);
+   assert.equal(await cols.nth(0).locator('li').count(),9);assert.ok(await fits());await press(row('Lake County','Counties'));
+   await press(row('Cook County','Counties'));await box.waitFor();assert.equal(await cols.nth(0).locator('li').count(),11);assert.equal(await cols.nth(1).locator('li').count(),10);
+   assert.match(await text(cols.nth(0).locator('li').last()),/^Daniel Didech \(D\) District 59 · 8,451 residents under 1%$/);
+   await press(box.getByRole('button',{name:'Show all 59 representatives'}));await press(box.getByRole('button',{name:'Show all 32 senators'}));
+   assert.equal(await box.locator('li').count(),91);assert.ok(await fits());await press(box.getByRole('button',{name:'Show on map'}));assert.match(await text(p.locator('.dmap-chip')),/^Cook County/);
+   await press(row('Cook County','Counties'));
    await press(row('Vernon','Townships'));await box.waitFor();assert.match(await text(box),/^Everyone who represents Vernon Township .*today's township lines/);await press(row('Vernon','Townships'));
    await press(p.locator('.dmap-level',{hasText:'Schools'}));
    await press(row('Adlai E. Stevenson High School District 125','High school'));await box.waitFor();assert.match(await text(box),/not only students/);assert.ok(await fits());

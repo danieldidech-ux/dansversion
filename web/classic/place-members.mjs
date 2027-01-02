@@ -1,4 +1,4 @@
-// Everyone who represents a town, township or school district, and the share of its residents in
+// Everyone who represents a county, town, township or school district, and the share of its residents in
 // each member's district. Opens under a name in the tables of the District map section
 // (district-map.mjs). The districts come from saved Census counts (places.json, built by
 // scripts/build-place-shares.mjs); the names come from ILGA's roster, so they follow it when a
@@ -47,7 +47,7 @@ function refreshRosters(){
  })).catch(()=>{asking=null;});
 }
 
-const whose={municipality:"inside today's municipal limits",township:"inside today's township lines"};
+const whose={county:'',municipality:"inside today's municipal limits",township:"inside today's township lines"};
 export function placeMembers({places,kind,row,name,chamber,district,showOnMap}){
  const box=html('div',null,'dmap-who-box');
  const group=placeDistricts(places,kind,row,chamber,district);
@@ -65,7 +65,8 @@ export function placeMembers({places,kind,row,name,chamber,district,showOnMap}){
    const ul=html('ul');col.append(ul);
    const some=!all[body]&&list.length>SHOWN+2;
    for(const [i,[n,pop]] of list.entries()){
-    if(some&&i>=SHOWN)break;
+    // A shortened list still ends with this page's own member, who may rank far down (Cook County).
+    if(some&&i>=SHOWN&&!(body===chamber&&n===district))continue;
     const held=seat(body,n,{live:live[body]}),here=body===chamber&&n===district,li=html('li'),who=html('div');
     const label=(held.name||body+' District '+n)+(held.party?' ('+held.party+')':'');
     if(here||held.name&&!held.href)who.append(html(here?'strong':'span',label));
@@ -85,7 +86,7 @@ export function placeMembers({places,kind,row,name,chamber,district,showOnMap}){
  }
  const total=group[chamber].reduce((a,x)=>a+x[1],0);
  box.append(html('p',"Share of residents is the part of "+name+"'s "+people(total)+" residents who live in each member's district. Residents are 2020 Census counts by block"+
-  (whose[kind]?', '+whose[kind]+'.':'. They are everyone who lives in the school district, not only students.'),'dmap-who-note'));
+  (kind in whose?(whose[kind]&&', '+whose[kind])+'.':'. They are everyone who lives in the school district, not only students.'),'dmap-who-note'));
  paint();open.add(paint);void refreshRosters();
  return box;
 }
