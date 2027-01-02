@@ -1,5 +1,5 @@
-// Turns the saved district maps around: for every town, township and school district, the House
-// and Senate districts that cover it and how many of its residents live in each. Member pages use
+// Turns the saved district maps around: for every county, township, town and school district, the
+// House and Senate districts that cover it and how many of its residents live in each. Member pages use
 // it to list everyone who represents a place (web/classic/place-members.mjs).
 // Run after scripts/district-maps.py build: node scripts/build-place-shares.mjs
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 const dir=new URL('../web/classic/district-maps/',import.meta.url);
 const SEATS={House:118,Senate:59};
 const kinds={
- municipality:d=>d.municipalities,township:d=>d.townships,
+ county:d=>d.counties,municipality:d=>d.municipalities,township:d=>d.townships,
  high:d=>d.schools?.high?.districts,elementary:d=>d.schools?.elementary?.districts
 };
 // Townships of one name are told apart by county.

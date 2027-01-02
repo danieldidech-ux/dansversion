@@ -9,12 +9,12 @@ const read=name=>JSON.parse(readFileSync(new URL(name,dir),'utf8'));
 const places=read('places.json');
 const sum=list=>list.reduce((a,x)=>a+x[1],0);
 const maps=Object.entries({House:118,Senate:59}).flatMap(([c,k])=>Array.from({length:k},(_,i)=>read(c+'-'+(i+1)+'.json')));
-const rows=d=>[['municipality',d.municipalities],['township',d.townships],['high',d.schools.high.districts],['elementary',d.schools.elementary.districts]];
+const rows=d=>[['county',d.counties],['municipality',d.municipalities],['township',d.townships],['high',d.schools.high.districts],['elementary',d.schools.elementary.districts]];
 
 test('the saved list of who shares each place matches the district maps',()=>{
  assert.deepEqual(places,buildPlaces(),'run node scripts/build-place-shares.mjs');
 });
-test('every town, township and school district in every table opens to its own districts',()=>{
+test('every county, township, town and school district in every table opens to its own districts',()=>{
  let n=0;
  for(const d of maps)for(const [kind,list] of rows(d))for(const r of list){
   const g=placeDistricts(places,kind,r,d.chamber,d.district);n++;
@@ -22,7 +22,7 @@ test('every town, township and school district in every table opens to its own d
   assert.deepEqual(g[d.chamber].find(x=>x[0]===d.district),[d.district,r.pop]);
   if(r.whole)assert.equal(sum(g[d.chamber]),r.pop,r.name+' is whole in '+d.title);
  }
- assert.ok(n>9000,'checked '+n);
+ assert.ok(n>9000,'checked '+n);assert.equal(Object.keys(places.county).length,102);
 });
 test('House and Senate count the same residents, seat by seat',()=>{
  for(const [kind,list] of Object.entries(places))for(const [name,groups] of Object.entries(list))for(const g of groups){
@@ -39,6 +39,13 @@ test('two places with one name stay apart',()=>{
  assert.deepEqual(placeDistricts(places,'municipality',{name:'Windsor'},'House',107).House,[[107,1079]]);
  assert.equal(placeDistricts(places,'municipality',{name:'Windsor'},'House',59),null);
  assert.equal(placeKey('township',{name:'Vernon Township',county:'Lake'}),'Vernon Township|Lake');
+});
+test('Lake and Cook counties list all their districts',()=>{
+ const lake=placeDistricts(places,'county',{name:'Lake'},'House',59),cook=placeDistricts(places,'county',{name:'Cook'},'House',59);
+ assert.deepEqual([lake.House.length,lake.Senate.length,cook.House.length,cook.Senate.length],[9,5,59,32]);
+ assert.deepEqual(cook.House.find(x=>x[0]===59),[59,8451]);
+ // Census totals for 2020.
+ assert.equal(sum(lake.House),714342);assert.equal(sum(cook.House),5275541);
 });
 test('shares account for the whole place',()=>{
  assert.deepEqual(placeShares([29093,9449,4381,203]),['67%','22%','10%','under 1%']);

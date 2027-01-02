@@ -362,9 +362,9 @@ function draw(frame,data,layers){
   });
 }
 
-// Towns, townships and school districts open to everyone who represents them (place-members.mjs).
+// Counties, townships, towns and school districts open to everyone who represents them (place-members.mjs).
 // The list and its data load the first time a reader opens one.
-const PLACE_KINDS=new Set(['municipality','township','high','elementary']);
+const PLACE_KINDS=new Set(['county','municipality','township','high','elementary']);
 let places;
 function loadPlaces(){return places||=Promise.all([import('./place-members.mjs'),load('places')]).catch(e=>{places=null;throw e;});}
 let placeCount=0;
@@ -402,7 +402,7 @@ function facts(data,frame,section){
   if(data.chamber==='Senate')stat('House districts',...join(data.house_districts.map(n=>link('House',n))));
   else if(data.senate_district)stat('Senate district',link('Senate',data.senate_district));
   box.append(stats);
-  // Each list is a table: tap a county or ward to outline it on the map, or a town, township or
+  // Each list is a table: tap a ward to outline it on the map, or a county, township, town or
   // school district to see everyone who represents it.
   const pick=(kind,item,text)=>{
     if(frame.highlight?.(kind,item,text)){const r=frame.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)frame.scrollIntoView({block:'center',behavior:'smooth'});}
@@ -617,7 +617,7 @@ export function districtMap(body,chamber,district){
   };
   section.addEventListener('keydown',e=>{if(e.key==='Escape'&&section.classList.contains('dmap-full'))frame.toggleFull();});
   sync();show();
-  const hint=html('p','In the lists below, tap a town, township or school district to see everyone who represents it, or a county to see it on the map. With Municipalities on, point at or tap a town to see its name; tap a bordering district to open its member page.','dmap-hint');
+  const hint=html('p','In the lists below, tap a county, township, town or school district to see everyone who represents it. With Municipalities on, point at or tap a town to see its name; tap a bordering district to open its member page.','dmap-hint');
   section.append(bar,frame,legend,hint);
   fold.append(section);
   body.append(fold);
