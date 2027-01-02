@@ -20,7 +20,7 @@ const baseline=JSON.parse(readFileSync('web/classic/member-roster.mjs','utf8').m
    const fits=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
    const text=async l=>(await l.innerText()).replace(/\s+/g,' ').trim();
    await p.goto(base+'?view=profile&chamber=House&id=3347#district-map');
-   const row=t=>p.locator('.dmap-opens:visible',{hasText:new RegExp('^'+t+'$')}),box=p.locator('.dmap-who:visible .dmap-who-box');
+   const row=(t,list='Municipalities')=>p.locator('.dmap-list:visible',{has:p.locator('.dmap-list-head',{hasText:new RegExp('^'+list)})}).locator('.dmap-opens',{hasText:new RegExp('^'+t+'$')}),box=p.locator('.dmap-who:visible .dmap-who-box');
    await row('Buffalo Grove').waitFor();
    // Closed until asked for, and nothing is fetched before that.
    assert.equal(await box.count(),0);assert.deepEqual(asked,[]);
@@ -39,9 +39,9 @@ const baseline=JSON.parse(readFileSync('web/classic/member-roster.mjs','utf8').m
    await press(row('Buffalo Grove'));assert.equal(await box.count(),0);assert.equal(await row('Buffalo Grove').getAttribute('aria-expanded'),'false');
    // A county still goes straight to the map.
    assert.equal(await p.locator('.dmap-opens:visible',{hasText:/ County$/}).count(),0);
-   await press(row('Vernon Township'));await box.waitFor();assert.match(await text(box),/today's township lines/);await press(row('Vernon Township'));
+   await press(row('Vernon','Townships'));await box.waitFor();assert.match(await text(box),/^Everyone who represents Vernon Township .*today's township lines/);await press(row('Vernon','Townships'));
    await press(p.locator('.dmap-level',{hasText:'Schools'}));
-   await press(row('Adlai E. Stevenson High School District 125'));await box.waitFor();assert.match(await text(box),/not only students/);assert.ok(await fits());
+   await press(row('Adlai E. Stevenson High School District 125','High school'));await box.waitFor();assert.match(await text(box),/not only students/);assert.ok(await fits());
    // A seat that changed hands and one that is empty, as ILGA's roster now has them.
    roster=c=>({...baseline[c],former:[],retrievedAt:new Date(Date.now()+60000).toISOString(),
     members:baseline[c].members.filter(m=>!(c==='House'&&m.district===57)).map(m=>c==='House'&&m.district===54?{...m,name:'New Member',url:'https://www.ilga.gov/House/Members/Details/9001'}:m)});
