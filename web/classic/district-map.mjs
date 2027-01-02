@@ -424,7 +424,7 @@ function facts(data,frame,section){
       const text=label(r);
       if(kind){const b=html('button',text,'dmap-pick');b.type='button';
         const showOnMap=()=>pick(kind,r,text+(counted&&r.pop!=null?' · '+people(r.pop)+' people in district':''));
-        if(counted&&PLACE_KINDS.has(kind))opensMembers(b,tr,{kind,row:r,name:text,chamber:data.chamber,district:data.district,showOnMap});
+        if(counted&&PLACE_KINDS.has(kind))opensMembers(b,tr,{kind,row:r,name:kind==='township'?r.name:text,chamber:data.chamber,district:data.district,showOnMap});
         else{b.title='Show '+text+' on the map';b.onclick=showOnMap;}
         name.append(b);}
       else name.append(text);
