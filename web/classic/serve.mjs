@@ -115,7 +115,7 @@ export async function serveClassic(req, res, url, reader, loadPage) {
   try {
     // After the handover, current records wait for ILGA to publish the new assembly's
     // identifiers rather than reading the previous assembly under the new heading.
-    const assemblyNeutral=['/api/archive','/api/assembly-context','/api/admincode','/api/constitution','/api/statutes','/api/media','/api/live-hearings','/api/public-act','/api/report','/api/reports','/api/bill-votes'];
+    const assemblyNeutral=['/api/archive','/api/assembly-context','/api/admincode','/api/constitution','/api/statutes','/api/media','/api/live-hearings','/api/public-act','/api/report','/api/reports','/api/bill-votes','/api/statute-bills'];
     if(route.startsWith('/api/')&&!assemblyNeutral.includes(route)){
       const current=await assemblyContext(loadPage);
       if(!current.ready||!current.regularSession)return answer(503,'ILGA has not yet published the new General Assembly','text/plain',{'retry-after':'60','access-control-allow-origin':'*','cache-control':'no-store'});
@@ -164,6 +164,12 @@ export async function serveClassic(req, res, url, reader, loadPage) {
       const ga=numeric(p.get('ga')||String(currentAssembly()),currentAssembly()),number=numeric(p.get('number'),9999999),session=p.get('session');
       if(!ga||!types.has(type)||!number||session&&!/^\d{1,5}$/.test(session))return answer(400,'Invalid bill');
       const body=JSON.stringify(await reports.votes(ga,type+number,session)),packed=body.length>2000&&/\bgzip\b/.test(req.headers['accept-encoding']||'');
+      return answer(200,packed?gzipSync(body):body,'application/json',{'cache-control':'public, max-age=60',vary:'accept-encoding',...(packed?{'content-encoding':'gzip'}:{})});
+    }else if(route==='/api/statute-bills'){
+      // This session's bills that name each section of an act, or one section (statute-bills.mjs).
+      const ga=numeric(p.get('ga')||String(currentAssembly()),currentAssembly()),act=p.get('act')||'',section=p.get('section');
+      if(!ga||!/^\d{1,4}-[\d.]{1,8}$/.test(act)||section!==null&&(!section||section.length>80))return answer(400,'Invalid section');
+      const body=JSON.stringify(await reports.statutes(ga,act,section)),packed=body.length>2000&&/\bgzip\b/.test(req.headers['accept-encoding']||'');
       return answer(200,packed?gzipSync(body):body,'application/json',{'cache-control':'public, max-age=60',vary:'accept-encoding',...(packed?{'content-encoding':'gzip'}:{})});
     }else if(route==='/api/assembly-context'){result=await assemblyContext(loadPage);
     }else if(route==='/api/archive') {

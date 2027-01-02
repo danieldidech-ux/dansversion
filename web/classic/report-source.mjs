@@ -7,6 +7,7 @@ import {reportById,savedInquiries,openingReports,assemblyYears,archivedReports,f
 import {readIndex,readPart} from './report-store.mjs';
 import {gunzipSync} from 'node:zlib';
 import {billVotes} from './vote-record.mjs';
+import {statuteBills} from './statute-index.mjs';
 
 const origin='https://www.ilga.gov';
 // Only this many bytes of saved reports stay in memory.
@@ -100,7 +101,20 @@ export function createReportSource({
   }
   return votes.get(ga).task;
  }
+ // The current assembly's bills by the section of law they name (scripts/build-statute-bills.mjs).
+ let named=null;
+ async function statuteFile(ga,fresh=false){
+  const file=(await list(fresh)).statutes?.[ga]?.file;if(!file)return null;
+  if(!/^statutes\/\d{3}-[a-f0-9]{24}\.json\.gz$/.test(file))throw Error('Invalid statute list');
+  if(named?.file!==file){const mine={file,task:read(file).then(b=>JSON.parse(gunzipSync(b)))};named=mine;mine.task.catch(()=>{if(named===mine)named=null;});}
+  return named.task;
+ }
  return {
+  async statutes(ga,act,section){
+   let data;try{data=await statuteFile(ga);}catch{data=await statuteFile(ga,true);}
+   // A new assembly has no list until its first bills are saved.
+   return statuteBills(data||{ga,bills:{},acts:{}},act,section);
+  },
   async votes(ga,bill,session){
    let data;try{data=await voteFile(ga);}catch{data=await voteFile(ga,true);}
    // A special session has bills with the same numbers; the saved votes are the regular session's.
