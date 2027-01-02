@@ -1,0 +1,39 @@
+name: Town shares check (test branch only)
+on:
+  push:
+    branches: ['review/town-shares']
+permissions:
+  contents: write
+concurrency:
+  group: town-review
+  cancel-in-progress: true
+jobs:
+  look:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --only-shell chromium
+      - name: Look
+        run: |
+          export ILGA_FEED_TOKEN="$(openssl rand -hex 32)"
+          PORT=10009 node feed.mjs &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:10009/health && break; sleep 1; done
+          mkdir -p town-check/out
+          node tests/place-members-browser.cjs > town-check/out/test.txt 2>&1 & a=$!
+          node tests/district-map-open-browser.cjs > town-check/out/open.txt 2>&1 & b=$!
+          timeout 400 node town-check/shoot.cjs > town-check/out/shoot.txt 2>&1 & c=$!
+          timeout 300 node town-check/look.mjs > town-check/out/look.txt 2>&1 & d=$!
+          wait $a || echo "exit $?" >> town-check/out/test.txt
+          wait $b || echo "exit $?" >> town-check/out/open.txt
+          wait $c $d || true
+          cp /tmp/bill-place-members-*.png town-check/out/ || true
+          tail -n 40 town-check/out/*.txt
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add town-check/out && git commit -qm 'Town shares: what the test version shows' && git pull -q --rebase && git push -q
